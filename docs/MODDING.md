@@ -32,3 +32,10 @@ The manifest is inert by default. The loader records enabled entries but does no
 - Keep English canonical and add Hong Kong Traditional Chinese alongside it.
 - Preserve localStorage save keys and existing unit IDs.
 - Run syntax checks and test mobile touch controls, battle flow, orders, casualties and campaign persistence.
+
+
+### Dynamic effects renderer
+
+- `src/dynamic-effects-renderer.js` draws drones, projectiles, falling bombs, smoke puffs, dirt particles and muzzle/explosion flashes.
+- The game passes the canvas context and drawing helpers explicitly; the module does not update simulation state.
+- Simulation and particle lifetime updates remain in `src/game.js` so gameplay timing and balance are unchanged.

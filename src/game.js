@@ -1,7 +1,7 @@
 
 "use strict";
 const $=id=>document.getElementById(id),R=Math.random,uiText=(en,zh)=>((window.IRON_LINE_I18N?.getLanguage?.()||localStorage.getItem("ironLineLang")||"en")==="zh"?zh:en),clamp=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2;
-const {mk,rnd,poly,limb,disc,gun,spriteCache,proneSprite,soldierSprite,vehicleSprite,crater,trench,stain}=window.IRON_LINE_RENDER_PRIMITIVES;
+const {mk,rnd,poly,limb,disc,gun,spriteCache,proneSprite,soldierSprite,vehicleSprite,helicopterSprite,VEH,crater,trench,stain}=window.IRON_LINE_RENDER_PRIMITIVES;
 function drawFlag(cv,key){const g=cv.getContext("2d"),f=(c,y,h)=>{g.fillStyle=c;g.fillRect(0,y,60,h)};
  if(key==="ua"){f("#1f6fc4",0,20);f("#f2cf2e",20,20)}else if(key==="ru"){f("#eee",0,14);f("#2a4da0",14,13);f("#c8362c",27,13)}
  else{f(key==="tw"?"#c8262c":"#d8261c",0,40);g.fillStyle="#1c3a8c";if(key==="tw"){g.fillRect(0,0,30,20);disc(g,15,10,6,"#fff")}else{g.fillStyle="#ffd93a";const star=(x,y,r)=>{g.beginPath();for(let i=0;i<10;i++){const a=i*TAU/10-TAU/4,q=i%2?r*.4:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()};star(12,11,8);for(const p of[[23,4],[27,9],[27,16],[23,21]])star(p[0],p[1],2.8)}}}
@@ -257,7 +257,7 @@ function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100;
  if(G.camp&&u.p===0&&(u.k==="rpg"||u.k==="atgm")&&(wname==="rpg"||wname==="atgm")&&G.helis?.length){
   const airRange=wname==="atgm"?86:42,airAcc=wname==="atgm"?.58:.24,heli=G.helis.filter(h=>!h.done&&!h.down&&Math.abs(h.px-m.x)<=airRange&&Math.abs(LANES[h.lane]-m.y)<=(wname==="atgm"?30:14)).sort((a,b)=>Math.abs(a.px-m.x)-Math.abs(b.px-m.x))[0];
   if(heli){m.wcool[wi]=wname==="atgm"?13:9;const hit=R()<airAcc;toast(uiText(hit?(wname==="atgm"?"ATGM HIT — AIRCRAFT DOWN":"RPG AIRBURST — AIRCRAFT HIT"):(wname==="atgm"?"ATGM MISSED":"RPG AIR ENGAGEMENT MISSED"),hit?(wname==="atgm"?"反坦克導彈命中，直升機墜落":"火箭彈空中攔截命中"):(wname==="atgm"?"反坦克導彈未命中":"火箭彈防空射擊未命中")),1500);
-   if(hit){heli.down=true;heli.t=0;G.helidown++;explode(heli.px,LANES[heli.lane],6,true);G.fx.push({type:"wreck",veh:Object.keys(VEH)[0],x:heli.px,y:LANES[heli.lane],dir:-1,t:40,smk:0})}
+   if(hit){heli.down=true;heli.t=0;G.helidown++;explode(heli.px,LANES[heli.lane]-7,4,true);G.fx.push({type:"heliwreck",x:heli.px,y:LANES[heli.lane]-7,dir:-1,t:1e9,smk:0,frame:0})}
    return true}
  }
  const tg=findTarget(u,m,w);if(!tg){m.wcool[wi]=.3+R()*.3;return false}
@@ -321,7 +321,7 @@ function effects(dt){
   if(f.type==="puff"){f.x+=f.vx*dt;f.z+=f.vz*dt;f.vz*=f.fire?.95:.985;f.s*=1+dt*(f.fire?.8:.35)}
   else if(f.type==="dirt"){f.x+=f.vx*dt;f.z+=f.vz*dt;f.vz-=22*dt;if(f.z<0)f.t=0}
   else if(f.type==="body")f.fall=Math.min(1,f.fall+dt*3.5);
-  else if(f.type==="wreck"){f.smk-=dt;if(f.smk<0){f.smk=.22;smoke(f.x+(R()-.5),f.y,3.5,1.6,2.6,"#1e1c18",2.2);if(R()<.6)smoke(f.x+(R()-.5)*2,f.y,2.2,.9,.4,"#ff8a22",1,1)}}}
+  else if(f.type==="wreck"||f.type==="heliwreck"){f.smk-=dt;if(f.smk<0){f.smk=.22;smoke(f.x+(R()-.5),f.y,3.5,1.6,2.6,"#1e1c18",2.2);if(R()<.6)smoke(f.x+(R()-.5)*2,f.y,2.2,.9,.4,"#ff8a22",1,1)}}}
  G.fx=G.fx.filter(f=>f.t>0);if(G.fx.length>900){let n=G.fx.length-900;G.fx=G.fx.filter(f=>f.type==='body'||f.type==='wreck'||n--<=0)}}
 function bot(dt){const e=1-G.me,P=G.P[e];
  for(const u of G.U){if(u.p!==e||u.K.armor)continue;
@@ -527,6 +527,10 @@ function drawSoldier(fac,weapon,pose,flash,x,y,dir,alpha,kit=0){const k=U/21,px=
 function drawProne(fac,mode,weapon,flash,x,y,dir,alpha=1){const k=U/21,img=proneSprite(fac,mode,weapon,flash,spx(k));cx.save();cx.translate(x,y);cx.scale(dir,1);cx.globalAlpha=alpha;cx.drawImage(img,-70*k,-58*k,150*k,70*k);cx.restore()}
 function drawVehicle(type,x,y,dir,frame,flash,wreck,damage=0){const m=PPM*S,ppm=Math.max(6,Math.min(110,Math.ceil(m*DPR/4)*4)),img=vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage);
  cx.save();cx.translate(x,y);cx.scale(dir,1);cx.drawImage(img,-7*m,-4.8*m,16*m,5*m);cx.restore()}
+function drawHelicopter(x,y,dir=1,frame=0,crashed=false){
+ const scale=Math.max(.35,U/8),img=helicopterSprite(frame,crashed,Math.max(1,Math.ceil(scale*2))/2);
+ cx.save();cx.translate(x,y);cx.scale(dir*scale,scale);cx.drawImage(img,-90,-53,180,100);cx.restore();
+}
 function bubble(x,y,text,col){cx.font="700 "+clamp(U*1.5,11,15)+"px sans-serif";const w=cx.measureText(text).width+10;cx.fillStyle="#f4efdcee";cx.fillRect(x-w/2,y-18,w,17);cx.beginPath();cx.moveTo(x-3,y-1);cx.lineTo(x,y+4);cx.lineTo(x+3,y-1);cx.fill();cx.fillStyle=col||"#3a0d08";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(text,x,y-9)}
 function shadow(x,y,w){cx.fillStyle="#0c080455";cx.beginPath();cx.ellipse(x,y,w,w*.22,0,0,TAU);cx.fill()}
 function drawRoleBadge(u,x,y){
@@ -599,7 +603,9 @@ function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5
  const L=renderQueue;L.length=0;for(const c of G.covers)L.push(...prop(c));for(const w of G.wire)L.push(...wire(w));
  for(const n of G.mines){if(n.p!==G.me&&G.mode!=="pvp")continue;const x=sx(n.x),y=sy(n.y);cx.fillStyle="#2b2e1c";cx.beginPath();cx.ellipse(x,y,U*.6,U*.28,0,0,TAU);cx.fill();cx.strokeStyle="#e3b94f99";cx.lineWidth=1;cx.stroke()}
  for(const c of G.cas){const x=sx(c.x);if(x<-60||x>W+60)continue;L.push({y:c.y,f:()=>{const y=sy(c.y);drawProne(c.fac,c.moving&&Math.floor(G.t*2.2+c.seed)%2?"crawl2":"down","",false,x,y+(c.moving?0:Math.sin(G.t*2+c.seed)*.6),c.dir)}})}
+ for(const h of G.helis){if(!h.down){const hx=sx(h.px),hy=sy(LANES[h.lane]-8);if(hx>-130&&hx<W+130)L.push({y:LANES[h.lane]-8,f:()=>drawHelicopter(hx,hy,-1,Math.floor(G.t*8)%8,false)})}}
  for(const f of G.fx){if(f.type==="body")L.push({y:f.y-.3,f:()=>drawProne(f.fac,"dead","",false,sx(f.x),sy(f.y),f.dir,Math.min(1,f.t/8))});
+  else if(f.type==="heliwreck")L.push({y:f.y,f:()=>{shadow(sx(f.x),sy(f.y),U*5);drawHelicopter(sx(f.x),sy(f.y),f.dir,0,true)}});
   else if(f.type==="wreck")L.push({y:f.y,f:()=>{shadow(sx(f.x),sy(f.y),VEH[f.veh].hull*.55*PPM*S);drawVehicle(f.veh,sx(f.x),sy(f.y),f.dir,0,false,true)}})}
  for(const u of G.U){const P=G.P[u.p],trenchy=u.cover&&u.cover.type==="trench";
   for(const m of u.m){const x=sx(m.x);if(x<-S*24||x>W+S*24)continue;
@@ -799,7 +805,7 @@ const WAVES=[{t:6,heli:[H_(128,1,["rifle"]),H_(142,0,["rifle"])],ground:[["rifle
  {t:155,heli:[H_(122,0,["rifle"]),H_(122,2,["rifle"]),H_(56,1,["mg"])],ground:[["ifv",1],["rifle",2],["ifv",0],["rifle",1],["mg",2]],strafe:2}];
 function launch(w){w.heli.forEach((h,j)=>G.helis.push(Object.assign({px:LEN+30+j*26,t:0,done:false,hover:0,down:false},h)));
  (w.ground||[]).forEach(([k,l],j)=>foe(k,l,LEN-18-j*7,false,true));
- if(w.strafe!==undefined){for(let s=0;s<5;s++)G.bombs.push({x:68+s*5,y:LANES[w.strafe],t:4+s*.25,r:3.2,d:55,p:1});toast(uiText("KA-52 STRAFE! WATCH FOR THE RED IMPACT ZONE","KA-52 掃射！留意紅色攻擊區域"),2200)}else toast(uiText("HELICOPTER! VDV AIR ASSAULT INBOUND","直升機！VDV 正在空降"),2200)}
+ if(w.strafe!==undefined){for(let s=0;s<5;s++)G.bombs.push({x:68+s*5,y:LANES[w.strafe],t:4+s*.25,r:3.2,d:55,p:1});toast(uiText("MI-8 ROCKET ATTACK! WATCH FOR THE RED IMPACT ZONE","Mi-8 火箭攻擊！留意紅色攻擊區域"),2200)}else toast(uiText("HELICOPTER! VDV AIR ASSAULT INBOUND","直升機！VDV 正在空降"),2200)}
 function campBot(dt){for(const u of G.U){if(u.p!==1||!u.attack||!u.cover)continue;u.botT-=dt;if(u.botT<=0)advance(u)}}
 function campStep(dt){const M=G.M,me=G.P[0],i=M.id;G.P[1].morale=Math.max(G.P[1].morale,5);G.flare=Math.max(0,G.flare-dt);G.intel=Math.max(0,G.intel-dt);
  const mine=G.U.filter(u=>u.p===0),foes=G.U.filter(u=>u.p===1);

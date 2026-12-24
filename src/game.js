@@ -638,15 +638,56 @@ function drawVehicle(type,x,y,dir,frame,flash,wreck){const m=PPM*S,ppm=Math.max(
 function bubble(x,y,text,col){cx.font="700 "+clamp(U*1.5,11,15)+"px sans-serif";const w=cx.measureText(text).width+10;cx.fillStyle="#f4efdcee";cx.fillRect(x-w/2,y-18,w,17);cx.beginPath();cx.moveTo(x-3,y-1);cx.lineTo(x,y+4);cx.lineTo(x+3,y-1);cx.fill();cx.fillStyle=col||"#3a0d08";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(text,x,y-9)}
 function shadow(x,y,w){cx.fillStyle="#0c080455";cx.beginPath();cx.ellipse(x,y,w,w*.22,0,0,TAU);cx.fill()}
 function drawRoleBadge(u,x,y){
- const labels={rifle:"RIFLE",mg:"MG",eng:"ENG",at:"AT",drone:"UAV",sniper:"REC",ifv:"IFV",tank:"MBT"};
- const label=labels[u.k]||String(u.k||"UNIT").toUpperCase();
- const text=u.K&&u.K.armor?label:label+" "+u.m.length;
- cx.save();cx.font="800 "+clamp(U*1.02,8,10)+"px sans-serif";
- const width=cx.measureText(text).width+8,height=12,bx=x-width/2,by=y-14;
- cx.fillStyle="#10130fe8";cx.fillRect(bx,by,width,height);
- cx.fillStyle=G.P[u.p].D.tag;cx.fillRect(bx,by,2,height);
- if(u.id===G.sel){cx.strokeStyle="#ffe36b";cx.lineWidth=1;cx.strokeRect(bx+.5,by+.5,width-1,height-1)}
- cx.fillStyle="#f1eee2";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(text,x,by+height/2);
+ const roles={
+  rifle:{label:"RIFLE",color:"#91a978",mark:"chevron"},
+  mg:{label:"MG",color:"#d0ad59",mark:"bars"},
+  eng:{label:"ENG",color:"#c69a68",mark:"cross"},
+  at:{label:"AT",color:"#d7785d",mark:"diamond"},
+  drone:{label:"UAV",color:"#70b8c8",mark:"rotor"},
+  sniper:{label:"REC",color:"#aaa0d0",mark:"scope"},
+  ifv:{label:"IFV",color:"#83a8b8",mark:"tracks"},
+  tank:{label:"MBT",color:"#b4a65f",mark:"tracks"}
+ };
+ const role=roles[u.k]||{label:String(u.k||"UNIT").toUpperCase(),color:"#aeb4a0",mark:"dot"};
+ const count=u.K&&u.K.armor?"":String(u.m.length);
+ const text=role.label+(count?" "+count:"");
+ cx.save();
+ cx.font="800 "+clamp(U*1.02,8,10)+"px sans-serif";
+ const height=14,markW=13,textW=cx.measureText(text).width,width=textW+markW+10;
+ const bx=x-width/2,by=y-15;
+ cx.fillStyle="#10130fee";cx.fillRect(bx,by,width,height);
+ cx.fillStyle=role.color;cx.fillRect(bx,by,3,height);
+ // Compact role insignia: distinct shapes remain legible at phone scale.
+ const mx=bx+8,my=by+height/2;
+ cx.strokeStyle=role.color;cx.fillStyle=role.color;cx.lineWidth=1.25;
+ if(role.mark==="chevron"){
+  cx.beginPath();cx.moveTo(mx-3,my-3);cx.lineTo(mx,my);cx.lineTo(mx+3,my-3);cx.stroke();
+  cx.beginPath();cx.moveTo(mx-3,my+1);cx.lineTo(mx,my+4);cx.lineTo(mx+3,my+1);cx.stroke();
+ }else if(role.mark==="bars"){
+  for(let i=0;i<3;i++)cx.fillRect(mx-4+i*3,my-4,1.7,8);
+ }else if(role.mark==="cross"){
+  cx.fillRect(mx-1,my-4,2,8);cx.fillRect(mx-4,my-1,8,2);
+ }else if(role.mark==="diamond"){
+  cx.beginPath();cx.moveTo(mx,my-5);cx.lineTo(mx+4,my);cx.lineTo(mx,my+5);cx.lineTo(mx-4,my);cx.closePath();cx.stroke();
+ }else if(role.mark==="rotor"){
+  cx.beginPath();cx.arc(mx,my,1.5,0,TAU);cx.fill();
+  for(const a of[0,Math.PI/2,Math.PI,Math.PI*1.5]){
+   cx.beginPath();cx.moveTo(mx+Math.cos(a)*2,my+Math.sin(a)*2);cx.lineTo(mx+Math.cos(a)*5,my+Math.sin(a)*5);cx.stroke();
+  }
+ }else if(role.mark==="scope"){
+  cx.beginPath();cx.arc(mx,my,4,0,TAU);cx.stroke();
+  cx.beginPath();cx.moveTo(mx-5,my);cx.lineTo(mx+5,my);cx.moveTo(mx,my-5);cx.lineTo(mx,my+5);cx.stroke();
+ }else if(role.mark==="tracks"){
+  cx.strokeRect(mx-4,my-4,8,8);cx.fillRect(mx-2,my-3,4,6);
+ }else{
+  cx.beginPath();cx.arc(mx,my,3,0,TAU);cx.fill();
+ }
+ cx.fillStyle="#f1eee2";cx.textAlign="left";cx.textBaseline="middle";
+ cx.fillText(text,bx+markW+5,my);
+ if(u.id===G.sel){
+  cx.strokeStyle="#ffe36b";cx.lineWidth=1.25;cx.strokeRect(bx+.5,by+.5,width-1,height-1);
+  cx.fillStyle="#ffe36b";cx.fillRect(bx+width-3,by+2,2,2);
+ }
  cx.restore();
 }
 function prop(c){const x=sx(c.x),ly=LANES[c.lane];if(x<-60||x>W+60)return[];const out=[];

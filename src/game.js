@@ -339,10 +339,10 @@ function voiceSay(p,kind,unit){
    line=[en,"",zh];
   }
  }
- const textLine=Array.isArray(line)?(lang==="zh"?(line[2]||line[0]):line[0]):line;
+ const textLine=Array.isArray(line)?(lang==="zh"?(line.length>=3?(line[2]||line[0]):(line[1]||line[0])):line[0]):line;
  if(kind==="assault"){
   const cultural=G.P[p].key==="ru"?"УРА!":G.P[p].key==="ua"?"ВПЕРЕД!":"";
-  toast((cultural?cultural+"  ·  ":"")+(lang==="zh"?(line[2]||line[0]):line[0]),2600,"assault");return;
+  toast((cultural?cultural+"  ·  ":"")+(lang==="zh"?(line.length>=3?(line[2]||line[0]):(line[1]||line[0])):line[0]),2600,"assault");return;
  }
  if(kind==="wounded"){const casualty=G.cas[G.cas.length-1];if(casualty&&casualty.p===p){say(casualty,textLine,2.8);return;}}
  const speaker=unit&&unit.m.find(m=>m.hp>0);

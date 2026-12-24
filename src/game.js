@@ -674,7 +674,7 @@ function updateBattleIntel(){
 function hud(){const P=G.P[G.me];$("m1").style.width=clamp(G.P[0].morale,0,100)+"%";$("m2").style.width=clamp(G.P[1].morale,0,100)+"%";
  $("sup").textContent=P.sup|0;$("inc").textContent="+"+(G.camp?G.M.inc:Math.round(15*(P.up.supply?1.25:1)))+"/s";$("upBtn").textContent="★ "+P.pts+" "+uiText("Upgrade","升級");$("upBtn").classList.toggle("on",P.pts>0);
  $("stat").textContent=G.mode==="pvp"?"P1 "+(G.P[0].sup|0)+" · P2 "+(G.P[1].sup|0):G.mode==="defend"?(G.counter?"COUNTER-ATTACK":"Wave "+G.wave+"/5"+(G.wave<5?" · next "+Math.ceil(G.waveT)+"s":"")):"Skirmish";
- if(G.camp){const i=G.M.id;$("stat").textContent=G.deploy?uiText("DEPLOYMENT","佈防中"):i===0?uiText("WAVE ","第 ")+G.wave+"/4":i===1?uiText("OBJECTIVES ","據點 ")+G.flags.filter(f=>f.p>=1).length+"/3 · "+uiText("COLUMN ","縱隊 ")+(G.limit/60|0)+":"+String((G.limit%60)|0).padStart(2,"0"):uiText("ENEMY UNITS ","殘敵 ")+G.U.filter(u=>u.p===1).length;const k=G.wave+"|"+G.helis.length+"|"+G.deploy;if(k!==G.ck){G.ck=k;cbar()}}
+ if(G.camp){const i=G.M.id;$("stat").textContent=G.deploy?uiText("DEPLOYMENT","佈防中"):i===0?uiText("WAVE ","第 ")+G.wave+"/4":i===1?uiText("OBJECTIVES ","據點 ")+G.flags.filter(f=>f.p>=1).length+"/3 · "+uiText("RELIEF COLUMN ","增援縱隊 ")+(G.limit/60|0)+":"+String((G.limit%60)|0).padStart(2,"0"):uiText("ENEMY UNITS ","殘敵 ")+G.U.filter(u=>u.p===1).length;const k=G.wave+"|"+G.helis.length+"|"+G.deploy;if(k!==G.ck){G.ck=k;cbar()}}
  if(G.cas.length){const n=G.cas.filter(c=>c.p===G.me).length;if(n&&G.mode!=="pvp")$("stat").textContent+=" · ✚ "+n+" down"}
  updateBattleIntel();
  decks.forEach((d,p)=>{if(!d)return;for(const c of d){const cd=G.P[p].cd[c.k]||0,max=c.k[0]==="f"?(c.k==="fire1"?45:26):KINDS[c.k].cd;if(G.camp&&c.k==="ifv"&&!G.bmd)c.el.style.display="none";c.el.querySelector("u").style.height=cd>0?cd/max*100+"%":"0";c.el.style.filter=G.P[p].sup<c.cost?"grayscale(1) brightness(.65)":"";c.el.classList.toggle("on",G.armed[p]===c.k)}});
@@ -724,10 +724,10 @@ const MIS=[
  brief:"俄軍空降兵（VDV）乘直升機突襲霍斯托梅利嘅安托諾夫機場，想開一條空中走廊直指基輔。守住跑道，擊退四波進攻。小心：有直升機會喺你背後落兵。RPG 組及 ATGM 組可嘗試攔截低空直升機，但命中率及射程各有不同。",
  briefEn:"Russian VDV airborne troops assault Antonov Airport by helicopter, seeking an air corridor toward Kyiv. Hold the runway and repel four attack waves. Watch your rear: helicopters may land troops behind your line. RPG and ATGM teams can attempt to engage low-flying helicopters, with different ranges and hit probabilities.",
  stars:["守住機場","陣亡 3 人或以下","以 RPG 或 ATGM 擊落最少 1 架直升機"],starsEn:["Hold the airfield","No more than 3 KIA","Down at least one helicopter with an RPG or ATGM team"]},
-{id:1,name:"第二關 · 黃昏反攻",nameEn:"02 · THE COUNTERATTACK",sub:"同日黃昏 · 逐點奪返機場",subEn:"24 February 2022 · Dusk · Retake the airfield",units:["rifle","mg","eng","rpg","atgm","drone","sniper"],fires:[0,1],sup:680,inc:5.2,deploy:85,recon:2,
- brief:"VDV 佔咗機場，挖咗壕等援軍。依次攻佔三個據點：步兵企入黃色旗位、清走附近敵人就會佔領。俄軍地面縱隊 8 分鐘後到，到時未奪返就算失敗。",
- briefEn:"VDV troops have seized the airfield and dug in while awaiting reinforcements. Capture the three marked objectives in sequence: move infantry into each yellow zone and clear nearby enemies. A Russian ground column will arrive in eight minutes. Retake the objectives before it reaches the airfield.",
- stars:["奪返三個據點","6 分鐘內完成","陣亡 4 人或以下"],starsEn:["Recapture all three objectives","Complete within 6 minutes","No more than 4 KIA"]},
+{id:1,name:"第二關 · 伊爾平防線",nameEn:"02 · THE IRPIN LINE",sub:"2022年3月 · 基輔西北側接近地帶",subEn:"March 2022 · North-western approaches to Kyiv",units:["rifle","mg","eng","rpg","atgm","drone","sniper"],fires:[0,1],sup:680,inc:5.2,deploy:85,recon:2,
+ brief:"【虛構戰術情境】俄軍正試圖沿基輔西北側推進。你要守住三個關鍵接近地帶：步兵進入黃色標記區域，清除附近敵軍後便可建立控制。每奪回一處，部署線便向前推進，但敵軍會反撲。八分鐘後敵方增援縱隊抵達；未能控制全部三處便告失敗。",
+ briefEn:"FICTIONALISED TACTICAL SCENARIO — Russian forces are pressing along the north-western approaches to Kyiv. Secure three key crossing approaches: move infantry into each marked zone and clear nearby defenders to establish control. Each position advances your deployment line, but triggers an enemy counterattack. An opposing reinforcement column arrives after eight minutes; all three positions must be secured before then.",
+ stars:["控制三個接近地帶","6 分鐘內完成","陣亡 4 人或以下"],starsEn:["Secure all three approach positions","Complete within 6 minutes","No more than 4 KIA"]},
 {id:2,name:"第三關 · 機庫清剿",nameEn:"03 · CLEAR THE HANGARS",sub:"入夜 · 改編情節",subEn:"Nightfall · Fictionalised scenario",units:["rifle","mg","eng","drone","sniper"],fires:[],sup:560,inc:2.2,deploy:58,recon:3,night:true,
  brief:"【改編，並非史實】機庫區仲有 VDV 殘部匿喺黑暗入面。行近先見到佢哋。照明彈可以短暫照亮全場。補給有限，兵死一個少一個。",
  briefEn:"FICTIONALISED SCENARIO — VDV remnants remain concealed in the hangar district. Enemy positions become visible at close range. Flares briefly illuminate the battlefield. Supplies are limited; every casualty matters.",
@@ -794,9 +794,10 @@ function enlist(u){const C=campSave();u.m.forEach((m,i)=>{if(m.veh)return;let r=
 function foe(k,lane,x,hold,attack){const u=spawn(1,k,lane,true,x);if(G.enemyScale&&G.enemyScale!==1)u.m.forEach(m=>{m.hp*=G.enemyScale;m.max*=G.enemyScale});u.m.forEach((m,j)=>{const q=slot(u,m,j);m.x=q.x;m.y=q.y});if(hold){u.order="hold";const c=G.covers.find(c=>c.lane===lane&&Math.abs(c.x-x)<5);if(c&&!u.K.armor)dig(u,c)}u.attack=!!attack;return u}
 function setupEnemies(){const i=G.M.id;
  if(i===1){G.flags=[{x:120,p:0},{x:170,p:0},{x:214,p:0}];G.limit=480;
-  foe("rifle",0,120,1);foe("mg",1,122,1);foe("rifle",2,120,1);
-  foe("mg",0,170,1);foe("at",1,172,1);foe("rifle",2,170,1);foe("ifv",1,188,1);
-  foe("rifle",0,214,1);foe("mg",1,214,1);foe("rifle",2,214,1);foe("sniper",0,236,1);foe("ifv",2,234,1)}
+  // Three fictionalised crossing approaches: layered defenders, interlocking MG fire and a mobile reserve.
+  foe("rifle",0,116,1);foe("mg",1,120,1);foe("rifle",2,124,1);
+  foe("mg",0,166,1);foe("at",1,172,1);foe("rifle",2,176,1);foe("ifv",1,188,1);
+  foe("rifle",0,210,1);foe("mg",1,214,1);foe("rifle",2,218,1);foe("sniper",0,232,1);foe("ifv",2,234,1)}
  if(i===2){foe("rifle",0,84,1);foe("mg",2,108,1);foe("rifle",1,108,1);foe("rifle",0,140,1);foe("sniper",2,158,1);foe("mg",1,178,1);foe("rifle",2,198,1);foe("ifv",1,208,1);foe("at",0,216,1);foe("rifle",1,236,1);foe("mg",2,236,1)}}
 const H_=(x,lane,squads)=>({x,lane,squads});
 const WAVES=[{t:6,heli:[H_(128,1,["rifle"]),H_(142,0,["rifle"])],ground:[["rifle",2]]},
@@ -820,7 +821,7 @@ function campStep(dt){const M=G.M,me=G.P[0],i=M.id;G.P[1].morale=Math.max(G.P[1]
  if(i===1){const f=G.flags.find(f=>f.p<1);G.limit-=dt;
   if(!f)finish(0);else{const near=(u,d)=>!u.K.armor&&u.m.some(m=>Math.abs(m.x-f.x)<d);const a=mine.some(u=>near(u,9)),b=foes.some(u=>u.m.some(m=>Math.abs(m.x-f.x)<14));
    if(a&&!b){f.p+=dt/5;if(f.p>=1){f.p=1;me.sup+=300;me.morale=Math.min(100,me.morale+15);G.spawnX=f.x-20;const n=G.flags.indexOf(f);toast(uiText("OBJECTIVE "+(n+1)+" RECAPTURED! REINFORCEMENT POINT ADVANCED","已奪回據點 "+(n+1)+"！增援部署點前移"),2600);
-     if(n<2){["rifle","rifle","mg"].forEach((k,j)=>foe(k,j,LEN-14-j*5,false,true));if(n){foe("ifv",1,LEN-8,false,true);foe("rifle",1,LEN-30,false,true)}G.bombs.push({x:f.x-4,y:LANES[1],t:6,r:9,d:150,p:1});toast(uiText("RUSSIAN COUNTERATTACK! CLEAR THE RED ZONE","俄軍反攻！撤離紅色區域"),2600)}}}
+     if(n<2){["rifle","rifle","mg"].forEach((k,j)=>foe(k,j,LEN-14-j*5,false,true));if(n){foe("ifv",1,LEN-8,false,true);foe("rifle",1,LEN-30,false,true)}G.bombs.push({x:f.x-4,y:LANES[1],t:6,r:9,d:150,p:1});toast(uiText("COUNTERATTACK AT THE APPROACH! HOLD YOUR GROUND","接近地帶遭到反撲！守住陣地"),2600)}}}
    if(G.limit<=0){toast(uiText("RUSSIAN GROUND COLUMN HAS ARRIVED","俄軍地面縱隊已抵達"),2500);finish(1)}}}
  if(i===2){if(!foes.length)finish(0);
   if(G.t>70&&!G.patrol){G.patrol=1;let n=0;for(const u of foes)if(u.k==="rifle"&&n++<2){u.attack=true;u.botT=1;if(!u.cover)u.order="adv"}toast(uiText("ENEMY PATROL APPROACHING…","敵軍巡邏隊正在接近……"),2200)}}
@@ -911,20 +912,20 @@ function renderBriefingDialogue(){
 }
 function showBriefing(i){
  selectedMission=i;const M=MIS[i],zh=uiText("en","zh")==="zh";
- $("briefEyebrow").textContent=uiText("OPERATION HOSTOMEL · MISSION 0","霍斯托梅爾行動 · 任務 0")+(i+1);
- $("briefTitle").innerHTML=i===0?'FIRST <span>CONTACT</span>':i===1?'THE <span>COUNTERATTACK</span>':'THE <span>LAST DEFENCE</span>';
+ $("briefEyebrow").textContent=uiText("OPERATION ROAD TO KYIV · MISSION 0","基輔之路行動 · 任務 0")+(i+1);
+ $("briefTitle").innerHTML=i===0?'FIRST <span>CONTACT</span>':i===1?'THE <span>IRPIN LINE</span>':'THE <span>LAST DEFENCE</span>';
  $("briefSub").textContent=zh?M.sub:M.subEn;$("briefSituation").textContent=zh?M.brief:M.briefEn;$("briefObjectives").textContent=(zh?M.stars:M.starsEn).join(" · ");
  $("briefForce").textContent=uiText("4th Rapid Response Brigade, National Guard of Ukraine. You are a squad leader within a fictional tactical group attached to the 4th Rapid Response Brigade. You command multiple subordinate elements — rifle squads, machine-gun teams, engineers and anti-armour teams — not a six-person fireteam. Individual names and service records are fictional.","烏克蘭國民衛隊第4快速反應旅。你是隸屬於虛構戰術群的分隊指揮官，指揮多個下屬單位，包括步槍班、機槍組、工兵及反裝甲組，而非只有六人的小隊。人物姓名及服役紀錄均屬虛構。");
- $("briefNote").textContent=uiText(i===0?"Establish a defensible line, use reconnaissance before committing reserves, and watch for airborne troops landing behind the forward positions.":i===1?"The situation has changed. Preserve experienced personnel, manage ammunition and decide how much risk the counterattack is worth.":"This is a fictionalised closing engagement. Keep the remaining force together; survival and mission completion both matter.",i===0?"建立可防守的陣線，投入預備隊前先進行偵察，並留意敵軍空降兵在前線後方著陸。":i===1?"戰況已經改變。保存有經驗的人員，管理彈藥，並衡量反攻行動的風險。":"這是經改編的最後一場交戰。保持剩餘兵力協同行動，生存與完成任務同樣重要。");
+ $("briefNote").textContent=uiText(i===0?"Establish a defensible line, use reconnaissance before committing reserves, and watch for airborne troops landing behind the forward positions.":i===1?"Secure the three crossing approaches, rotate tired teams and use engineers to prepare cover. Every captured position triggers a counterattack.":"This is a fictionalised closing engagement. Keep the remaining force together; survival and mission completion both matter.",i===0?"建立可防守的陣線，投入預備隊前先進行偵察，並留意敵軍空降兵在前線後方著陸。":i===1?"控制三個接近地帶，輪換疲憊小隊，並利用工兵建立掩體。每奪回一處據點，都會引發敵軍反撲。":"這是經改編的最後一場交戰。保持剩餘兵力協同行動，生存與完成任務同樣重要。");
  briefingLines=i===0?[
  ["OC","CAPT. IRYNA MARCHENKO","OPERATIONS OFFICER","The airfield is contested. Keep the runway denied and prevent an organised push beyond the perimeter.","機場正受敵軍爭奪。阻止敵方控制跑道，並守住外圍防線。"],
  ["CO","MAJ. ANDRII MELNYK","TACTICAL GROUP COMMANDER","You command several teams, not one fireteam. Keep riflemen covered and hold the anti-armour reserve until we identify the main effort.","你指揮多個作戰小組，而非單一火力小隊。步兵要善用掩護，未確認敵軍主攻方向前，先保留反裝甲預備隊。"],
  ["NCO","SGT. MAKSYM HNATIUK","SECTION LEADER","Recon first. If those helicopters are carrying troops, I want the warning before they reach our rear positions.","先做偵察。如果直升機載有敵軍，我要在他們抵達後方陣地前收到警告。"],
  ["MED","CORP. OLENA KOVAL","COMBAT MEDIC","I can stabilise casualties, not erase them. Keep an evacuation route open and do not leave wounded personnel behind.","我可以穩定傷者情況，但不能令傷亡消失。保留後送路線，不要遺下傷員。"]
  ]:i===1?[
- ["OC","CAPT. IRYNA MARCHENKO","OPERATIONS OFFICER","The enemy has occupied the airfield buildings. Retake key positions before their reinforcements consolidate.","敵軍已佔據機場建築。必須在敵方增援完成部署前奪回關鍵位置。"],
- ["CO","MAJ. ANDRII MELNYK","TACTICAL GROUP COMMANDER","Do not spend the whole reserve in the opening minutes. Advance by bounds, cover the engineers and keep a route for withdrawal.","不要在開局幾分鐘耗盡預備隊。分段推進、掩護工兵，並保留撤退路線。"],
- ["NCO","SGT. MAKSYM HNATIUK","SECTION LEADER","The forward teams are tired. Rotate them if you can. A captured building is no use if we cannot hold it.","前線小組已經疲憊。可行的話安排輪換。如果無法守住，奪下一幢建築也沒有意義。"]
+ ["OC","CAPT. IRYNA MARCHENKO","OPERATIONS OFFICER","Three approach positions are contested. Secure them in sequence and keep the route open for the reserve.","三個接近地帶都在交戰。依次控制各處，並確保預備隊仍有通道可以投入。"],
+ ["CO","MAJ. ANDRII MELNYK","TACTICAL GROUP COMMANDER","Each position will trigger a counterattack. Do not outrun your support. Engineers should prepare cover while rifle teams clear the approaches.","每奪回一處都會引來敵軍反撲。不要推進得太快而脫離支援。步槍班清理接近地帶時，工兵要同步建立掩體。"],
+ ["NCO","SGT. MAKSYM HNATIUK","SECTION LEADER","The forward teams are tired. Rotate them if you can. We need all three positions before the relief column arrives.","前線小組已經疲憊。可行的話安排輪換。我們必須在增援縱隊抵達前控制全部三處。"]
  ]:[
  ["OC","CAPT. IRYNA MARCHENKO","OPERATIONS OFFICER","The situation is deteriorating. Preserving the group is now part of the mission.","局勢正在惡化。保存整支分隊亦已成為任務的一部分。"],
  ["CO","MAJ. ANDRII MELNYK","TACTICAL GROUP COMMANDER","You are authorised to disengage in good order. Do not trade veterans for ground we cannot keep.","你可以有序脫離接觸。不要為無法守住的土地犧牲老兵。"],

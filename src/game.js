@@ -1,7 +1,7 @@
 
 "use strict";
 const $=id=>document.getElementById(id),R=Math.random,uiText=(en,zh)=>((window.IRON_LINE_I18N?.getLanguage?.()||localStorage.getItem("ironLineLang")||"en")==="zh"?zh:en),clamp=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2;
-const {mk,rnd,poly,limb,disc,gun,spriteCache,proneSprite,soldierSprite,vehicleSprite}=window.IRON_LINE_RENDER_PRIMITIVES;
+const {mk,rnd,poly,limb,disc,gun,spriteCache,proneSprite,soldierSprite,vehicleSprite,crater,trench,stain}=window.IRON_LINE_RENDER_PRIMITIVES;
 function drawFlag(cv,key){const g=cv.getContext("2d"),f=(c,y,h)=>{g.fillStyle=c;g.fillRect(0,y,60,h)};
  if(key==="ua"){f("#1f6fc4",0,20);f("#f2cf2e",20,20)}else if(key==="ru"){f("#eee",0,14);f("#2a4da0",14,13);f("#c8362c",27,13)}
  else{f(key==="tw"?"#c8262c":"#d8261c",0,40);g.fillStyle="#1c3a8c";if(key==="tw"){g.fillRect(0,0,30,20);disc(g,15,10,6,"#fff")}else{g.fillStyle="#ffd93a";const star=(x,y,r)=>{g.beginPath();for(let i=0;i<10;i++){const a=i*TAU/10-TAU/4,q=i%2?r*.4:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()};star(12,11,8);for(const p of[[23,4],[27,9],[27,16],[23,21]])star(p[0],p[1],2.8)}}}
@@ -108,20 +108,13 @@ function paint(){if(G.camp)return paintCamp();const t=G.theatre,r=rnd(t==="donba
  for(let i=0;i<15000;i++){g.fillStyle=r()<.55?"#17120a50":"#ddd2a838";g.fillRect(X(X0+r()*MW),Y(r()*deep),1+r()*2,1+r())}
  g.lineWidth=1;for(let i=0;i<1600;i++){const x=X(X0+r()*MW),y=Y(r()*deep);g.strokeStyle=t==="donbas"?"#77773f88":"#7c7a4a55";for(let k=0;k<4;k++){g.beginPath();g.moveTo(x+k*2,y);g.lineTo(x+k*3-3,y-3-r()*4);g.stroke()}}
  if(t==="taiwan"){const e=LEN-9,sea=g.createLinearGradient(X(e),0,X(e+16),0);sea.addColorStop(0,"#7d8c85");sea.addColorStop(1,"#3d5560");g.fillStyle=sea;g.beginPath();g.moveTo(X(e+2),0);for(let y=0;y<=deep;y+=2)g.lineTo(X(e+Math.sin(y*.5)*1.4+r()),Y(y));g.lineTo(X(X1),Y(deep));g.lineTo(X(X1),0);g.fill();for(let i=0;i<160;i++)blot(e+r()*40,r()*deep,.4+r()*2,.08,"#e8eee866")}
- for(let i=0;i<140;i++)crater(g,X0+r()*(t==="taiwan"?MW-44:MW),r()*deep,.5+r()*1.7);
+ for(let i=0;i<140;i++)crater(g,X0+r(,S)*(t==="taiwan"?MW-44:MW),r()*deep,.5+r()*1.7);
  for(let i=0;i<280;i++){const x=X(X0+r()*MW),y=Y(r()*deep);g.fillStyle=r()<.5?"#2f2a1e":"#77705a";g.fillRect(x,y,2+r()*S*.6,1+r()*S*.22)}
  // trenches run across all lanes
- for(const c of G.covers){if(c.type==="trench"&&!c.dug&&c.lane===0)trench(g,c.x,r,deep);if(c.dug)trench(g,c.x,rnd(c.id*31+5),deep,LANES[c.lane]-6,LANES[c.lane]+6);if(c.type==="crater")crater(g,c.x,LANES[c.lane],3)}
+ for(const c of G.covers){if(c.type==="trench"&&!c.dug&&c.lane===0)trench(g,c.x,r,deep,S);if(c.dug)trench(g,c.x,rnd(c.id*31+5,S),deep,LANES[c.lane]-6,LANES[c.lane]+6);if(c.type==="crater")crater(g,c.x,LANES[c.lane],3,S)}
  // grain tile
  grain=mk(128,128);const n=grain.getContext("2d");for(let i=0;i<2600;i++){n.fillStyle=R()<.5?"#0000001e":"#ffffff14";n.fillRect(R()*128,R()*128,1,1)}
- for(const c of G.scars||[])crater(g,c.x,c.y,c.r);for(const b of G.blood||[])stain(g,b)}
-function crater(g,x,y,rad){const X=x*S,Y=y*S,R0=rad*S;g.save();g.translate(X,Y);g.scale(1,.48);
- let gr=g.createRadialGradient(0,0,R0*.5,0,0,R0*1.5);gr.addColorStop(0,"#00000000");gr.addColorStop(.3,"#a1916a88");gr.addColorStop(1,"#a1916a00");g.fillStyle=gr;g.beginPath();g.arc(0,0,R0*1.5,0,TAU);g.fill();
- gr=g.createRadialGradient(0,-R0*.3,R0*.1,0,0,R0);gr.addColorStop(0,"#120e08ee");gr.addColorStop(.75,"#2c2416cc");gr.addColorStop(1,"#4a3d2600");g.fillStyle=gr;g.beginPath();g.arc(0,0,R0,0,TAU);g.fill();g.restore()}
-function trench(g,x,r,deep,y0=.5,y1=deep){const X=v=>v*S,path=off=>{g.beginPath();for(let y=y0,i=0;y<=y1;y+=2.5,i++){const px=X(x+off+(i%4<2?-.35:.35));i?g.lineTo(px,X(y)):g.moveTo(px,X(y))}};
- g.lineJoin="round";g.lineCap="round";path(0);g.strokeStyle="#8d7c55";g.lineWidth=S*4.6;g.stroke();path(0);g.strokeStyle="#4a3b24";g.lineWidth=S*3.4;g.stroke();path(-.2);g.strokeStyle="#161009";g.lineWidth=S*2.4;g.stroke();
- for(let y=y0+.5;y<y1;y+=1.1){g.fillStyle=r()<.5?"#6c5230":"#55401f";g.fillRect(X(x+.75),X(y),X(.55),X(.9));g.fillStyle="#2b2113";g.fillRect(X(x+.75),X(y+.9),X(.55),X(.18))}
- for(let y=y0+.5;y<y1;y+=.95)for(const o of[-2.2,1.9]){if(r()<.25)continue;g.fillStyle=r()<.5?"#9c8a60":"#857450";g.strokeStyle="#2e2515";g.lineWidth=1;g.beginPath();g.ellipse(X(x+o+(r()-.5)*.3),X(y),X(.55),X(.4),(r()-.5)*.5,0,TAU);g.fill();g.stroke()}}
+ for(const c of G.scars||[])crater(g,c.x,c.y,c.r,S);for(const b of G.blood||[])stain(g,b,S)}
 /* ---------- game ---------- */
 let decks=[null,null],toastT;
 function toast(t,ms=1800,kind=""){const e=$("toast");e.classList.toggle("assault",kind==="assault");e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>{e.style.opacity=0;e.classList.remove("assault")},ms)}
@@ -418,7 +411,6 @@ function talk(text,x){const S2=window.speechSynthesis;if(mute||!ac||!S2||!G||G.t
 const BLEED=[100,62,36];
 function fallBody(f,x,y,dir,t=150){G.fx.push({type:"body",fac:f,x,y,dir,t,fall:0});const b=G.fx.filter(q=>q.type==="body");if(b.length>90)b[0].t=0;blood(x,y,1)}
 function blood(x,y,s){if(!bgx)return;const r={x,y,s};G.blood.push(r);if(G.blood.length>260)G.blood.shift();stain(bgx,r)}
-function stain(g,b){g.fillStyle="#4a0f0a99";g.beginPath();g.ellipse(b.x*S,b.y*S,b.s*S*.9,b.s*S*.3,0,0,TAU);g.fill()}
 function down(u,m){const P=G.P[u.p],wounds=(m.wounds||0)+1;m.res=null;
  const c={m:Object.assign(m,{hp:0,wounds,pin:0,moving:false}),p:u.p,uid:u.id,k:u.k,fac:P.key,dir:P.dir,x:m.x,y:m.y,bleed:BLEED[wounds-1],r:null,stage:null,t:0,age:0,cryT:2+R()*2,state:"down",seed:R()*9};
  G.cas.push(c);blood(c.x,c.y,.9);const l=pickLine("hit");say(c,l,1.8);cry(c.x,false,true)}
@@ -818,10 +810,10 @@ function paintCamp(){const i=G.M.id,r=rnd(101+i*37),ww=(X1-X0)*S,MW=X1-X0,hh=SKY
   for(let k=0;k<26;k++){const x=r()*90,y=r()<.5?1+r()*3:37+r()*8;g.fillStyle="#2b2415";for(let j=0;j<6;j++)blot(x+(r()-.5)*4,y+(r()-.5)*2,1.6,1,j%2?"#2c3018cc":"#3d3a1ccc")}}
  if(i===2){slab(X0,X1,"#343a42cc");for(const y of[15,27]){g.strokeStyle="#c9a22a55";g.lineWidth=S*.35;g.setLineDash([S*3,S*2]);g.beginPath();g.moveTo(X(X0),Y(y));g.lineTo(X(X1),Y(y));g.stroke();g.setLineDash([])}
   for(let k=0;k<360;k++){const x=X(60+r()*200),y=Y(r()*deep);g.save();g.translate(x,y);g.rotate(r()*6);box(0,0,S*(.3+r()*1.6),S*(.1+r()*.3),r()<.5?"#7b8088aa":"#14161acc");g.restore()}}
- for(let k=0;k<[45,110,70][i];k++)crater(g,(i===1?80:0)+r()*(i===1?190:LEN),r()*deep,.4+r()*1.6);
- for(const c of G.covers){if(c.type==="trench"&&!c.dug&&c.lane===0)trench(g,c.x,r,deep);if(c.dug)trench(g,c.x,rnd(c.id*31+5),deep,LANES[c.lane]-6,LANES[c.lane]+6);if(c.type==="crater")crater(g,c.x,LANES[c.lane],3)}
+ for(let k=0;k<[45,110,70][i];k++)crater(g,(i===1?80:0,S)+r()*(i===1?190:LEN),r()*deep,.4+r()*1.6);
+ for(const c of G.covers){if(c.type==="trench"&&!c.dug&&c.lane===0)trench(g,c.x,r,deep,S);if(c.dug)trench(g,c.x,rnd(c.id*31+5,S),deep,LANES[c.lane]-6,LANES[c.lane]+6);if(c.type==="crater")crater(g,c.x,LANES[c.lane],3,S)}
  grain=mk(128,128);const n=grain.getContext("2d");for(let k=0;k<2600;k++){n.fillStyle=R()<.5?"#0000001e":"#ffffff14";n.fillRect(R()*128,R()*128,1,1)}
- for(const c of G.scars)crater(g,c.x,c.y,c.r);for(const b of G.blood)stain(g,b)}
+ for(const c of G.scars)crater(g,c.x,c.y,c.r,S);for(const b of G.blood)stain(g,b,S)}
 /* ---- roster & persistent soldier identity ---- */
 const PERSONALITIES=["family","veteran","young","cynic","patriot","joker"];
 const UNIT_DEVELOPMENT=window.IRON_LINE_UNIT_DEVELOPMENT;

@@ -913,7 +913,7 @@ function renderBriefingDialogue(){
 function showBriefing(i){
  selectedMission=i;const M=MIS[i],zh=uiText("en","zh")==="zh";
  $("briefEyebrow").textContent=uiText("OPERATION ROAD TO KYIV · MISSION 0","基輔之路行動 · 任務 0")+(i+1);
- $("briefTitle").innerHTML=i===0?'FIRST <span>CONTACT</span>':i===1?'THE <span>IRPIN LINE</span>':'THE <span>LAST DEFENCE</span>';
+ $("briefTitle").innerHTML=i===0?'FIRST <span>CONTACT</span>':i===1?'THE <span>IRPIN LINE</span>':'HANGAR <span>CLEARANCE</span>';
  $("briefSub").textContent=zh?M.sub:M.subEn;$("briefSituation").textContent=zh?M.brief:M.briefEn;$("briefObjectives").textContent=(zh?M.stars:M.starsEn).join(" · ");
  $("briefForce").textContent=uiText("4th Rapid Response Brigade, National Guard of Ukraine. You are a squad leader within a fictional tactical group attached to the 4th Rapid Response Brigade. You command multiple subordinate elements — rifle squads, machine-gun teams, engineers and anti-armour teams — not a six-person fireteam. Individual names and service records are fictional.","烏克蘭國民衛隊第4快速反應旅。你是隸屬於虛構戰術群的分隊指揮官，指揮多個下屬單位，包括步槍班、機槍組、工兵及反裝甲組，而非只有六人的小隊。人物姓名及服役紀錄均屬虛構。");
  $("briefNote").textContent=uiText(i===0?"Establish a defensible line, use reconnaissance before committing reserves, and watch for airborne troops landing behind the forward positions.":i===1?"Secure the three crossing approaches, rotate tired teams and use engineers to prepare cover. Every captured position triggers a counterattack.":"This is a fictionalised closing engagement. Keep the remaining force together; survival and mission completion both matter.",i===0?"建立可防守的陣線，投入預備隊前先進行偵察，並留意敵軍空降兵在前線後方著陸。":i===1?"控制三個接近地帶，輪換疲憊小隊，並利用工兵建立掩體。每奪回一處據點，都會引發敵軍反撲。":"這是經改編的最後一場交戰。保持剩餘兵力協同行動，生存與完成任務同樣重要。");

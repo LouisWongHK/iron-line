@@ -268,9 +268,86 @@ function trench(g,x,r,deep,y0=.5,y1=deep){const X=v=>v*S,path=off=>{g.beginPath(
 /* ---------- game ---------- */
 let decks=[null,null],toastT;
 function toast(t,ms=1800){const e=$("toast");e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,ms)}
+
+/* ---------- faction chatter: subtitle-first voice layer ---------- */
+const VOICE_LINES={
+ ua:{
+  idle:[
+   ["I wish there was no war.","Якби ж не було війни…","如果沒有戰爭就好了。","family"],
+   ["I wonder if the kids are asleep.","Цікаво, чи діти вже сплять.","不知道孩子們睡了沒有。","family"],
+   ["My wife said she'd keep the light on.","Дружина сказала, що залишить світло.","老婆說她會留一盞燈。","family"],
+   ["I haven't called my mother in days.","Я кілька днів не дзвонив матері.","我已經好幾天沒打給媽媽了。","family"],
+   ["When this is over, we're going to the sea.","Коли все закінчиться, поїдемо до моря.","等一切結束，我要帶家人去海邊。","hope"],
+   ["I used to complain about my boring job.","Раніше я скаржився на нудну роботу.","以前我還嫌自己的工作沉悶。","reflection"],
+   ["This coffee tastes like burnt rubber.","Ця кава на смак як палена гума.","這咖啡喝起來像燒焦的橡膠。","banter"],
+   ["You still owe me that beer.","Ти ще винен мені пиво.","你仲欠我一杯啤酒。","banter"]
+  ],
+  contact:[["Contact! Front!","Контакт! Попереду!","接敵！正前方！"],["Enemy infantry ahead!","Ворожа піхота попереду!","前方發現敵軍步兵！"],["Taking fire! Get down!","Під обстрілом! Лягай!","受到攻擊！趴下！"]],
+  stress:[["Fuck! Keep your heads down!","Бляха! Не висовуйтесь!","幹！不要探頭！"],["We're pinned here!","Нас притиснули!","我們被火力壓住了！"],["Where is our support?","Де наша підтримка?","我們的支援在哪裡？"]],
+  wounded:[["Medic! I'm hit!","Медик! Мене поранено!","醫護兵！我中槍了！"],["Help me! I can't move!","Допоможіть! Я не можу рухатись!","救我！我動不了！"]],
+  assault:[["Forward! For Ukraine!","Вперед! За Україну!","前進！為了烏克蘭！"],["Move! Move!","Рушай! Рушай!","前進！前進！"]]
+ },
+ ru:{
+  idle:[
+   ["I just want to go home.","Я просто хочу домой.","我只想回家。","family"],
+   ["My boy should be starting school soon.","Мой сын скоро пойдёт в школу.","我兒子快要上學了。","family"],
+   ["I promised my mother I'd come back.","Я обещал матери вернуться.","我答應過媽媽會回去。","family"],
+   ["I miss my wife. That's all.","Я скучаю по жене. Вот и всё.","我想我老婆了，就這樣。","family"],
+   ["They said three days. Remember?","Говорили, три дня. Помнишь?","他們當初說三天，記得嗎？","cynic"],
+   ["One more washing machine and I'm rich.","Ещё одна стиральная машина — и я богат.","再搶一部洗衣機，我就發達了。","looter"],
+   ["Forget medals. I want a refrigerator.","К чёрту медали. Мне нужен холодильник.","勳章見鬼去吧，我想要一部雪櫃。","looter"],
+   ["This tea tastes like mud.","Чай на вкус как грязь.","這茶喝起來像泥水。","banter"],
+   ["Shoigu promised we'd be home by now.","Шойгу обещал, что мы уже будем дома.","紹伊古說我們現在應該已經到家了。","cynic"]
+  ],
+  contact:[["Contact! Front!","Контакт! Впереди!","接敵！正前方！"],["Enemy infantry!","Вражеская пехота!","敵軍步兵！"],["We're taking fire!","По нам ведут огонь!","我們正在挨打！"]],
+  stress:[["Сука! Take cover!","Сука! В укрытие!","操！找掩護！"],["Where the hell is our ammunition?","Где, чёрт возьми, боеприпасы?","彈藥到底在哪裡？"],["They left us here!","Нас здесь бросили!","他們把我們丟在這裡！"]],
+  wounded:[["Medic! I'm hit!","Медик! Я ранен!","醫護兵！我中槍了！"],["Help! Don't leave me!","Помогите! Не бросайте меня!","救命！不要丟下我！"]],
+  assault:[["Ура! Forward!","Ура! Вперёд!","烏拉！前進！"],["Move! For the Motherland!","Вперёд! За Родину!","前進！為了祖國！"]]
+ },
+ tw:{
+  idle:[["靠北，什麼時候先可以休息？","休假一定要帶屋企人去旅行。","我媽又問我幾時返屋企。","這咖啡有夠難喝。"],
+        ["等這一切結束，我想好好睡一覺。","我女朋友叫我一定要平安回去。","以前覺得日常生活很煩，現在反而很想念。"]],
+  contact:[["接觸！前方有敵軍！"],["注意！敵人出現！"],["靠北！受到攻擊！"]],
+  stress:[["姦恁娘！找掩護！"],["幹！火力太猛了！"],["支援在哪裡？"]],
+  wounded:[["衛生兵！我中彈了！"],["救我！我受傷了！"]],
+  assault:[["衝啊！守住陣地！"],["上！上！上！"]]
+ },
+ cn:{
+  idle:[["不知道什麼時候才能回家。","我媽又催我找女朋友了。","等休假一定要回去看看。","這地方真不是人待的。","我只想安安穩穩過日子。"]],
+  contact:[["發現敵情！"],["前方有敵人！"],["注意隱蔽！"]],
+  stress:[["我操！快找掩護！"],["彈藥呢？彈藥在哪裡？"],["支援到底在哪裡？"]],
+  wounded:[["衛生員！我受傷了！"],["救命！我中彈了！"]],
+  assault:[["衝鋒！跟上！"],["全體前進！"]]
+ }
+};
+function voiceFaction(p){const k=G.P[p].key;return VOICE_LINES[k]||VOICE_LINES.ua}
+function voiceSay(p,kind,unit){
+ const pack=voiceFaction(p),pool=pack[kind];if(!pool||!pool.length)return;
+ const line=pool[Math.floor(R()*pool.length)];
+ let textLine,sub;
+ if(Array.isArray(line)&&typeof line[0]==="string"&&line.length>=3){textLine=line[1];sub=line[2];}
+ else {textLine=line[Math.floor(R()*line.length)];sub=textLine;}
+ const who=unit?" · "+(unit.k||"UNIT").toUpperCase():"";
+ toast((p===G.me?"FRIENDLY":"ENEMY")+who+"\n"+textLine+"\n"+sub,kind==="idle"?3600:2800);
+}
+function voiceTick(dt){
+ if(!G||G.over||G.pause)return;
+ G.voice=G.voice||{idle:8+R()*5,contact:false,cas:0,stress:0};
+ const v=G.voice;v.idle-=dt;v.stress-=dt;
+ const live=G.U.filter(u=>u.m.some(m=>m.hp>0));
+ const near=live.some(a=>live.some(b=>a.p!==b.p&&a.lane===b.lane&&Math.abs(a.x-b.x)<27));
+ const wounded=G.cas.length;
+ if(wounded>v.cas){const c=G.cas[G.cas.length-1];voiceSay(c?c.p:G.me,"wounded");v.cas=wounded;v.idle=Math.max(v.idle,5);return}
+ if(near&&!v.contact){const u=live.find(a=>live.some(b=>a.p!==b.p&&a.lane===b.lane&&Math.abs(a.x-b.x)<27));if(u)voiceSay(u.p,"contact",u);v.contact=true;v.idle=Math.max(v.idle,5);return}
+ if(!near)v.contact=false;
+ const pinned=live.some(u=>u.m.some(m=>m.hp>0&&(m.pin||0)>55));
+ if(pinned&&v.stress<=0){const u=live.find(x=>x.m.some(m=>m.hp>0&&(m.pin||0)>55));if(u){voiceSay(u.p,"stress",u);v.stress=12;return}}
+ if(!near&&!G.deploy&&v.idle<=0&&live.length){const u=live[Math.floor(R()*live.length)];voiceSay(u.p,"idle",u);v.idle=10+R()*12}
+}
+
 function start(){const T=THEATRES[pick.theatre],mode=pick.mode,me=mode==="pvp"?0:pick.side;
  const side=i=>({key:T.sides[i],D:SIDES[T.sides[i]],morale:100,sup:mode==="pvp"?320:300,cd:{},up:{},xp:0,pts:0,dir:i?-1:1});
- G={t:0,mode,me,theatre:pick.theatre,P:[side(0),side(1)],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:10,counter:false,uid:0,ai:3,cas:[],mines:[],blood:[],saved:[0,0]};
+ G={t:0,mode,me,theatre:pick.theatre,P:[side(0),side(1)],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:10,counter:false,uid:0,ai:3,cas:[],mines:[],blood:[],saved:[0,0],voice:{idle:8+R()*5,contact:false,cas:0,stress:0}};
  buildMap(pick.theatre);layout();cam.y=0;cam.x=clampCam(me?LEN-FRONT:FRONT);
  hideScreens();$("end").style.display="none";$("hud").style.display="block";$("upg").style.display="none";$("dock2").style.display=mode==="pvp"?"block":"none";$("pause").textContent="Pause";
  $("n1").textContent=G.P[0].D.short;$("n2").textContent=G.P[1].D.short;drawFlag($("f1"),G.P[0].key);drawFlag($("f2"),G.P[1].key);
@@ -353,7 +430,7 @@ function moveSquad(u,dt){const P=G.P[u.p],armor=u.K.armor,retreating=u.order==="
  u.x=clamp(nx,-6,LEN+6);
  if(retreating&&((d<0&&u.x<=u.retreatX)||(d>0&&u.x>=u.retreatX)||Math.abs(u.x-u.retreatX)<.25)){u.x=u.retreatX;u.order="hold";const c=u.retreatCover;u.retreatCover=null;u.retreatX=null;if(c&&!armor)dig(u,c);if(G.sel===u.id)panel()}
  if(u.order==="adv"&&!(G.camp&&u.p===0)&&(P.dir>0?u.x>=LEN:u.x<=0)){const E=G.P[1-u.p];E.morale-=armor?25:4*u.m.length;u.m.forEach(m=>m.hp=0);toast(P.D.short+" BREAKS THROUGH")}}
-function step(dt){if(G.camp&&G.deploy){effects(dt);return}G.t+=dt;
+function step(dt){if(G.camp&&G.deploy){effects(dt);return}G.t+=dt;voiceTick(dt);
  if(G.smokeZones){G.smokeZones.forEach(z=>z.t-=dt);G.smokeZones=G.smokeZones.filter(z=>z.t>0)}
  G.P.forEach((P,i)=>{let inc=15*(P.up.supply?1.25:1);if(G.mode==="defend"&&i!==G.me)inc=0;if(G.mode==="skirmish"&&i!==G.me)inc*=.76;if(G.camp)inc=i?0:G.M.inc;P.sup=Math.min(Math.max(1500,P.sup),P.sup+inc*dt);for(const k in P.cd)P.cd[k]-=dt});
  if(G.camp){campBot(dt);campStep(dt);if(G.over)return}else if(G.mode!=="pvp")bot(dt);
@@ -668,7 +745,7 @@ $("zIn").onclick=()=>setZoom(zoom*1.2);$("zOut").onclick=()=>setZoom(zoom/1.2);
 $("start").onclick=()=>{$("cbar").style.display="none";start()};$("pause").onclick=()=>{G.pause=!G.pause;$("pause").textContent=G.pause?"Resume":"Pause"};
 $("snd").onclick=()=>{mute=!mute;if(mute&&window.speechSynthesis)speechSynthesis.cancel();$("snd").textContent=mute?"Muted":"Sound"};
 $("upBtn").onclick=()=>{$("upg").style.display==="flex"?$("upg").style.display="none":upgrades()};
-$("allBtn").onclick=()=>{for(const u of G.U)if(u.p===G.me){if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";cancelWork(u)}panel();toast("ALL SQUADS ADVANCE",1000)};
+$("allBtn").onclick=()=>{for(const u of G.U)if(u.p===G.me){if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";cancelWork(u)}panel();voiceSay(G.me,"assault");};
 $("quit").onclick=$("again").onclick=()=>{G=null;$("cbar").style.display="none";$("cend").innerHTML="";if(window.speechSynthesis)speechSynthesis.cancel();$("hud").style.display="none";$("end").style.display="none";showScreen("mainMenu")};
 let last=0,hudT=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;

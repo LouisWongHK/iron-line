@@ -50,12 +50,22 @@ const THEATRES={
  open:{name:"Open Battlefield",sub:"No historical theatre restriction",brief:"OPEN BATTLEFIELD — a neutral combined-arms setting. Choose any nation against any nation; the matchup is entirely player-created."},
  donbas:{name:"Eastern Ukraine",sub:"Trenches, mud and a ruined village",brief:"A fictional Eastern Ukraine battlefield with trenches, ruined buildings and open approaches. Any nation can fight here."},
  taiwan:{name:"Taiwan Coast",sub:"Coastal obstacles and defensive positions",brief:"HYPOTHETICAL SETTING — a fictional coastal battlefield. Any nation can fight here; this is not a prediction or reconstruction."}};
+const MAP_PRESETS={
+ hostomel:{name:"Hostomel Airfield",sub:"Campaign map · open runway and scattered defensive cover",rows:[["trench",72,"012"],["bags",30,"02"],["wall",48,"1"],["bags",96,"02"],["crater",112,"1"],["teeth",128,"0"],["crater",150,"12"],["ruin",176,"02"],["logs",205,"1"]],wires:[140,158]},
+ irpin:{name:"Irpin Crossing",sub:"Campaign map · layered approaches and crossing lanes",rows:[["trench",62,"012"],["logs",40,"02"],["crater",88,"012"],["logs",104,"1"],["trench",120,"012"],["wall",142,"02"],["teeth",154,"1"],["bags",170,"012"],["crater",190,"1"],["trench",214,"012"],["wall",234,"02"]],wires:[108,158]},
+ hangars:{name:"Hostomel Hangars",sub:"Campaign map · dense obstacles and short firing lanes",rows:[["bags",40,"012"],["teeth",66,"02"],["wall",84,"012"],["bags",108,"1"],["teeth",124,"02"],["ruin",140,"1"],["bags",158,"02"],["teeth",178,"012"],["wall",198,"02"],["bags",216,"1"],["wall",236,"012"]],wires:[96]},
+ sievierodonetsk:{name:"Industrial Quarter",sub:"Campaign-inspired · broken walls and rubble",rows:[["ruin",34,"012"],["wall",54,"02"],["crater",82,"1"],["logs",104,"02"],["ruin",126,"012"],["wall",148,"1"],["crater",172,"02"],["ruin",194,"012"],["bags",222,"1"]],wires:[92,136,184]},
+ kharkiv:{name:"Kharkiv Approaches",sub:"Campaign-inspired · open lanes and mobile approaches",rows:[["trench",38,"012"],["crater",70,"1"],["bags",96,"02"],["logs",122,"1"],["crater",148,"02"],["wall",174,"1"],["trench",204,"012"],["bags",232,"02"]],wires:[112,180]},
+ bakhmut:{name:"Bakhmut Defensive Belt",sub:"Campaign-inspired · dense trenches and layered strongpoints",rows:[["trench",32,"012"],["bags",50,"02"],["trench",76,"012"],["ruin",98,"1"],["crater",120,"02"],["trench",144,"012"],["wall",166,"1"],["bags",188,"02"],["trench",216,"012"],["ruin",238,"1"]],wires:[62,132,202]},
+ taiwan:{name:"Coastal Defence Line",sub:"Taiwan campaign-inspired · obstacles and staggered positions",rows:[["teeth",34,"012"],["bags",58,"02"],["trench",82,"1"],["crater",108,"02"],["wall",134,"1"],["teeth",158,"012"],["bags",184,"02"],["trench",210,"1"],["logs",236,"02"]],wires:[76,154,220]}
+};
 const MODES={defend:["Endless Defence","Survive unlimited enemy waves. The pressure escalates every wave."],skirmish:["Free Battle","Fight an adaptive AI opponent with any nation matchup."],pvp:["Local Versus","Two players command opposing forces on the same device."]};
 let save={coins:1000,own:[]};
 try{const s=JSON.parse(localStorage.getItem("ironline"));if(s&&Array.isArray(s.own))save=s}catch(e){}
 const persist=()=>{try{localStorage.setItem("ironline",JSON.stringify(save))}catch(e){}};
-const pick={theatre:"open",player:"ua",enemy:"ru",mode:"skirmish",ai:1};
-const AI_LEVELS={0:{name:"CADET",desc:"Slower decisions and fewer reinforcements.",cadence:5.2,supply:230,wave:50},1:{name:"REGULAR",desc:"Balanced enemy decisions and reinforcement pressure.",cadence:3.8,supply:300,wave:42},2:{name:"VETERAN",desc:"Faster responses and stronger reinforcement pressure.",cadence:3.0,supply:390,wave:36},3:{name:"ELITE",desc:"Rapid responses, deeper reserves and shorter defensive waves.",cadence:2.35,supply:480,wave:31}};
+const pick={theatre:"open",map:"hostomel",player:"ua",enemy:"ru",mode:"skirmish",ai:1};
+const blankCombatStats=()=>({squadsDeployed:0,personnelCommitted:0,vehiclesDeployed:0,kia:0,wounded:0,evacuated:0,returned:0,vehiclesLost:0,vehiclesDestroyed:0,artilleryCalls:0,damageDealt:0,damageTaken:0});
+const AI_LEVELS={0:{name:"CADET",desc:"Mostly infantry; rare armour and limited artillery.",cadence:5.2,supply:230,wave:50,armour:.035,artillery:.055},1:{name:"REGULAR",desc:"Occasional armour and measured fire-support calls.",cadence:3.8,supply:300,wave:42,armour:.075,artillery:.10},2:{name:"VETERAN",desc:"More frequent armour and better-timed artillery.",cadence:3.0,supply:390,wave:36,armour:.12,artillery:.15},3:{name:"ELITE",desc:"Higher chance of combined-arms pressure, without extra unit health.",cadence:2.35,supply:480,wave:31,armour:.17,artillery:.20}};
 function icon(fac,k,w,h){const c=mk(w*2,h*2),g=c.getContext("2d");g.scale(2,2);const S=SIDES[fac];
  if(k[0]==="f"){const gr=g.createRadialGradient(w/2,h*.75,2,w/2,h*.7,h*.6);gr.addColorStop(0,"#ffe9a0");gr.addColorStop(.5,"#e0701f");gr.addColorStop(1,"#0000");g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle="#111";
   for(let i=0;i<(k==="fire0"?3:1);i++){g.save();g.translate(w/2+(k==="fire0"?(i-1)*13:0),h*.36+(i%2)*6);g.rotate(.5);const s=k==="fire0"?1:1.7;g.scale(s,s);poly(g,[-4,-12,4,-12,4,4,0,12,-4,4],"#3d4128");poly(g,[-4,-12,-8,-16,8,-16,4,-12],"#22241a");g.restore()}}
@@ -63,13 +73,27 @@ function icon(fac,k,w,h){const c=mk(w*2,h*2),g=c.getContext("2d");g.scale(2,2);c
  else{const list=S[k][1],s=h/82;const two=k==="rifle"?[list[2],list[0]]:[list[1],list[0]];two.forEach((m,i)=>g.drawImage(soldierSprite(fac,m.s,i?"k":"s",false,1),w*(i?.56:.3)-60*s,h+(i?3:8)-112*s,150*s,124*s))}
  return c}
 function chips(el,list,cur,set){if(!el)return;el.innerHTML="";for(const [k,t,s] of list){const b=document.createElement("button");b.innerHTML="<b>"+t+"</b><small>"+s+"</small>";b.className=k===cur?"on":"";b.onclick=()=>{set(k);menu()};el.appendChild(b)}}
+function renderMapChoices(){
+ const root=$("mMap");if(!root)return;root.innerHTML="";
+ for(const [key,map] of Object.entries(MAP_PRESETS)){
+  const b=document.createElement("button");b.className="mapChoice"+(pick.map===key?" on":"");b.type="button";
+  const preview=document.createElement("canvas");preview.width=240;preview.height=72;preview.className="mapPreview";
+  const c=preview.getContext("2d");c.fillStyle=key==="taiwan"?"#344b4c":key==="sievierodonetsk"||key==="hangars"?"#454139":"#414638";c.fillRect(0,0,240,72);
+  c.strokeStyle="#a99b6338";c.lineWidth=1;for(let x=0;x<240;x+=20){c.beginPath();c.moveTo(x,0);c.lineTo(x,72);c.stroke()}
+  for(let l=0;l<3;l++){const y=12+l*24;c.fillStyle="#25291f";c.fillRect(0,y-4,240,8);c.fillStyle="#a99b63";c.fillRect(0,y-1,240,2)}
+  for(const [type,x,lanes] of map.rows){for(const lane of lanes){const y=12+(+lane)*24;c.fillStyle=type==="trench"?"#b9a56a":type==="teeth"?"#c5c2ad":type==="ruin"||type==="wall"?"#858477":type==="crater"?"#292a24":"#8b805a";c.fillRect(x/260*240-4,y-4,8,8)}}
+  c.fillStyle="#c5a85a";for(const x of map.wires)c.fillRect(x/260*240-1,3,2,66);
+  const title=document.createElement("b");title.textContent=map.name;const sub=document.createElement("small");sub.textContent=map.sub;
+  b.append(preview,title,sub);b.onclick=()=>{pick.map=key;menu()};root.appendChild(b);
+ }
+}
 function menu(){
- chips($("mTheatre"),Object.entries(THEATRES).map(([k,v])=>[k,v.name,v.sub]),pick.theatre,k=>pick.theatre=k);
+ chips($("mTheatre"),Object.entries(THEATRES).map(([k,v])=>[k,v.name,v.sub]),pick.theatre,k=>pick.theatre=k);renderMapChoices();
  chips($("mPlayer"),Object.entries(SIDES).map(([k,v])=>[k,v.name,"Player-controlled force"]),pick.player,k=>pick.player=k);
  chips($("mEnemy"),Object.entries(SIDES).map(([k,v])=>[k,v.name,"Opposing force"]),pick.enemy,k=>pick.enemy=k);
  chips($("mMode"),Object.entries(MODES).map(([k,v])=>[k,v[0],v[1]]),pick.mode,k=>pick.mode=k);
  chips($("mAI"),Object.entries(AI_LEVELS).map(([k,v])=>[+k,v.name,v.desc]),pick.ai,k=>pick.ai=k);$("mAI").style.opacity=pick.mode==="pvp"?".35":"1";$("mAI").style.pointerEvents=pick.mode==="pvp"?"none":"auto";
- $("brief").textContent=THEATRES[pick.theatre].brief;
+ $("brief").textContent=THEATRES[pick.theatre].brief+"  ·  "+MAP_PRESETS[pick.map].name+" — "+MAP_PRESETS[pick.map].sub;
  $("forceNote").textContent=SIDES[pick.player].name+"  VS  "+SIDES[pick.enemy].name+" · All unit classes available · Supply and cooldowns limit deployment";
 }
 /* ---------- audio ---------- */
@@ -92,11 +116,13 @@ const spanW=()=>W/S;
 const clampCam=x=>spanW()>=LEN+40?LEN/2:clamp(x,spanW()/2-20,LEN+20-spanW()/2);
 function buildMap(t){const r=rnd(t==="donbas"?71:33);G.covers=[];G.props=[];G.wire=[];if(G.camp)return campMap();
  const cover=(type,x,lane)=>G.covers.push({type,x,lane,id:G.covers.length});
- for(const x of[FRONT,LEN-FRONT])[0,1,2].forEach(l=>cover("trench",x,l));
- const types=t==="donbas"?["bags","wall","crater","logs","ruin"]:["bags","teeth","crater","logs","ruin"];
- [0,1,2].forEach(l=>{for(const bx of[20,46,96,114,130,146,164,214,240]){if(t==="taiwan"&&bx>236)continue;cover(types[r()*5|0],bx+(r()-.5)*7,l)}});
+ const preset=MAP_PRESETS[pick.map]||MAP_PRESETS.hostomel;
+ for(const [type,x,lanes] of preset.rows)for(const lane of lanes)cover(type,x,+lane);
  G.nextCover=G.covers.length;
- for(const x of[84,104,122,138,156,176])for(let l=0;l<3;l++)if(r()<.45)G.wire.push({x:x+(r()-.5)*3,lane:l});}
+ for(const x of preset.wires)for(let l=0;l<3;l++)if((l+x)%3!==1)G.wire.push({x,lane:l});
+ // Keep the selected theatre's visual atmosphere while using a hand-authored campaign-derived layout.
+ if(!preset){const types=t==="donbas"?["bags","wall","crater","logs","ruin"]:["bags","teeth","crater","logs","ruin"];[0,1,2].forEach(l=>{for(const bx of[20,46,96,114,130,146,164,214,240])cover(types[r()*5|0],bx+(r()-.5)*7,l)})}
+}
 /* paint the whole battlefield once, then stamp scars onto it as the fight goes on */
 function paint(){if(G.camp)return paintCamp();const out=window.IRON_LINE_BATTLEFIELD_RENDERER.paintBattlefieldScene({G,X0,X1,S,SKY,DEPTH,viewH,cam,DPR,mk,rnd,crater,trench,stain,LANES,R,LEN,TAU});bg=out.bg;bgx=out.bgx;BGS=out.BGS;grain=out.grain;}
 /* ---------- game ---------- */
@@ -200,7 +226,7 @@ function voiceTick(dt){
 
 function start(){const mode=pick.mode,me=0;
  const side=i=>({key:i===0?pick.player:pick.enemy,D:SIDES[i===0?pick.player:pick.enemy],morale:100,sup:mode==="defend"?420:380,cd:{},up:{},xp:0,pts:0,dir:i?-1:1});
- const ai=AI_LEVELS[pick.ai]||AI_LEVELS[1];G={t:0,mode,custom:true,me,theatre:pick.theatre,P:[side(0),side(1)],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:ai.wave,counter:false,uid:0,ai:ai.cadence,aiLevel:pick.ai,aiCadence:ai.cadence,aiWave:ai.wave,cas:[],mines:[],blood:[],helis:[],saved:[0,0],voice:{idle:8+R()*5,contact:false,cas:0,stress:0}};
+ const ai=AI_LEVELS[pick.ai]||AI_LEVELS[1];G={t:0,mode,custom:true,me,theatre:pick.theatre,map:pick.map,P:[side(0),side(1)],stats:[blankCombatStats(),blankCombatStats()],personnel:[],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:ai.wave,counter:false,uid:0,ai:ai.cadence,aiLevel:pick.ai,aiCadence:ai.cadence,aiWave:ai.wave,aiTendency:ai,cas:[],mines:[],blood:[],helis:[],saved:[0,0],voice:{idle:8+R()*5,contact:false,cas:0,stress:0}};
  G.P[1].sup=ai.supply;buildMap(pick.theatre);layout();cam.y=0;cam.x=clampCam(FRONT);
  hideScreens();$("end").style.display="none";$("hud").style.display="block";$("upg").style.display="none";$("dock2").style.display=mode==="pvp"?"block":"none";$("pause").textContent="Pause";
  $("n1").textContent=G.P[0].D.short;$("n2").textContent=G.P[1].D.short;drawFlag($("f1"),G.P[0].key);drawFlag($("f2"),G.P[1].key);
@@ -218,13 +244,16 @@ function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)r
  const add=(o)=>u.m.push(Object.assign({x:x-P.dir*R()*3,pin:0,y:LANES[lane]+(R()-.5)*3,cool:R()*2,flash:0,walk:R()*6,moving:false,hit:0,wcool:[R()*2,R()*2]},o));
  if(K.armor){const [spr,,main]=P.D.veh[k],hp=K.hp*(P.up.armor?1.3:1);add({veh:spr,hp,max:hp,w:[main,"coax"],y:LANES[lane]})}
  else {const entry=hasUnit(P.D,k)?P.D[k]:null;if(!entry)return null;entry[1].forEach(m=>add({hp:42,max:42,w:[m.w],s:m.s,label:m.n}))}
- if(G.camp&&p===G.me)enlist(u);G.U.push(u);if(G.camp&&p===0&&G.M.id===0&&G.deploy)fieldGuideEvent("deploy");return u}
+ if(G.camp&&p===G.me)enlist(u);
+ const st=G.stats?.[p];if(st){st.squadsDeployed++;if(K.armor)st.vehiclesDeployed++;else{st.personnelCommitted+=u.m.length}}
+ for(const m of u.m)if(!m.veh){m.squadKind=k;m.combatStats=m.combatStats||{kills:0,vehicleKills:0,damage:0};m.combatName=m.rid?m.label:(m.label+" · "+unitDisplayName(P.D,k)+" "+u.id);G.personnel?.push(m)}
+ G.U.push(u);if(G.camp&&p===0&&G.M.id===0&&G.deploy)fieldGuideEvent("deploy");return u}
 function dig(u,c){u.cover=c;u.x=c.x-G.P[u.p].dir*(c.type==="trench"?.1:1.7);u.botT=9+R()*9}
 function advance(u){cancelWork(u);u.retreatX=null;u.retreatCover=null;if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";panel();if(G?.camp&&u.p===0)fieldGuideEvent("advance")}
 function slot(u,m,i){const n=u.m.length,d=G.P[u.p].dir,ly=LANES[u.lane];if(m.veh)return{x:u.x,y:ly+1};
  if(u.cover){const t=u.cover.type==="trench",gap=Math.min(2.2,11/n);return{x:u.x+(t?(i%2?-.45:.45):-d*(i%2)*1.6),y:ly+(i-(n-1)/2)*gap+.8}}
  return{x:u.x-d*((i*2)%3)*2.8,y:ly+(i-(n-1)/2)*Math.min(1.5,8.5/n)+.8}}
-function fireSupport(p,i,x,y){const P=G.P[p],cost=i?350:220,k="fire"+i;if(P.sup<cost||P.cd[k]>0)return false;P.sup-=cost;P.cd[k]=i?45:26;
+function fireSupport(p,i,x,y){const P=G.P[p],cost=i?350:220,k="fire"+i;if(P.sup<cost||P.cd[k]>0)return false;P.sup-=cost;P.cd[k]=i?45:26;if(G.stats?.[p])G.stats[p].artilleryCalls++;
  if(i)G.bombs.push({x,y,t:3.2,r:9,d:260,p});else for(let s=0;s<7;s++)G.bombs.push({x:x+(R()-.5)*16,y:y+(R()-.5)*8,t:2+s*.38,r:4.2,d:80,p});
  toast(P.D.fire[i].toUpperCase()+" INBOUND",1200);if(G.camp&&G.M.id===0&&p===0)fieldGuideEvent("fire");return true}
 const puffCache={};
@@ -238,7 +267,7 @@ function explode(x,y,r,big){cam.shake=Math.max(cam.shake,r*(big?2.4:.9));snd(big
  if(r>=2.4){const s={x,y,r:r*.62};G.scars.push(s);if(G.scars.length>60)G.scars.shift();if(bgx)crater(bgx,x,y,s.r,S)}}
 function award(p,xp,sup){const P=G.P[p];P.xp+=xp;P.sup+=sup;while(P.xp>=45){P.xp-=45;P.pts++;if(p===G.me)toast("UPGRADE READY ★",1000)}}
 function hurt(u,m,d,by,kind){if(m.hp<=0)return;const armor=!!m.veh;if(!armor){if(u.cover)d*=COVER[u.cover.type].dmg*(G.P[u.p].up.cover?.75:1);else if((m.pin||0)>55&&!m.moving)d*=.75}
- const raw=d;m.hp-=d;m.hit=.12;if(m.hp>0)return;const P=G.P[u.p];award(by,armor?40:4,armor?80:7);if(m.res){const c=m.res;c.r=null;c.stage=null;m.res=null}
+ const raw=d,actual=Math.min(m.hp,d),attacker=G.currentAttacker||null;if(G.stats){G.stats[u.p].damageTaken+=actual;G.stats[by].damageDealt+=actual;if(attacker?.combatStats)attacker.combatStats.damage+=actual}m.hp-=d;m.hit=.12;if(m.hp>0)return;const P=G.P[u.p];if(armor){if(G.stats){G.stats[u.p].vehiclesLost++;G.stats[by].vehiclesDestroyed++}if(attacker?.combatStats)attacker.combatStats.vehicleKills++}else m.killer=attacker;award(by,armor?40:4,armor?80:7);if(m.res){const c=m.res;c.r=null;c.stage=null;m.res=null}
  if(armor){P.morale-=9;explode(m.x,m.y,5,true);G.fx.push({type:"wreck",veh:m.veh,x:m.x,y:m.y,dir:P.dir,t:90,smk:0});
   if(R()<.6){const n={id:++G.uid,p:u.p,k:"rifle",K:KINDS.rifle,lane:u.lane,x:m.x-P.dir*6,m:[],order:"hold",cover:null,skip:new Set(),charge:false,botT:0,mines:0};
    for(let i=0;i<2;i++)n.m.push({x:m.x-P.dir*(3+i*2),y:m.y+(i?1.5:-1.5),hp:24,max:42,w:["rifle"],s:P.key==="ru"?"ak":P.key==="cn"?"qbz":P.key==="tw"?"t91":"m4",label:"Bailed-out crew",limp:true,pin:80,cool:0,flash:0,walk:0,moving:false,hit:0,wcool:[1,1]});G.U.push(n);toast("CREW BAILING OUT",900)}}
@@ -267,13 +296,13 @@ function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100;
  const acc=w.a*(1+(m.unitAcc||0))*(u.cover?COVER[u.cover.type].acc:1)*(deployed?1.3:1)*(m.moving&&!m.veh?.5:1)*(P.morale<30?.75:1)*(u.k==="rifle"&&P.up.rifleAccuracy?1.12:1)*(smokeObscures(m.x,m.y,tg.t.x,tg.t.y)?.55:1)*(1-.7*pin)*(1-(w.k==="missile"||w.k==="fpv"?0:.38)*Math.min(1,dist/w.r)),dm=(P.up.optics?1.18:1)*(1+(m.unitDamage||0));
  let sz=2.3,x0=m.x+m.face*2,y0=m.y;if(m.veh){const V=VEH[m.veh];sz=(wi?V.muzzle[1]+.2:V.muzzle[1])*PPM*1.47;x0=m.x+m.face*(wi?2.5:V.muzzle[0])*PPM}
  if(w.k){const miss=R()>acc,dur=w.k==="fpv"?1+dist/50:w.k==="missile"?.5+dist/90:w.k==="gl"?.3+dist/45:w.k==="rocket"?.15+dist/70:.08+dist/220;
-  G.shots.push({k:w.k,x0,y0,z0:sz,t:0,dur,tg:miss?null:t,x1:t.x+(miss?(R()-.5)*9:0),y1:t.y+(miss?(R()-.5)*3:0),w,by:u.p,dm});
+  G.shots.push({k:w.k,x0,y0,z0:sz,t:0,dur,tg:miss?null:t,x1:t.x+(miss?(R()-.5)*9:0),y1:t.y+(miss?(R()-.5)*3:0),w,by:u.p,dm,attacker:m});
   snd(w.k==="shell"?500:900,w.k==="shell"?.6:.3,(w.k==="shell"?.45:.18)*(.3+.7*hearing(m.x)));return true}
  for(let i=0;i<w.n;i++)G.shots.push({k:"tr",x0,y0,z0:sz,x1:t.x+(R()-.5)*3,y1:t.y+(R()-.5)*1.5,t:-i*.055,dur:.06+dist/450});
  if(G.t-lastSnd>.07){lastSnd=G.t;snd(m.w[0]==="m2"?900:2600,w.n>4?.3:.14,(m.w[0]==="m2"?.22:.1)*(.3+.7*hearing(m.x)))}
  // incoming fire suppresses the man aimed at and those around him, hit or not
  if(!t.veh){const v=w.sup*(deployed?1.35:1);addPin(tg.u,t,v*.5);pinArea(t.x,t.y,w.n>6?6:3,v*.55,u.p)}
- if(R()<acc)hurt(tg.u,t,(t.veh?w.h:w.s)*dm,u.p);else smoke(t.x+(R()-.5)*3,t.y,.1,.6,.4,"#b3a27a",1);
+ if(R()<acc){G.currentAttacker=m;hurt(tg.u,t,(t.veh?w.h:w.s)*dm,u.p);G.currentAttacker=null}else smoke(t.x+(R()-.5)*3,t.y,.1,.6,.4,"#b3a27a",1);
  return true}
 function moveSquad(u,dt){const P=G.P[u.p],armor=u.K.armor,retreating=u.order==="retreat",d=retreating?Math.sign((u.retreatX??u.x)-u.x):P.dir*(u.order==="back"?-1:1);if(u.cover||u.order==="hold")return;
  let speed=armor?(u.k==="tank"?3.6:4.4):3.7;
@@ -299,7 +328,7 @@ function step(dt){if(G.camp&&G.deploy){effects(dt);return}G.t+=dt;voiceTick(dt);
    if(m.x>-3&&m.x<LEN+3&&u.order!=="back"&&u.order!=="retreat")m.w.forEach((w,wi)=>shoot(u,m,wi,w,dt))})}
  for(const s of G.shots){s.t+=dt;if(s.tg&&s.tg.hp>0){s.x1=s.tg.x;s.y1=s.tg.y}
   if((s.k==="missile"||s.k==="rocket")&&s.t>0&&R()<dt*30){const k=s.t/s.dur;smoke(s.x0+(s.x1-s.x0)*k,s.y0+(s.y1-s.y0)*k,arc(s,k),.7,.6,"#cfc8b4",.3)}
-  if(s.t>=s.dur&&s.w){explode(s.x1,s.y1,s.w.sp,false);splash(s.x1,s.y1,s.w.sp,s.w.s*s.dm,s.w.h*s.dm,s.by)}}
+  if(s.t>=s.dur&&s.w){explode(s.x1,s.y1,s.w.sp,false);G.currentAttacker=s.attacker||null;splash(s.x1,s.y1,s.w.sp,s.w.s*s.dm,s.w.h*s.dm,s.by);G.currentAttacker=null}}
  G.shots=G.shots.filter(s=>s.t<s.dur);
  for(const b of G.bombs){b.t-=dt;if(b.t<=0){explode(b.x,b.y,b.r,true);splash(b.x,b.y,b.r,b.d,b.d*.8,b.p,true)}}
  G.bombs=G.bombs.filter(b=>b.t>0);
@@ -336,9 +365,12 @@ function bot(dt){const e=1-G.me,P=G.P[e];
   if(u.k==="eng"&&u.mines&&!u.lay&&!u.dig&&u.x>40&&u.x<LEN-40&&R()<dt*.08)startMines(u);
   else if(u.k==="eng"&&u.order==="hold"&&!u.lay&&!u.dig&&!u.cover&&!contact)advance(u)}
  for(const u of G.U){if(u.p!==e||!u.cover)continue;u.botT-=dt;if(u.botT<=0){const friends=G.U.filter(o=>o.p===e&&o.lane===u.lane).length;if(friends>1||R()<.55||(G.mode==="defend"&&!G.counter))advance(u);else u.botT=5}}
+ const tendency=G.aiTendency||AI_LEVELS[G.aiLevel]||AI_LEVELS[1];
  const rawRoll=(lane=1)=>{
   const local=G.U.filter(u=>u.p===G.me&&u.lane===lane),armour=local.some(u=>u.K.armor);
   const infantry=local.reduce((n,u)=>n+(u.K.armor?0:u.m.length),0),r=R();
+  const enemyArmour=G.U.filter(u=>u.p===e&&u.K.armor).length;
+  if(G.t>28&&enemyArmour<(G.aiLevel>=2?2:1)&&r<tendency.armour)return r<R()*.62?"ifv":"tank";
   // Counter the actual lane threat instead of reacting to armour elsewhere.
   if(armour&&r<.48)return r<.34?"atgm":"drone";
   if(infantry>=10&&r<.28)return "mg";
@@ -353,7 +385,8 @@ function bot(dt){const e=1-G.me,P=G.P[e];
   }return}
  G.ai-=dt;if(G.ai>0)return;G.ai=G.aiCadence+R()*.7;
  const mine=G.U.filter(u=>u.p===G.me);
- if(P.sup>520&&mine.length>2&&!(P.cd.fire0>0)){const t=mine[R()*mine.length|0];fireSupport(e,0,t.x,LANES[t.lane]);return}
+ const artilleryTarget=mine.slice().sort((a,b)=>mine.filter(u=>u.lane===b.lane).length-mine.filter(u=>u.lane===a.lane).length)[0];
+ if(G.t>32&&P.sup>=220&&mine.length>=2&&!(P.cd.fire0>0)&&R()<tendency.artillery){const target=artilleryTarget||mine[0];if(target&&fireSupport(e,0,target.x,LANES[target.lane]))return}
  const pressure=[0,1,2].map(l=>{
   const squads=mine.filter(u=>u.lane===l);
   const bodies=squads.reduce((n,u)=>n+(u.K.armor?2:Math.max(1,u.m.length/4)),0);
@@ -365,11 +398,14 @@ function bot(dt){const e=1-G.me,P=G.P[e];
  let lane=pressure.indexOf(Math.min(...pressure));if(R()<.18)lane=R()*3|0;
  const laneCount=G.U.filter(u=>u.p===e&&u.lane===lane).length;
  const spawnX=(P.dir>0?12:LEN-12)+P.dir*Math.min(8,laneCount*2.6);
- spawn(e,roll(lane),lane,false,spawnX);
+ const preferred=roll(lane),armourCount=G.U.filter(u=>u.p===e&&u.K.armor).length;let chosen=preferred;if(KINDS[preferred]?.armor&&armourCount>=(G.aiLevel>=2?2:1))chosen="rifle";if(!spawn(e,chosen,lane,false,spawnX))spawn(e,"rifle",lane,false,spawnX);
  if(P.pts){const k=["supply","optics","cover","armor","rations"].find(k=>!P.up[k]||k==="rations");P.pts--;P.up[k]=1;if(k==="rations")P.morale+=15}}
 function finish(w){if(G.camp)return campFinish(w);if(G.over)return;G.over=true;const win=w===G.me,pvp=G.mode==="pvp",game=G;
  setTimeout(()=>{if(G!==game)return;$("hud").style.display="none";$("end").style.display="block";$("eTitle").textContent=pvp?G.P[w].D.name+" wins":win?"VICTORY":"DEFEAT";
-  $("eText").textContent="Battle lasted "+(G.t/60|0)+"m "+(G.t%60|0)+"s."+(G.mode==="defend"?" Highest wave reached: "+G.wave+".":"")+(pvp?"":" Wounded evacuated: "+G.saved[G.me]+".")},1500)}
+  const result=pvp?G.P[w].D.name+" "+uiText("WINS","獲勝"):win?uiText("VICTORY","勝利"):uiText("DEFEAT","戰敗");
+  const modeName=G.mode==="defend"?uiText("ENDLESS DEFENCE","無盡防守"):G.mode==="pvp"?uiText("LOCAL VERSUS","本機對戰"):uiText("FREE BATTLE","自由戰鬥");
+  $("eText").innerHTML='<div class="aarLead"><small>'+modeName+' · '+result+'</small><p>'+uiText("After-action report · Both forces accounted for","戰後報告 · 雙方兵力統計")+'</p>'+(G.mode==="defend"?'<b>'+uiText("Highest wave reached: ","最高抵達波次：")+G.wave+'</b>':'')+'</div>'+combatReportHTML(game);
+ },1500)}
 /* ---------- suppression ---------- */
 function addPin(u,m,v){if(m.veh||m.hp<=0)return;if(u&&u.cover)v*=u.cover.type==="trench"?.55:.75;m.pin=Math.min(100,(m.pin||0)+v)}
 // everyone near the point of impact keeps their head down, hit or not
@@ -402,11 +438,11 @@ function talk(text,x){const S2=window.speechSynthesis;if(mute||!ac||!S2||!G||G.t
 const BLEED=[100,62,36];
 function fallBody(f,x,y,dir,t=150){G.fx.push({type:"body",fac:f,x,y,dir,t,fall:0});const b=G.fx.filter(q=>q.type==="body");if(b.length>90)b[0].t=0;blood(x,y,1)}
 function blood(x,y,s){if(!bgx)return;const r={x,y,s};G.blood.push(r);if(G.blood.length>260)G.blood.shift();stain(bgx,r,S)}
-function down(u,m){const P=G.P[u.p],wounds=(m.wounds||0)+1;m.res=null;
- const c={m:Object.assign(m,{hp:0,wounds,pin:0,moving:false}),p:u.p,uid:u.id,k:u.k,fac:P.key,dir:P.dir,x:m.x,y:m.y,bleed:BLEED[wounds-1],r:null,stage:null,t:0,age:0,cryT:2+R()*2,state:"down",seed:R()*9};
+function down(u,m){const P=G.P[u.p],wounds=(m.wounds||0)+1;m.res=null;if(!m.woundedLogged){m.woundedLogged=true;if(G.stats?.[u.p])G.stats[u.p].wounded++}
+ const c={m:Object.assign(m,{hp:0,wounds,pin:0,moving:false}),p:u.p,uid:u.id,k:u.k,fac:P.key,dir:P.dir,x:m.x,y:m.y,bleed:BLEED[wounds-1],r:null,stage:null,t:0,age:0,cryT:2+R()*2,state:"down",seed:R()*9,killer:m.killer||null};
  G.cas.push(c);blood(c.x,c.y,.9);const l=pickLine("hit");say(c,l,1.8);cry(c.x,false,true)}
 function release(c){if(c.r){c.r.res=null;c.r=null}c.stage=null}
-function dies(c,quiet){release(c);c.gone=true;G.P[c.p].morale-=.55;fallBody(c.fac,c.x,c.y,c.dir);if(!quiet)cry(c.x,true)}
+function dies(c,quiet){release(c);c.gone=true;G.P[c.p].morale-=.55;if(!c.kiaLogged){c.kiaLogged=true;if(G.stats?.[c.p])G.stats[c.p].kia++;if(c.killer?.combatStats)c.killer.combatStats.kills++}fallBody(c.fac,c.x,c.y,c.dir);if(!quiet)cry(c.x,true)}
 const findRescuer=c=>{let best=null,bd=46;for(const u of G.U){if(u.p!==c.p||u.K.armor)continue;for(const m of u.m){if(m.hp<=0||m.res||(m.pin||0)>78||m.s==="remote")continue;const d=Math.hypot(m.x-c.x,m.y-c.y)+(u.id===c.uid?0:4)+(u.k==="eng"?2:0);if(d<bd){bd=d;best=m}}}return best};
 function safeSpot(c){let best=null,bd=22;for(const cv2 of G.covers){const back=(c.x-cv2.x)*c.dir;if(back<-2)continue;const d=Math.hypot(cv2.x-c.x,(LANES[cv2.lane]-c.y)*.7);if(d<bd){bd=d;best=cv2}}
  return best?{x:best.x-c.dir*(best.type==="trench"?.1:1.7),y:c.y+clamp(LANES[best.lane]-c.y,-4,4),cover:best}:{x:c.x-c.dir*14,y:c.y,cover:null}}
@@ -429,7 +465,7 @@ function casualties(dt){scanT-=dt;const scan=scanT<=0;if(scan)scanT=.5;
   if(c.stage==="go"){m.face=c.x>m.x?1:-1;m.moving=sp>.1;if(stepTo(m,c.x-c.dir*1.4,c.y,5.2*sp,dt)){c.stage="drag";c.to=safeSpot(c)}}
   else if(c.stage==="drag"){const ox=c.x;c.moving=true;m.moving=sp>.1;m.face=c.dir;const done=stepTo(c,c.to.x,c.to.y,1.9*sp,dt);m.x=c.x-c.dir*1.7;m.y=c.y+.1;
    if((ox|0)!==(c.x|0))blood(c.x,c.y,.35);if(done){c.stage="treat";c.t=c.k==="eng"?5:6.5}}
-  else{c.t-=dt;m.face=c.x>m.x?1:-1;if(c.t<=0){say(m,pickLine("ok"),1.8);if(R()<(c.m.wounds>1?.3:.55)+(G.medic&&c.p===0?.3:0))revive(c);else{if(G.camp&&c.m.rid)G.evac.push(c.m.rid);const P=G.P[c.p];P.morale=Math.min(100,P.morale+.6);P.sup+=12;G.saved[c.p]++}release(c);c.gone=true}}
+  else{c.t-=dt;m.face=c.x>m.x?1:-1;if(c.t<=0){say(m,pickLine("ok"),1.8);if(R()<(c.m.wounds>1?.3:.55)+(G.medic&&c.p===0?.3:0)){revive(c);if(G.stats?.[c.p])G.stats[c.p].returned++}else{if(G.camp&&c.m.rid)G.evac.push(c.m.rid);const P=G.P[c.p];P.morale=Math.min(100,P.morale+.6);P.sup+=12;G.saved[c.p]++;if(G.stats?.[c.p])G.stats[c.p].evacuated++}release(c);c.gone=true}}
   if(m.moving)m.walk+=dt*7}
  G.cas=G.cas.filter(c=>!c.gone)}
 /* ---------- digging and mines ---------- */
@@ -761,7 +797,7 @@ function campStart(i){const base=MIS[i],C=campSave(),D=DIFFICULTIES[selectedDiff
  const ua=Object.assign({},SIDES.ua,{veh:Object.assign({},SIDES.ua.veh)}),vdv=Object.assign({},SIDES.ru,{short:"VDV",name:"VDV"});
  ua.veh.ifv=[SIDES.ru.veh.ifv[0],uiText("Captured BMD-2","繳獲 BMD-2"),SIDES.ru.veh.ifv[2]];
  const side=(k,D,dir,sup)=>({key:k,D,morale:100,sup,cd:{},up:{},xp:0,pts:0,dir});
- G={t:0,mode:"campaign",me:0,theatre:"donbas",camp:true,M,P:[side("ua",ua,1,M.sup),side("ru",vdv,-1,0)],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:0,counter:false,uid:0,ai:3,cas:[],mines:[],blood:[],saved:[0,0],
+ G={t:0,mode:"campaign",me:0,theatre:"donbas",camp:true,M,P:[side("ua",ua,1,M.sup),side("ru",vdv,-1,0)],stats:[blankCombatStats(),blankCombatStats()],personnel:[],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:0,counter:false,uid:0,ai:3,cas:[],mines:[],blood:[],saved:[0,0],
   deploy:true,tutorial:i===0&&!localStorage.getItem("ironLineLiveTutorialComplete")?{active:true,step:0}:null,difficulty:selectedDifficulty,enemyScale:D.enemy,used:new Set(),recs:[],evac:[],helis:[],flags:[],helidown:0,recon:M.recon,flare:0,spawnX:undefined,medic:C.perks.includes("medic"),bmd:i===2&&C.bmd,intel:0};
  for(const p of C.perks){if(p==="ammo")G.P[0].sup+=250;else if(p!=="medic")G.P[0].up[p]=1}
  buildMap();layout();cam.y=0;cam.x=clampCam(i===0?75:i===1?95:55);
@@ -771,13 +807,9 @@ function campStart(i){const base=MIS[i],C=campSave(),D=DIFFICULTIES[selectedDiff
  toast(uiText("DEPLOYMENT PHASE: Select units → tap the map to position them. Press START when ready.","佈防階段：選擇部隊 → 點擊地圖部署。準備好後按「開戰」。"),4200);
  try{ac=ac||new AudioContext();ac.resume()}catch(e){}}
 /* ---- maps ---- */
-function campMap(){const i=G.M.id,cov=(type,x,lane)=>G.covers.push({type,x,lane,id:G.covers.length});
- const rows=[ // [type,x,lanes]
-  [["trench",72,"012"],["bags",30,"02"],["wall",48,"1"],["bags",96,"02"],["crater",112,"1"],["teeth",128,"0"],["crater",150,"12"],["ruin",176,"02"],["logs",205,"1"]],
-  [["trench",62,"012"],["logs",40,"02"],["crater",88,"012"],["logs",104,"1"],["trench",120,"012"],["wall",142,"02"],["teeth",154,"1"],["bags",170,"012"],["crater",190,"1"],["trench",214,"012"],["wall",234,"02"]],
-  [["bags",40,"012"],["teeth",66,"02"],["wall",84,"012"],["bags",108,"1"],["teeth",124,"02"],["ruin",140,"1"],["bags",158,"02"],["teeth",178,"012"],["wall",198,"02"],["bags",216,"1"],["wall",236,"012"]]][i];
- for(const [t,x,ls] of rows)for(const l of ls)cov(t,x,+l);G.nextCover=G.covers.length;
- const wires=[[140,158],[108,158],[96]][i];for(const x of wires)for(let l=0;l<3;l++)if((l+x)%3!==1)G.wire.push({x,lane:l});
+function campMap(){const i=G.M.id,preset=MAP_PRESETS[["hostomel","irpin","hangars"][i]]||MAP_PRESETS.hostomel,cov=(type,x,lane)=>G.covers.push({type,x,lane,id:G.covers.length});
+ for(const [t,x,ls] of preset.rows)for(const l of ls)cov(t,x,+l);G.nextCover=G.covers.length;
+ for(const x of preset.wires)for(let l=0;l<3;l++)if((l+x)%3!==1)G.wire.push({x,lane:l});
  const wrecks=[[],[["t90",138,4],["leo",100,37],["t90",196,27]],[["t90",100,3],["leo",170,38],["t90",226,15]]][i];
  for(const [v,x,y] of wrecks){const spr=VEH[v]?v:Object.keys(VEH)[0];G.fx.push({type:"wreck",veh:spr,x,y,dir:x%2?1:-1,t:1e9,smk:R()})}}
 /* ---- scenery ---- */
@@ -857,6 +889,19 @@ function campOverlay(){if(!G.camp)return;
   for(const s of G.shots)if(s.t>=0&&s.t<.12)lamp(sx(s.x0),sy(s.y0),S*9,.8);
   for(const x of[70,132,204])lamp(sx(x),sy(0)-SKY*.3,S*22+Math.sin(G.t*7+x)*S,.8);
   cx.drawImage(dark,0,0,W,H);cx.globalCompositeOperation="lighter";for(const x of[70,132,204]){const X=sx(x+8),Y=sy(0)-SKY*.18,rad=S*(9+Math.sin(G.t*11+x));if(X<-rad||X>W+rad)continue;const g=cx.createRadialGradient(X,Y,1,X,Y,rad);g.addColorStop(0,"#ffb34acc");g.addColorStop(.35,"#d5521a55");g.addColorStop(1,"#0000");cx.fillStyle=g;cx.fillRect(X-rad,Y-rad,rad*2,rad*2);if(!G.pause&&R()<.08)smoke(x+8+(R()-.5)*4,1,4,2.2,3,"#1a1714",2)}cx.globalCompositeOperation="source-over"}}
+function combatReportHTML(game){
+ const t=(en,zh)=>uiText(en,zh),stats=game.stats||[blankCombatStats(),blankCombatStats()],sides=game.P||[];
+ const number=v=>Math.max(0,Math.round(v||0)),rows=stats.map((s,i)=>{
+  const kia=number(s.kia),wounded=number(s.wounded),committed=number(s.personnelCommitted),survivors=Math.max(0,committed-kia-wounded);
+  return {side:sides[i]?.D?.name||("SIDE "+(i+1)),committed,kia,wounded,evacuated:number(s.evacuated),returned:number(s.returned),survivors,vehiclesLost:number(s.vehiclesLost),vehiclesDestroyed:number(s.vehiclesDestroyed),artillery:number(s.artilleryCalls),squads:number(s.squadsDeployed),vehicles:number(s.vehiclesDeployed),damage:number(s.damageDealt)};
+ });
+ const table='<div class="aarTableWrap"><table class="aarTable"><thead><tr><th>'+t('FORCE','部隊')+'</th><th>'+t('DEPLOYED','投入')+'</th><th>'+t('KIA','陣亡')+'</th><th>'+t('WIA','受傷')+'</th><th>'+t('EVAC','後送')+'</th><th>'+t('SURVIVED','無傷生還')+'</th><th>'+t('AFV LOST','裝甲車損失')+'</th><th>'+t('ARTY','炮火')+'</th></tr></thead><tbody>'+rows.map(r=>'<tr><th>'+r.side+'</th><td>'+r.committed+'</td><td class="aarBad">'+r.kia+'</td><td class="aarWarn">'+r.wounded+'</td><td>'+r.evacuated+'</td><td>'+r.survivors+'</td><td>'+r.vehiclesLost+'</td><td>'+r.artillery+'</td></tr>').join('')+'</tbody></table></div>';
+ const personnel=(game.personnel||[]).filter(m=>m.combatStats).map(m=>({m,score:m.combatStats.kills*100+m.combatStats.vehicleKills*180+m.combatStats.damage*.12})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
+ const mvp=personnel.length?personnel.map((x,i)=>'<article class="mvpCard"><small>'+t('MVP #','MVP 第 ')+(i+1)+'</small><b>'+String(x.m.combatName||x.m.label||'Unknown').replace(/</g,'&lt;')+'</b><span>'+t('KILLS','擊殺')+' '+x.m.combatStats.kills+' · '+t('VEHICLES','裝甲車')+' '+x.m.combatStats.vehicleKills+' · '+t('DAMAGE','傷害')+' '+Math.round(x.m.combatStats.damage)+'</span></article>').join(''):'<p class="aarMuted">'+t('No individual confirmed kills recorded. Support, suppression and survival still matter.','未有可確認的個人擊殺紀錄；支援、壓制及生還同樣重要。')+'</p>';
+ const duration=number(game.t),time=Math.floor(duration/60)+'m '+String(duration%60).padStart(2,'0')+'s';
+ const meta='<div class="aarGrid"><div><small>'+t('BATTLE DURATION','作戰時間')+'</small><b>'+time+'</b></div><div><small>'+t('MAP','戰場')+'</small><b>'+((MAP_PRESETS[game.map]?.name)||t('Campaign theatre','戰役戰場'))+'</b></div><div><small>'+t('SQUADS DEPLOYED','投入分隊')+'</small><b>'+rows.reduce((n,r)=>n+r.squads,0)+'</b></div><div><small>'+t('VEHICLES DEPLOYED','投入裝甲車')+'</small><b>'+rows.reduce((n,r)=>n+r.vehicles,0)+'</b></div><div><small>'+t('VEHICLES DESTROYED','摧毀裝甲車')+'</small><b>'+rows.reduce((n,r)=>n+r.vehiclesDestroyed,0)+'</b></div><div><small>'+t('DAMAGE DEALT','造成傷害')+'</small><b>'+Math.round(rows.reduce((n,r)=>n+r.damage,0))+'</b></div></div>';
+ return '<section class="combatAAR"><h3>'+t('BATTLEFIELD LOSSES & FORCE ACCOUNTING','戰場損失與兵力統計')+'</h3>'+meta+table+'<h3>'+t('DISTINGUISHED PERSONNEL · MVP','傑出人員 · MVP')+'</h3><div class="mvpGrid">'+mvp+'</div><p class="aarFootnote">'+t('WIA includes personnel wounded during the battle, including those later returned to duty. Evacuated is a subset of WIA. Vehicle losses are tracked separately from personnel casualties.','受傷（WIA）包括戰鬥期間曾經受傷的人員，亦包括其後重返崗位者；後送人數屬受傷人數的一部分。裝甲車損失與人員傷亡分開統計。')+'</p></section>';
+}
 /* ---- end ---- */
 function campFinish(w){if(G.over)return;G.over=true;const game=G,M=G.M,i=M.id,C=campSave(),win=w===0;
  const alive=new Set(),hurtS=new Set(G.evac);for(const u of G.U)if(u.p===0)for(const m of u.m)if(m.rid&&m.hp>0)alive.add(m.rid);for(const c of G.cas)if(c.p===0&&!c.gone&&c.m.rid)hurtS.add(c.m.rid);
@@ -881,7 +926,7 @@ function campFinish(w){if(G.over)return;G.over=true;const game=G,M=G.M,i=M.id,C=
   const objective=win?objectives.map((label,j)=>(got[j]?'✔ ':'✘ ')+label).join('<br>'):uiText("Mission objectives not completed","未能完成任務目標");
   const lowBonus=win?(dead.length===0?2:dead.length<=3?1:0):0;
   const aar=(en,zhText)=>uiText(en,zhText);
-  $('eText').innerHTML='<div class="aarGrid"><div><small>'+aar('MISSION','任務')+'</small><b>'+ (zh?M.name:M.nameEn) +'</b></div><div><small>'+aar('RESULT','結果')+'</small><b>'+(win?aar('SUCCESS','成功'):aar('FAILED','失敗'))+'</b></div><div><small>'+aar('TIME ELAPSED','作戰時間')+'</small><b>'+(G.t/60|0)+'m '+(G.t%60|0)+'s</b></div><div><small>'+aar('PERSONNEL COMMITTED','投入人員')+'</small><b>'+used.length+'</b></div><div><small>'+aar('KILLED IN ACTION','陣亡')+'</small><b class="aarBad">'+dead.length+'</b></div><div><small>'+aar('WOUNDED / EVACUATED','受傷／後送')+'</small><b class="aarWarn">'+ev.length+'</b></div></div><h3>'+aar('OBJECTIVES & PERFORMANCE','任務目標與表現')+'</h3>'+objective+'<h3>'+aar('PERSONNEL STATUS','人員狀況')+'</h3><p>'+aar('KIA: ','陣亡：')+names(dead)+'</p><p>'+aar('Evacuated / unavailable next mission: ','已後送／下場任務未能出勤：')+names(ev)+'</p><p>'+aar('Survivors gain experience. Wounded personnel will be unavailable for the next deployment.','倖存人員會獲得經驗值。受傷人員將無法參與下一場部署。')+'</p>'+(lowBonus?'<p class="aarGood"><b>'+aar('LOW-CASUALTY REQUISITION BONUS: ','低傷亡徵用點數獎勵：')+'+'+lowBonus+'</b></p>':'')+(win&&i===1&&G.t<=360?'<p class="aarGood"><b>'+aar('RECOVERED EQUIPMENT:','繳獲裝備：')+'</b> BMD-2 '+aar('available for the final mission.','可供最後一關使用。')+'</p>':'');
+  $('eText').innerHTML='<div class="aarGrid"><div><small>'+aar('MISSION','任務')+'</small><b>'+ (zh?M.name:M.nameEn) +'</b></div><div><small>'+aar('RESULT','結果')+'</small><b>'+(win?aar('SUCCESS','成功'):aar('FAILED','失敗'))+'</b></div><div><small>'+aar('TIME ELAPSED','作戰時間')+'</small><b>'+(G.t/60|0)+'m '+(G.t%60|0)+'s</b></div><div><small>'+aar('PERSONNEL COMMITTED','投入人員')+'</small><b>'+used.length+'</b></div><div><small>'+aar('KILLED IN ACTION','陣亡')+'</small><b class="aarBad">'+dead.length+'</b></div><div><small>'+aar('WOUNDED / EVACUATED','受傷／後送')+'</small><b class="aarWarn">'+ev.length+'</b></div></div><h3>'+aar('OBJECTIVES & PERFORMANCE','任務目標與表現')+'</h3>'+objective+'<h3>'+aar('PERSONNEL STATUS','人員狀況')+'</h3><p>'+aar('KIA: ','陣亡：')+names(dead)+'</p><p>'+aar('Evacuated / unavailable next mission: ','已後送／下場任務未能出勤：')+names(ev)+'</p><p>'+aar('Survivors gain experience. Wounded personnel will be unavailable for the next deployment.','倖存人員會獲得經驗值。受傷人員將無法參與下一場部署。')+'</p>'+(lowBonus?'<p class="aarGood"><b>'+aar('LOW-CASUALTY REQUISITION BONUS: ','低傷亡徵用點數獎勵：')+'+'+lowBonus+'</b></p>':'')+(win&&i===1&&G.t<=360?'<p class="aarGood"><b>'+aar('RECOVERED EQUIPMENT:','繳獲裝備：')+'</b> BMD-2 '+aar('available for the final mission.','可供最後一關使用。')+'</p>':'')+combatReportHTML(game);
   const box=$('cend');box.innerHTML='';const add=(t,s,f)=>{const b=document.createElement('button');b.innerHTML='<b>'+t+'</b><small>'+s+'</small>';b.onclick=f;box.appendChild(b)};
   if(win&&i<2){const opts=Object.keys(PERKS).filter(k=>!C.perks.includes(k)).slice(0,3);if(C.perks.length>i){add(uiText('NEXT MISSION ▶','下一關 ▶'),uiText(MIS[i+1].nameEn,MIS[i+1].name),()=>campStart(i+1))}else for(const k of opts)add(uiText(PERKS[k][0],PERKS[k][2]),uiText(PERKS[k][1],PERKS[k][3])+' · '+uiText('select and continue','選擇後繼續'),()=>{C.perks.push(k);persist();campStart(i+1)})}
   else if(!win)add(uiText('REDEPLOY','重新部署'),uiText(M.nameEn,M.name),()=>campStart(i));

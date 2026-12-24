@@ -880,7 +880,7 @@ const DIFFICULTIES={recruit:{name:"RECRUIT",desc:"More supplies and a gentler en
 let selectedDifficulty="regular",selectedMission=0;
 function hideScreens(){SCREEN_IDS.forEach(id=>{const e=$(id);if(e)e.style.display="none"})}
 function showScreen(id){hideScreens();$(id).style.display="block";if(id==="campaignHub")campMenu();if(id==="quickScreen")menu();if(id==="tutorialScreen")renderTutorial()}
-let briefingSpeakerIndex=0,briefingLines=[];
+let briefingSpeakerIndex=0,briefingLines=[],briefingComplete=false;
 function renderBriefingDialogue(){
  const root=$("briefingDialogue"),btn=$("deployMission");if(!root)return;
  const zh=uiText("en","zh")==="zh",line=briefingLines[briefingSpeakerIndex];
@@ -895,9 +895,9 @@ function renderBriefingDialogue(){
  const quote=document.createElement("p");quote.className="dialogueQuote";quote.textContent=zh?line[4]:line[3];body.append(meta,quote);card.append(avatar,body);
  const controls=document.createElement("div");controls.className="briefDialogueControls";
  const prev=document.createElement("button");prev.className="backLink";prev.textContent=uiText("← PREVIOUS","← 上一位");prev.disabled=briefingSpeakerIndex===0;prev.onclick=()=>{briefingSpeakerIndex--;renderBriefingDialogue()};
- const next=document.createElement("button");next.className="go";const last=briefingSpeakerIndex===briefingLines.length-1;next.textContent=last?uiText("TRANSMISSION COMPLETE ✓","通訊完畢 ✓"):uiText("NEXT SPEAKER →","下一位發言 →");next.onclick=()=>{if(!last){briefingSpeakerIndex++;renderBriefingDialogue()}else{controls.remove();if(btn){btn.disabled=false;btn.textContent=uiText("PROCEED TO DEPLOYMENT →","前往部署 →")}}};
+ const next=document.createElement("button");next.className="go";const last=briefingSpeakerIndex===briefingLines.length-1;next.textContent=last?uiText("TRANSMISSION COMPLETE ✓","通訊完畢 ✓"):uiText("NEXT SPEAKER →","下一位發言 →");next.onclick=()=>{if(!last){briefingSpeakerIndex++;renderBriefingDialogue()}else{controls.remove();briefingComplete=true;if(btn){btn.disabled=false;btn.textContent=uiText("PROCEED TO DEPLOYMENT →","前往部署 →")}}};
  controls.append(prev,next);root.append(progress,card,controls);
- if(btn){btn.disabled=briefingSpeakerIndex!==briefingLines.length-1;btn.textContent=uiText(briefingSpeakerIndex===briefingLines.length-1?"PROCEED TO DEPLOYMENT →":"LISTEN TO COMMAND NET FIRST","前往部署 →");}
+ if(btn){btn.disabled=!briefingComplete;btn.textContent=uiText(briefingComplete?"PROCEED TO DEPLOYMENT →":"LISTEN TO COMMAND NET FIRST","前往部署 →");}
 }
 function showBriefing(i){
  selectedMission=i;const M=MIS[i],zh=uiText("en","zh")==="zh";
@@ -920,7 +920,7 @@ function showBriefing(i){
  ["CO","MAJ. ANDRII MELNYK","TACTICAL GROUP COMMANDER","You are authorised to disengage in good order. Do not trade veterans for ground we cannot keep.","你可以有序脫離接觸。不要為無法守住的土地犧牲老兵。"],
  ["MED","CORP. OLENA KOVAL","COMBAT MEDIC","Account for every person. Wounded, missing and killed are not just numbers on a report.","確認每一名人員的去向。傷者、失蹤者及陣亡者都不只是報告上的數字。"]
  ];
- briefingSpeakerIndex=0;renderBriefingDialogue();showScreen("briefingScreen")
+ briefingSpeakerIndex=0;briefingComplete=false;renderBriefingDialogue();showScreen("briefingScreen")
 }
 /* In-mission tutorial: actions are demonstrated in the live Hostomel battle. */
 const FIELD_GUIDE=[

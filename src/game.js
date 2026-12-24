@@ -323,7 +323,8 @@ const VOICE_LINES={
 function voiceFaction(p){const k=G.P[p].key;return VOICE_LINES[k]||VOICE_LINES.ua}
 function voiceSay(p,kind,unit){
  const pack=voiceFaction(p),pool=pack[kind];if(!pool||!pool.length)return;
- const line=pool[Math.floor(R()*pool.length)];
+ let line=pool[Math.floor(R()*pool.length)];
+ if(kind==="idle"&&G.camp&&unit){const member=unit.m.find(m=>m.rid),C=campSave(),record=member&&C.roster.concat(G.recs||[]).find(r=>r.id===member.rid);if(record){ensureSoldierRecord(record);const memory=record.memory,thought={family:["Думаю про родину…","我想起屋企人。"],veteran:["又係一日，先照顧好身邊嘅人。","Another day. Keep the others alive."],young:["唔知幾時先可以返去。","I wonder when I can go home."],cynic:["又一份命令……希望今次有人送補給。","Another order… hope supplies actually arrive."],patriot:["我哋守住嘅係自己嘅家。","We are defending our home."],joker:["打完仗，我要放個長假。","When this is over, I am taking a long holiday."]};const chosen=thought[record.personality]||thought.family;let subtitle=chosen[0];if(memory.comradesLost>0)subtitle="我唔會忘記一齊作戰、但未能返去嘅人。";else if(memory.wounds>0)subtitle="我受過傷，但仲喺度。";else if(memory.deployments>1)subtitle="又一次返到前線。今次要更加小心。";line=["THOUGHT",chosen[1],subtitle,"family"];}}
  let textLine,sub;
  if(Array.isArray(line)&&typeof line[0]==="string"&&["family","hope","reflection","banter","cynic","looter"].includes(line[3])){textLine=line[1];sub=line[2];}else if(Array.isArray(line)&&line.length===3&&typeof line[0]==="string"){textLine=line[1];sub=line[2];}
  else {textLine=line[Math.floor(R()*line.length)];sub=textLine;}
@@ -832,10 +833,12 @@ function paintCamp(){const i=G.M.id,r=rnd(101+i*37),ww=(X1-X0)*S,MW=X1-X0,hh=SKY
  for(const c of G.covers){if(c.type==="trench"&&!c.dug&&c.lane===0)trench(g,c.x,r,deep);if(c.dug)trench(g,c.x,rnd(c.id*31+5),deep,LANES[c.lane]-6,LANES[c.lane]+6);if(c.type==="crater")crater(g,c.x,LANES[c.lane],3)}
  grain=mk(128,128);const n=grain.getContext("2d");for(let k=0;k<2600;k++){n.fillStyle=R()<.5?"#0000001e":"#ffffff14";n.fillRect(R()*128,R()*128,1,1)}
  for(const c of G.scars)crater(g,c.x,c.y,c.r);for(const b of G.blood)stain(g,b)}
-/* ---- roster ---- */
+/* ---- roster & persistent soldier identity ---- */
+const PERSONALITIES=["family","veteran","young","cynic","patriot","joker"];
+function ensureSoldierRecord(r){if(!r.personality)r.personality=PERSONALITIES[(Math.max(0,r.id|0))%PERSONALITIES.length];if(!r.memory)r.memory={deployments:0,survived:0,wounds:0,kia:0,comradesLost:0,lastMission:-1,lastOutcome:""};return r}
 function enlist(u){const C=campSave();u.m.forEach((m,i)=>{if(m.veh)return;let r=C.roster.concat(G.recs).find(r=>!r.dead&&!r.rest&&r.k===u.k&&r.slot===i&&!G.used.has(r.id));
  if(!r){const id=C.nid++,taken=new Set(C.roster.concat(G.recs).map(q=>q.name));let name=NAMES.map((q,j)=>NAMES[(j+id*7)%NAMES.length]).find(q=>!taken.has(q))||NAMES[id%NAMES.length]+" "+id;r={id,name,k:u.k,slot:i,xp:0,rest:0,dead:false};G.recs.push(r)}
- G.used.add(r.id);m.rid=r.id;if(r.xp>=2){m.hp=m.max=54}m.label=(r.xp>=2?"★":"")+r.name+"（"+m.label+"）"})}
+ ensureSoldierRecord(r);G.used.add(r.id);m.rid=r.id;if(r.xp>=2){m.hp=m.max=54}m.label=(r.xp>=2?"★":"")+r.name+"（"+m.label+"）"})}
 /* ---- enemies & flow ---- */
 function foe(k,lane,x,hold,attack){const u=spawn(1,k,lane,true,x);if(G.enemyScale&&G.enemyScale!==1)u.m.forEach(m=>{m.hp*=G.enemyScale;m.max*=G.enemyScale});u.m.forEach((m,j)=>{const q=slot(u,m,j);m.x=q.x;m.y=q.y});if(hold){u.order="hold";const c=G.covers.find(c=>c.lane===lane&&Math.abs(c.x-x)<5);if(c&&!u.K.armor)dig(u,c)}u.attack=!!attack;return u}
 function setupEnemies(){const i=G.M.id;
@@ -909,7 +912,7 @@ function campFinish(w){if(G.over)return;G.over=true;const game=G,M=G.M,i=M.id,C=
  // Persist personnel outcomes even after a failed attempt: the battlefield has consequences.
  for(const r of C.roster)if(r.rest)r.rest=0;
  const merged=new Map();for(const r of all)merged.set(r.id,r);C.roster=[...merged.values()];
- for(const r of used){if(dead.includes(r)){r.dead=true;r.rest=0}else if(ev.includes(r)){r.rest=1}else{r.xp++;r.rest=0}}
+ for(const r of used){ensureSoldierRecord(r);const mem=r.memory;mem.deployments++;mem.lastMission=i;mem.comradesLost+=dead.length;if(dead.includes(r)){r.dead=true;r.rest=0;mem.kia++;mem.lastOutcome="KIA"}else if(ev.includes(r)){r.rest=1;mem.wounds++;mem.lastOutcome="WIA / EVACUATED"}else{r.xp++;r.rest=0;mem.survived++;mem.lastOutcome="SURVIVED";if(r.xp>=2)r.veteran=true}}
  if(win){C.stars[i]=Math.max(C.stars[i],n);C.n=Math.max(C.n,Math.min(3,i+2));if(i===1)C.bmd=G.t<=360}
  const report={mission:i,result:win?"MISSION COMPLETE":"MISSION FAILED",time:Math.round(G.t),kia:dead.length,wounded:ev.length,personnel:used.length,enemy: G.P[1].pts||0,stars:win?n:0,date:new Date().toISOString()};
  C.history=C.history||[];C.history.push(report);C.history=C.history.slice(-12);persist();
@@ -931,7 +934,7 @@ function hideScreens(){SCREEN_IDS.forEach(id=>{const e=$(id);if(e)e.style.displa
 function showScreen(id){hideScreens();$(id).style.display="block";if(id==="campaignHub")campMenu();if(id==="quickScreen")menu()}
 function showBriefing(i){selectedMission=i;const M=MIS[i];$("briefEyebrow").textContent="OPERATION HOSTOMEL · MISSION 0"+(i+1);$("briefTitle").innerHTML=i===0?'FIRST <span>CONTACT</span>':i===1?'THE <span>COUNTERATTACK</span>':'THE <span>LAST DEFENCE</span>';$("briefSub").textContent=M.sub;$("briefSituation").textContent=M.brief;$("briefObjectives").textContent=M.stars.join(" · ");$("briefForce").textContent="4th Rapid Response Brigade, National Guard of Ukraine. You are a squad leader within a fictional tactical group attached to the 4th Rapid Response Brigade. You command multiple subordinate elements — rifle squads, machine-gun teams, engineers and anti-armour teams — not a six-person fireteam. Individual names and service records are fictional.";$("briefNote").textContent=i===0?"Establish a defensible line, use reconnaissance before committing reserves, and watch for airborne troops landing behind the forward positions.":i===1?"The situation has changed. Preserve experienced personnel, manage ammunition and decide how much risk the counterattack is worth.":"This is a fictionalised closing engagement. Keep the remaining force together; survival and mission completion both matter.";showScreen("briefingScreen")}
 function renderDifficulty(){const el=$("difficultyOptions");el.innerHTML="";for(const [k,d] of Object.entries(DIFFICULTIES)){const b=document.createElement("button");b.className="difficultyCard"+(selectedDifficulty===k?" selected":"");b.innerHTML='<b>'+d.name+'</b><small>'+d.desc+'</small>';b.onclick=()=>{selectedDifficulty=k;renderDifficulty()};el.appendChild(b)}}
-function renderPersonnel(){const C=campSave(),el=$("personnelContent");if(!C.roster.length){el.textContent="No personnel records yet. Soldiers are registered as units deploy during the campaign.";return}el.innerHTML=C.roster.map(r=>'<div class="rosterEntry"><b>'+r.name+'</b> · '+(r.dead?'KILLED IN ACTION':r.rest?'WOUNDED · RESTING':'ACTIVE')+'<small>Role: '+r.k+' · Experience: '+r.xp+' · Service record: '+(r.dead?'Fallen during the campaign':'Campaign service ongoing')+'</small></div>').join("")}
+function renderPersonnel(){const C=campSave(),el=$("personnelContent");if(!C.roster.length){el.textContent="No personnel records yet. Soldiers are registered as units deploy during the campaign.";return}el.innerHTML=C.roster.map(r=>{ensureSoldierRecord(r);const m=r.memory,trait={family:"Family man",veteran:"Old hand",young:"Young recruit",cynic:"Cynic",patriot:"Patriot",joker:"Barracks humour"}[r.personality]||"Soldier";let memory=r.dead?"Their service ended here.":m.comradesLost>0?"Remembers "+m.comradesLost+" comrade(s) lost in action.":m.wounds>0?"Wounded in action "+m.wounds+" time(s); still serving.":m.deployments>1?"Returned to the line after "+m.deployments+" deployments.":m.deployments===1?"First combat deployment recorded.":"No combat record yet.";return '<div class="rosterEntry"><b>'+r.name+'</b> · '+(r.dead?'KILLED IN ACTION':r.rest?'WOUNDED · RESTING':'ACTIVE')+'<small>Role: '+r.k+' · '+trait+' · XP: '+r.xp+' · Deployments: '+m.deployments+'</small><small>MEMORY: '+memory+'</small></div>'}).join("")}
 // Mobile Safari-safe title-screen navigation. Keep both native click and pointer/touch activation.
 function enterTheatre(){try{showScreen("mainMenu");}catch(err){console.error("IRON LINE navigation error:",err);}}
 const enterBtn=$("enterGame");

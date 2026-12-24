@@ -217,9 +217,9 @@ function spawn(p,k,lane,free,at){const P=G.P[p],K=KINDS[k];if(!free){if(P.sup<K.
  const add=(o)=>u.m.push(Object.assign({x:x-P.dir*R()*3,pin:0,y:LANES[lane]+(R()-.5)*3,cool:R()*2,flash:0,walk:R()*6,moving:false,hit:0,wcool:[R()*2,R()*2]},o));
  if(K.armor){const [spr,,main]=P.D.veh[k],hp=K.hp*(P.up.armor?1.3:1);add({veh:spr,hp,max:hp,w:[main,"coax"],y:LANES[lane]})}
  else P.D[k][1].forEach(m=>add({hp:42,max:42,w:[m.w],s:m.s,label:m.n}));
- if(G.camp&&p===G.me)enlist(u);G.U.push(u);return u}
+ if(G.camp&&p===G.me)enlist(u);G.U.push(u);if(G.camp&&p===0&&G.M.id===0&&G.deploy)fieldGuideEvent("deploy");return u}
 function dig(u,c){u.cover=c;u.x=c.x-G.P[u.p].dir*(c.type==="trench"?.1:1.7);u.botT=9+R()*9}
-function advance(u){cancelWork(u);u.retreatX=null;u.retreatCover=null;if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";panel()}
+function advance(u){cancelWork(u);u.retreatX=null;u.retreatCover=null;if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";panel();if(G?.camp&&u.p===0)fieldGuideEvent("advance")}
 function slot(u,m,i){const n=u.m.length,d=G.P[u.p].dir,ly=LANES[u.lane];if(m.veh)return{x:u.x,y:ly+1};
  if(u.cover){const t=u.cover.type==="trench",gap=Math.min(2.2,11/n);return{x:u.x+(t?(i%2?-.45:.45):-d*(i%2)*1.6),y:ly+(i-(n-1)/2)*gap+.8}}
  return{x:u.x-d*((i*2)%3)*2.8,y:ly+(i-(n-1)/2)*Math.min(1.5,8.5/n)+.8}}
@@ -698,7 +698,7 @@ function tap(px,py){const wx=(px-W/2)/S+cam.x,wy=(py-TOP)/S+cam.y;$("upg").style
   return}
  const chev=(G.hot||[]).find(h=>Math.hypot(h.x-px,h.y-py)<18);if(chev){if(!G.pause)advance(chev.u);return}
  let hit=null,bd=30;for(const u of G.U){if(u.p!==G.me&&G.mode!=="pvp")continue;for(const m of u.m){const d=m.veh?Math.hypot(Math.max(0,Math.abs(sx(m.x)-px)-VEH[m.veh].hull*.5*PPM*S),sy(m.y)-1.4*PPM*S-py):Math.hypot(sx(m.x)-px,sy(m.y)-U*2-py);if(d<bd){bd=d;hit=u}}}
- G.sel=hit?hit.id:null;panel()}
+ G.sel=hit?hit.id:null;panel();if(hit&&hit.p===0&&G.camp)fieldGuideEvent("select")}
 mini.onpointerdown=e=>{const r=mini.getBoundingClientRect();cam.x=clampCam((e.clientX-r.left)/r.width*LEN)};
 addEventListener("keydown",e=>{if(!G)return;if(e.key==="ArrowLeft")cam.x=clampCam(cam.x-4);if(e.key==="ArrowRight")cam.x=clampCam(cam.x+4);if(e.key==="+"||e.key==="=")setZoom(zoom*1.15);if(e.key==="-")setZoom(zoom/1.15)});
 $("zIn").onclick=()=>setZoom(zoom*1.2);$("zOut").onclick=()=>setZoom(zoom/1.2);
@@ -753,11 +753,11 @@ function campStart(i){const base=MIS[i],C=campSave(),D=DIFFICULTIES[selectedDiff
  ua.veh.ifv=[SIDES.ru.veh.ifv[0],uiText("Captured BMD-2","繳獲 BMD-2"),SIDES.ru.veh.ifv[2]];
  const side=(k,D,dir,sup)=>({key:k,D,morale:100,sup,cd:{},up:{},xp:0,pts:0,dir});
  G={t:0,mode:"campaign",me:0,theatre:"donbas",camp:true,M,P:[side("ua",ua,1,M.sup),side("ru",vdv,-1,0)],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:0,counter:false,uid:0,ai:3,cas:[],mines:[],blood:[],saved:[0,0],
-  deploy:true,difficulty:selectedDifficulty,enemyScale:D.enemy,used:new Set(),recs:[],evac:[],helis:[],flags:[],helidown:0,recon:M.recon,flare:0,spawnX:undefined,medic:C.perks.includes("medic"),bmd:i===2&&C.bmd,intel:0};
+  deploy:true,tutorial:i===0&&!localStorage.getItem("ironLineTutorialComplete")?{active:true,step:0}:null,difficulty:selectedDifficulty,enemyScale:D.enemy,used:new Set(),recs:[],evac:[],helis:[],flags:[],helidown:0,recon:M.recon,flare:0,spawnX:undefined,medic:C.perks.includes("medic"),bmd:i===2&&C.bmd,intel:0};
  for(const p of C.perks){if(p==="ammo")G.P[0].sup+=250;else if(p!=="medic")G.P[0].up[p]=1}
  buildMap();layout();cam.y=0;cam.x=clampCam(i===0?75:i===1?95:55);
  hideScreens();$("end").style.display="none";$("hud").style.display="block";$("upg").style.display="none";$("dock2").style.display="none";$("pause").textContent="Pause";$("cbar").style.display="flex";
- $("n1").textContent="4TH RR BRIGADE";$("n2").textContent="VDV";drawFlag($("f1"),"ua");drawFlag($("f2"),"ru");
+ $("fieldGuide").style.display=G.tutorial?.active?"block":"none";renderFieldGuide();$("n1").textContent="4TH RR BRIGADE";$("n2").textContent="VDV";drawFlag($("f1"),"ua");drawFlag($("f2"),"ru");
  decks=[null,null];deck(0,$("cards"));setupEnemies();panel();cbar();
  toast(uiText("DEPLOYMENT PHASE: Select units → tap the map to position them. Press START when ready.","佈防階段：選擇部隊 → 點擊地圖部署。準備好後按「開戰」。"),4200);
  try{ac=ac||new AudioContext();ac.resume()}catch(e){}}
@@ -826,9 +826,9 @@ function deployAt(k,wx,wy){const lane=LANES.reduce((b,y,j)=>Math.abs(y-wy)<Math.
  if(c)dig(u,c);u.m.forEach((m,j)=>{const q=slot(u,m,j);m.x=q.x;m.y=q.y});G.sel=u.id;panel();return true}
 function instantWork(u){const j=u.dig||u.lay;if(j){j.t=j.need;work(u,0)}}
 function cbar(){const el=$("cbar");el.innerHTML="";if(!G||!G.camp)return;const btn=(t,f,off,hot)=>{const b=document.createElement("button");b.textContent=t;b.disabled=!!off;if(hot)b.className="hot";b.onclick=()=>{f();cbar()};el.appendChild(b)};
- if(G.deploy)btn(uiText("START ▶","開戰 ▶"),()=>{G.deploy=false;toast(G.M.id===0?uiText("HOLD THE RUNWAY!","守住跑道！"):uiText("ADVANCE! PRESS ALL GO OR ISSUE ORDERS TO EACH UNIT","前進！按「全線推進」或逐隊下達命令"),2600)},false,true);
+ if(G.deploy)btn(uiText("START ▶","開戰 ▶"),()=>{G.deploy=false;fieldGuideEvent("start");toast(G.M.id===0?uiText("HOLD THE RUNWAY!","守住跑道！"):uiText("ADVANCE! PRESS ALL GO OR ISSUE ORDERS TO EACH UNIT","前進！按「全線推進」或逐隊下達命令"),2600)},false,true);
  if(G.M.id===2)btn(uiText("FLARE ","照明彈 ")+G.recon,()=>{G.recon--;G.flare=9;toast(uiText("FLARE DEPLOYED","已發射照明彈"),900)},!G.recon||G.deploy);
- else btn(uiText("RECON ","偵察 ")+G.recon,()=>{G.recon--;G.intel=14;const w=WAVES[G.wave];if(G.M.id===0&&w){toast(uiText("NEXT WAVE: ","下一波：")+w.heli.map(h=>uiText("HELICOPTER → LANE ","直升機→第")+(h.lane+1)+(h.x<70?uiText(" (REAR!)","路（後方！）"):" lane")).concat((w.ground||[]).map(g=>uiText(g[0]==="ifv"?"IFV → LANE ":"INFANTRY → LANE ",g[0]==="ifv"?"步戰車→第":"步兵→第")+(g[1]+1)+" lane"),w.strafe!==undefined?[uiText("KA-52 STRAFE LANE ","Ka-52 掃第")+(w.strafe+1)]:[]).join(" · "),6000)}else{const f=G.flags.find(f=>f.p<1);if(f)toast(uiText("NEARBY OBJECTIVES: ","目標附近：")+G.U.filter(u=>u.p===1&&Math.abs(u.x-f.x)<22).map(u=>unitName(G.P[1].D,u.k)+uiText(" (LANE ","（第")+(u.lane+1)+uiText(")","路）")).join(", "),6000)}},!G.recon||(G.M.id===0&&!WAVES[G.wave]));
+ else btn(uiText("RECON ","偵察 ")+G.recon,()=>{G.recon--;G.intel=14;fieldGuideEvent("recon");const w=WAVES[G.wave];if(G.M.id===0&&w){toast(uiText("NEXT WAVE: ","下一波：")+w.heli.map(h=>uiText("HELICOPTER → LANE ","直升機→第")+(h.lane+1)+(h.x<70?uiText(" (REAR!)","路（後方！）"):" lane")).concat((w.ground||[]).map(g=>uiText(g[0]==="ifv"?"IFV → LANE ":"INFANTRY → LANE ",g[0]==="ifv"?"步戰車→第":"步兵→第")+(g[1]+1)+" lane"),w.strafe!==undefined?[uiText("KA-52 STRAFE LANE ","Ka-52 掃第")+(w.strafe+1)]:[]).join(" · "),6000)}else{const f=G.flags.find(f=>f.p<1);if(f)toast(uiText("NEARBY OBJECTIVES: ","目標附近：")+G.U.filter(u=>u.p===1&&Math.abs(u.x-f.x)<22).map(u=>unitName(G.P[1].D,u.k)+uiText(" (LANE ","（第")+(u.lane+1)+uiText(")","路）")).join(", "),6000)}},!G.recon||(G.M.id===0&&!WAVES[G.wave]));
  }
 /* ---- overlay ---- */
 let dark=null;
@@ -880,6 +880,25 @@ const DIFFICULTIES={recruit:{name:"RECRUIT",desc:"More supplies and a gentler en
 let selectedDifficulty="regular",selectedMission=0;
 function hideScreens(){SCREEN_IDS.forEach(id=>{const e=$(id);if(e)e.style.display="none"})}
 function showScreen(id){hideScreens();$(id).style.display="block";if(id==="campaignHub")campMenu();if(id==="quickScreen")menu();if(id==="tutorialScreen")renderTutorial()}
+let briefingSpeakerIndex=0,briefingLines=[];
+function renderBriefingDialogue(){
+ const root=$("briefingDialogue"),btn=$("deployMission");if(!root)return;
+ const zh=uiText("en","zh")==="zh",line=briefingLines[briefingSpeakerIndex];
+ root.innerHTML="";
+ const progress=document.createElement("div");progress.className="briefingProgress";
+ const label=document.createElement("span");label.textContent=uiText("COMMAND NET · TRANSMISSION ","指揮通訊 · 對話 ")+(briefingSpeakerIndex+1)+" / "+briefingLines.length;
+ const meter=document.createElement("div");meter.className="briefingMeter";const fill=document.createElement("i");fill.style.width=((briefingSpeakerIndex+1)/briefingLines.length*100)+"%";meter.appendChild(fill);progress.append(label,meter);
+ const card=document.createElement("article");card.className="dialogueCard dialogueActive";
+ const avatar=document.createElement("div");avatar.className="dialoguePortrait";avatar.setAttribute("role","img");avatar.setAttribute("aria-label",line[1]+" · "+line[2]);avatar.innerHTML='<span class="portraitHead"></span><span class="portraitBody"></span><span class="portraitMark"></span>';avatar.querySelector(".portraitMark").textContent=line[0];
+ const body=document.createElement("div");body.className="dialogueBody";const meta=document.createElement("div");meta.className="dialogueMeta";
+ const who=document.createElement("b");who.textContent=line[1];const job=document.createElement("small");job.textContent=line[2];meta.append(who,job);
+ const quote=document.createElement("p");quote.className="dialogueQuote";quote.textContent=zh?line[4]:line[3];body.append(meta,quote);card.append(avatar,body);
+ const controls=document.createElement("div");controls.className="briefDialogueControls";
+ const prev=document.createElement("button");prev.className="backLink";prev.textContent=uiText("← PREVIOUS","← 上一位");prev.disabled=briefingSpeakerIndex===0;prev.onclick=()=>{briefingSpeakerIndex--;renderBriefingDialogue()};
+ const next=document.createElement("button");next.className="go";const last=briefingSpeakerIndex===briefingLines.length-1;next.textContent=last?uiText("TRANSMISSION COMPLETE ✓","通訊完畢 ✓"):uiText("NEXT SPEAKER →","下一位發言 →");next.onclick=()=>{if(!last){briefingSpeakerIndex++;renderBriefingDialogue()}else{controls.remove();if(btn){btn.disabled=false;btn.textContent=uiText("PROCEED TO DEPLOYMENT →","前往部署 →")}}};
+ controls.append(prev,next);root.append(progress,card,controls);
+ if(btn){btn.disabled=briefingSpeakerIndex!==briefingLines.length-1;btn.textContent=uiText(briefingSpeakerIndex===briefingLines.length-1?"PROCEED TO DEPLOYMENT →":"LISTEN TO COMMAND NET FIRST","前往部署 →");}
+}
 function showBriefing(i){
  selectedMission=i;const M=MIS[i],zh=uiText("en","zh")==="zh";
  $("briefEyebrow").textContent=uiText("OPERATION HOSTOMEL · MISSION 0","霍斯托梅爾行動 · 任務 0")+(i+1);
@@ -887,7 +906,7 @@ function showBriefing(i){
  $("briefSub").textContent=zh?M.sub:M.subEn;$("briefSituation").textContent=zh?M.brief:M.briefEn;$("briefObjectives").textContent=(zh?M.stars:M.starsEn).join(" · ");
  $("briefForce").textContent=uiText("4th Rapid Response Brigade, National Guard of Ukraine. You are a squad leader within a fictional tactical group attached to the 4th Rapid Response Brigade. You command multiple subordinate elements — rifle squads, machine-gun teams, engineers and anti-armour teams — not a six-person fireteam. Individual names and service records are fictional.","烏克蘭國民衛隊第4快速反應旅。你是隸屬於虛構戰術群的分隊指揮官，指揮多個下屬單位，包括步槍班、機槍組、工兵及反裝甲組，而非只有六人的小隊。人物姓名及服役紀錄均屬虛構。");
  $("briefNote").textContent=uiText(i===0?"Establish a defensible line, use reconnaissance before committing reserves, and watch for airborne troops landing behind the forward positions.":i===1?"The situation has changed. Preserve experienced personnel, manage ammunition and decide how much risk the counterattack is worth.":"This is a fictionalised closing engagement. Keep the remaining force together; survival and mission completion both matter.",i===0?"建立可防守的陣線，投入預備隊前先進行偵察，並留意敵軍空降兵在前線後方著陸。":i===1?"戰況已經改變。保存有經驗的人員，管理彈藥，並衡量反攻行動的風險。":"這是經改編的最後一場交戰。保持剩餘兵力協同行動，生存與完成任務同樣重要。");
- const root=$("briefingDialogue");if(root){const lines=i===0?[
+ briefingLines=i===0?[
  ["OC","CAPT. IRYNA MARCHENKO","OPERATIONS OFFICER","The airfield is contested. Keep the runway denied and prevent an organised push beyond the perimeter.","機場正受敵軍爭奪。阻止敵方控制跑道，並守住外圍防線。"],
  ["CO","MAJ. ANDRII MELNYK","TACTICAL GROUP COMMANDER","You command several teams, not one fireteam. Keep riflemen covered and hold the anti-armour reserve until we identify the main effort.","你指揮多個作戰小組，而非單一火力小隊。步兵要善用掩護，未確認敵軍主攻方向前，先保留反裝甲預備隊。"],
  ["NCO","SGT. MAKSYM HNATIUK","SECTION LEADER","Recon first. If those helicopters are carrying troops, I want the warning before they reach our rear positions.","先做偵察。如果直升機載有敵軍，我要在他們抵達後方陣地前收到警告。"],
@@ -901,8 +920,35 @@ function showBriefing(i){
  ["CO","MAJ. ANDRII MELNYK","TACTICAL GROUP COMMANDER","You are authorised to disengage in good order. Do not trade veterans for ground we cannot keep.","你可以有序脫離接觸。不要為無法守住的土地犧牲老兵。"],
  ["MED","CORP. OLENA KOVAL","COMBAT MEDIC","Account for every person. Wounded, missing and killed are not just numbers on a report.","確認每一名人員的去向。傷者、失蹤者及陣亡者都不只是報告上的數字。"]
  ];
- root.innerHTML="";for(const [initial,name,role,en,zhText] of lines){const card=document.createElement("article");card.className="dialogueCard";const avatar=document.createElement("div");avatar.className="dialoguePortrait";avatar.setAttribute("role","img");avatar.setAttribute("aria-label",name+" · "+role);avatar.innerHTML='<span class="portraitHead"></span><span class="portraitBody"></span><span class="portraitMark"></span>';avatar.querySelector(".portraitMark").textContent=initial;const body=document.createElement("div");body.className="dialogueBody";const meta=document.createElement("div");meta.className="dialogueMeta";const who=document.createElement("b");who.textContent=name;const job=document.createElement("small");job.textContent=role;meta.append(who,job);const quote=document.createElement("p");quote.textContent=zh?zhText:en;body.append(meta,quote);card.append(avatar,body);root.appendChild(card)}}
- showScreen("briefingScreen")
+ briefingSpeakerIndex=0;renderBriefingDialogue();showScreen("briefingScreen")
+}
+/* In-mission tutorial: actions are demonstrated in the live Hostomel battle. */
+const FIELD_GUIDE=[
+ {event:"deploy",en:"DEPLOY A UNIT",zh:"部署一支部隊",bodyEn:"Choose a unit card along the bottom, then tap one of the three lanes on the battlefield. Your squad will deploy and take nearby cover.",bodyZh:"先選擇畫面下方的兵種卡，再點擊戰場三條通道其中一條。部隊會部署並嘗試使用附近掩體。"},
+ {event:"start",en:"START THE BATTLE",zh:"開始戰鬥",bodyEn:"Your force is positioned. Press START in the command bar to begin the live battle. Enemy waves will now advance.",bodyZh:"部隊已經就位。按指揮列的「開戰」正式開始，敵軍攻勢亦會隨即展開。"},
+ {event:"select",en:"SELECT YOUR SQUAD",zh:"選取自己的部隊",bodyEn:"Tap one of your soldiers or vehicles on the battlefield. The unit panel will show its weapons and available orders.",bodyZh:"在戰場上點擊自己的士兵或車輛。部隊面板會顯示武器及可用命令。"},
+ {event:"advance",en:"ISSUE AN ADVANCE ORDER",zh:"下達前進命令",bodyEn:"With a squad selected, press ▶ GO in its unit panel. The squad leaves its current position and advances. Use HOLD or RETREAT when the situation changes.",bodyZh:"選取部隊後，在單位面板按「▶ 前進」。部隊便會離開目前位置向前推進。情況改變時可使用堅守或撤退。"},
+ {event:"recon",en:"USE RECONNAISSANCE",zh:"使用戰場偵察",bodyEn:"Press RECON in the command bar. It reveals information about the next enemy wave, including possible helicopter landing lanes. Intelligence is limited.",bodyZh:"按指揮列的「偵察」，查看下一波敵軍的情報，包括直升機可能降落的通道。偵察次數有限。"}
+];
+function renderFieldGuide(){
+ const root=$("fieldGuide");if(!root||!G?.tutorial)return;
+ const t=G.tutorial,zh=uiText("en","zh")==="zh",d=FIELD_GUIDE[t.step];
+ root.style.display=t.active?"block":"none";if(!t.active)return;
+ root.innerHTML="";
+ const top=document.createElement("div");top.className="fieldGuideTop";
+ const tag=document.createElement("small");tag.textContent=uiText("FIELD SCHOOL · LIVE EXERCISE","新兵訓練 · 即時演習");
+ const count=document.createElement("b");count.textContent=(t.step+1)+" / "+FIELD_GUIDE.length;top.append(tag,count);
+ const title=document.createElement("h3");title.textContent=zh?d.zh:d.en;
+ const body=document.createElement("p");body.textContent=zh?d.bodyZh:d.bodyEn;
+ const progress=document.createElement("div");progress.className="fieldGuideProgress";const fill=document.createElement("i");fill.style.width=((t.step)/FIELD_GUIDE.length*100)+"%";progress.appendChild(fill);
+ const skip=document.createElement("button");skip.className="fieldGuideSkip";skip.textContent=uiText("SKIP TUTORIAL","略過教學");skip.onclick=()=>{t.active=false;localStorage.setItem("ironLineTutorialComplete","1");renderFieldGuide()};
+ root.append(top,title,body,progress,skip);
+}
+function fieldGuideEvent(event){
+ if(!G?.tutorial?.active)return;const t=G.tutorial,expected=FIELD_GUIDE[t.step]?.event;if(expected!==event)return;
+ t.step++;
+ if(t.step>=FIELD_GUIDE.length){t.active=false;localStorage.setItem("ironLineTutorialComplete","1");toast(uiText("FIELD SCHOOL COMPLETE · YOU ARE IN COMMAND","新兵訓練完成 · 現在由你指揮"),2600)}
+ renderFieldGuide();
 }
 let tutorialStageIndex=0,tutorialLessonIndex=0;
 function renderTutorial(){

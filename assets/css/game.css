@@ -111,3 +111,6 @@ button{min-height:38px}
 #battleIntel b{display:block;color:#eee7ce;font:800 13px/1.25 system-ui,sans-serif;white-space:nowrap}
 #intelContacts{color:#e5a17c!important}#intelWia{color:#e3b94f!important}#intelPinned{color:#d9a36c!important}
 #intelPosture{grid-column:1/-1;border-top:1px solid #77745a55;padding-top:3px;text-align:center;color:#d4c9a8;font-size:9px;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Voice acting placeholder — dialogue currently uses on-screen subtitles */
+#voicePlaceholder{display:inline-block;margin-left:4px;padding:4px 6px;border:1px dashed #8d805d;border-radius:3px;background:#25251c;color:#d7c89a;font:700 9px/1.2 Arial,sans-serif;letter-spacing:.7px;vertical-align:middle;white-space:nowrap;opacity:.82}

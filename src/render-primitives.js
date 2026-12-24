@@ -113,7 +113,7 @@ function helicopterSprite(frame=0,crashed=false,ppm=1){
  // main fuselage: rounded Mi-8 cabin with a broad passenger compartment
  g.fillStyle=olive;g.strokeStyle=black;g.lineWidth=2.2;g.beginPath();g.moveTo(-54,2);g.quadraticCurveTo(-60,-13,-45,-23);g.quadraticCurveTo(-29,-34,10,-31);g.quadraticCurveTo(42,-29,51,-12);g.quadraticCurveTo(58,2,42,13);g.lineTo(-35,15);g.quadraticCurveTo(-50,13,-54,2);g.fill();g.stroke();
  // cockpit glazing and cabin windows
- poly(g,[[30,-22,46,-14,44,-3,30,-4]],glass);poly(g,[[14,-27,27,-24,27,-5,13,-5]],"#809a94");poly(g,[[-4,-27,9,-27,9,-5,-4,-5]],"#8ba39a");
+ poly(g,[30,-22,46,-14,44,-3,30,-4],glass);poly(g,[14,-27,27,-24,27,-5,13,-5],"#809a94");poly(g,[-4,-27,9,-27,9,-5,-4,-5],"#8ba39a");
  for(const x of[-28,-12,4]){g.fillStyle="#839a8e";g.fillRect(x,-23,9,13);g.strokeStyle=dark;g.strokeRect(x,-23,9,13)}
  // sliding cabin door and landing gear
  g.strokeStyle="#343d2d";g.lineWidth=2;g.strokeRect(-34,-9,20,22);g.beginPath();g.moveTo(-34,2);g.lineTo(-14,2);g.stroke();

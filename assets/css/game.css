@@ -131,3 +131,5 @@ button{min-height:38px}
 .barracksUpgrade:disabled{opacity:.48}.barracksUpgrade.owned{border-color:#8da56c;background:#253425}.barracksUpgrade.owned em{color:#a9cf8b}
 .serviceArchive{margin:28px 0 16px;padding-top:16px;border-top:1px solid #a18c5266}.serviceArchive h2{font:900 17px Impact,sans-serif;letter-spacing:1.3px;color:#dfc16f}.serviceArchive .rosterPanel{padding:10px;background:#151a16;border:1px solid #ffffff1c}
 @media(max-width:650px){.barracksPanel{grid-template-columns:1fr}.barracksTop{grid-template-columns:1fr}.barracksTop p{grid-column:1}.barracksUnit{padding:10px}}
+
+.unitDoctrine{margin:8px 0 0;padding:6px 8px;font-size:9px;font-weight:900;letter-spacing:.8px;border-left:3px solid #b7a15f;background:#302d20;color:#e5d49b}.unitDoctrine.veteran{border-color:#8da56c;background:#243025;color:#c2d6a5}.unitDoctrine.elite{border-color:#d7b65c;background:#3a3020;color:#f0d68b}

@@ -640,6 +640,25 @@ const UNIT_UPGRADES={
  armor:{name:"Armour Protection Kit",desc:"New vehicles gain +30% health",unit:"Armoured Units",cost:2},
  optics:{name:"Thermal / Enhanced Optics",desc:"All friendly units deal +18% damage",unit:"All Units",cost:3}
 };
+const UNIT_UPGRADE_IDS=new Set(Object.keys(UNIT_UPGRADES));
+const UPGRADE_ZH={
+ supply:["改善後勤","補給收入 +25%"],rations:["野戰口糧","目前士氣 +15"],reserve:["緊急儲備","即時增加 300 補給"],cover:["野戰工事","在掩體內承受傷害減少 25%"],
+ rifleAccuracy:["戰鬥射擊訓練","步槍兵準確度 +12%"],rifleOptics:["步槍瞄具","步槍兵有效射程 +15%"],rifleSmoke:["煙霧彈","解鎖步槍班煙霧彈命令"],mgBarrel:["持續火力套件","機槍組射速 +12%"],armor:["裝甲防護套件","新部署載具生命值 +30%"],optics:["強化瞄具","全軍傷害 +18%"]
+};
+function upgradeRows(kind){
+ const loaded=window.IRON_LINE_DATA?.upgrades?.[kind];
+ if(Array.isArray(loaded)&&loaded.length)return loaded.filter(o=>o&&typeof o.id==="string"&&Number.isFinite(Number(o.cost)));
+ const fallback=kind==="field"?FIELD_UPGRADES:UNIT_UPGRADES;
+ return Object.entries(fallback).map(([id,o])=>({id,name:o.name,description:o.desc,cost:o.cost,...(kind==="unit"?{unit:o.unit}:{})}));
+}
+function upgradeLabel(row,field){
+ const pair=UPGRADE_ZH[row.id];
+ if(field==="name"&&pair)return uiText(row.name,pair[0]);
+ if(field==="description"&&pair)return uiText(row.description,pair[1]);
+ return String(row[field]??"");
+}
+function escapeUpgradeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function applyUnitUpgrade(P,id){if(!UNIT_UPGRADE_IDS.has(id))return false;P.up[id]=1;return true}
 function panel(){const el=$("sel");if(!G)return;const u=G.U.find(u=>u.id===G.sel);el.innerHTML="";
  const div=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;el.appendChild(d);return d};
  if(!u){div("nm",uiText("Select a squad","選擇部隊"));div("wp",uiText("Tap a squad to see its weapons and give orders.","點選部隊以查看裝備及下達命令"));return}
@@ -663,13 +682,19 @@ function upgrades(){const el=$("upg"),P=G.P[G.me];el.innerHTML="";
  const group=(title,sub)=>{const box=document.createElement("section");box.className="upgradeGroup";box.innerHTML='<h3>'+title+'</h3><p>'+sub+'</p>';grid.appendChild(box);return box};
  const field=group(uiText("FIELD UPGRADES","全軍升級"),uiText("Force-wide logistics, morale and defensive capability","改善全軍後勤、士氣及防禦能力"));
  const units=group(uiText("UNIT UPGRADES","單位升級"),uiText("Specialist equipment and combat performance by unit type","按兵種強化專用裝備及作戰能力"));
- const add=(box,k,o,isField)=>{const b=document.createElement("button");b.className="upgradeCard"+(P.up[k]?" purchased":"");b.disabled=!P.pts||!!P.up[k]||P.pts<o.cost;
- b.innerHTML='<span class="upgradeName">'+o.name+'</span><span class="upgradeDesc">'+o.desc+'</span><span class="upgradeMeta">'+(isField?"FORCE-WIDE":o.unit)+' · COST '+o.cost+'</span><span class="upgradeState">'+(P.up[k]?"INSTALLED":"PURCHASE")+'</span>';
- b.onclick=()=>{if(P.pts<o.cost||P.up[k])return;P.pts-=o.cost;if(isField)o.apply(P);else P.up[k]=1;upgrades();hud()};box.appendChild(b)};
- Object.entries(FIELD_UPGRADES).forEach(([k,o])=>add(field,k,o,true));
- Object.entries(UNIT_UPGRADES).forEach(([k,o])=>add(units,k,o,false));
+ const add=(box,row,isField)=>{
+  const k=row.id,cost=Math.max(0,Number(row.cost)||0),owned=!!P.up[k],name=upgradeLabel(row,"name"),desc=upgradeLabel(row,"description");
+  const target=isField?"FORCE-WIDE":({rifle:"Rifle Infantry",mg:"Machine-Gun Team",armoured:"Armoured Units",all:"All Units"}[row.unit]||row.unit||"UNIT");
+  const b=document.createElement("button");b.className="upgradeCard"+(owned?" purchased":"");b.disabled=!P.pts||owned||P.pts<cost;
+  b.innerHTML='<span class="upgradeName">'+escapeUpgradeHTML(name)+'</span><span class="upgradeDesc">'+escapeUpgradeHTML(desc)+'</span><span class="upgradeMeta">'+escapeUpgradeHTML(target)+' · COST '+cost+'</span><span class="upgradeState">'+(owned?"INSTALLED":"PURCHASE")+'</span>';
+  b.onclick=()=>{if(P.pts<cost||P.up[k])return;if(isField){const effect=FIELD_UPGRADES[k]?.apply;if(!effect)return;effect(P)}else if(!applyUnitUpgrade(P,k))return;P.pts-=cost;upgrades();hud()};
+  box.appendChild(b)
+ };
+ upgradeRows("field").forEach(row=>add(field,row,true));
+ upgradeRows("unit").forEach(row=>add(units,row,false));
  const close=document.createElement("button");close.className="upgradeClose";close.textContent=uiText("RETURN TO BATTLE","返回戰場");close.onclick=()=>{el.style.display="none"};el.appendChild(close);
  el.style.display="grid"}
+window.addEventListener("ironline:dataready",()=>{if(G&&$("upg")?.style.display==="grid")upgrades()});
 /* ---------- render ---------- */
 function arc(s,k){return s.z0*(1-k)+1.2*k+(s.k==="fpv"?Math.sin(k*3.14)*9:s.k==="gl"?Math.sin(k*3.14)*4:s.k==="missile"?Math.sin(k*3.14)*5:0)}
 const spx=k=>Math.min(2.5,Math.max(.25,Math.ceil(k*DPR*4)/4));

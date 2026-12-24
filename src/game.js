@@ -325,7 +325,7 @@ function voiceSay(p,kind,unit){
  const pack=voiceFaction(p),pool=pack[kind];if(!pool||!pool.length)return;
  const line=pool[Math.floor(R()*pool.length)];
  let textLine,sub;
- if(Array.isArray(line)&&typeof line[0]==="string"&&line.length>=3){textLine=line[1];sub=line[2];}
+ if(Array.isArray(line)&&typeof line[0]==="string"&&["family","hope","reflection","banter","cynic","looter"].includes(line[3])){textLine=line[1];sub=line[2];}else if(Array.isArray(line)&&line.length===3&&typeof line[0]==="string"){textLine=line[1];sub=line[2];}
  else {textLine=line[Math.floor(R()*line.length)];sub=textLine;}
  const who=unit?" · "+(unit.k||"UNIT").toUpperCase():"";
  toast((p===G.me?"FRIENDLY":"ENEMY")+who+"\n"+textLine+"\n"+sub,kind==="idle"?3600:2800);

@@ -47,7 +47,7 @@ const THEATRES={
  open:{name:"Open Battlefield",sub:"No historical theatre restriction",brief:"OPEN BATTLEFIELD — a neutral combined-arms setting. Choose any nation against any nation; the matchup is entirely player-created."},
  donbas:{name:"Eastern Ukraine",sub:"Trenches, mud and a ruined village",brief:"A fictional Eastern Ukraine battlefield with trenches, ruined buildings and open approaches. Any nation can fight here."},
  taiwan:{name:"Taiwan Coast",sub:"Coastal obstacles and defensive positions",brief:"HYPOTHETICAL SETTING — a fictional coastal battlefield. Any nation can fight here; this is not a prediction or reconstruction."}};
-const MODES={defend:["Endless Defence","Survive unlimited enemy waves. The pressure escalates every wave."],skirmish:["Skirmish","Fight an adaptive AI opponent with any nation matchup."],pvp:["Local Versus","Two players command opposing forces on the same device."]};
+const MODES={defend:["Endless Defence","Survive unlimited enemy waves. The pressure escalates every wave."],skirmish:["Free Battle","Fight an adaptive AI opponent with any nation matchup."],pvp:["Local Versus","Two players command opposing forces on the same device."]};
 let save={coins:1000,own:[]};
 try{const s=JSON.parse(localStorage.getItem("ironline"));if(s&&Array.isArray(s.own))save=s}catch(e){}
 const persist=()=>{try{localStorage.setItem("ironline",JSON.stringify(save))}catch(e){}};
@@ -672,7 +672,7 @@ function updateBattleIntel(){
 }
 function hud(){const P=G.P[G.me];$("m1").style.width=clamp(G.P[0].morale,0,100)+"%";$("m2").style.width=clamp(G.P[1].morale,0,100)+"%";
  $("sup").textContent=P.sup|0;$("inc").textContent="+"+(G.camp?G.M.inc:Math.round(15*(P.up.supply?1.25:1)))+"/s";$("upBtn").textContent="★ "+P.pts+" "+uiText("Upgrade","升級");$("upBtn").classList.toggle("on",P.pts>0);
- $("stat").textContent=G.mode==="pvp"?"P1 "+(G.P[0].sup|0)+" · P2 "+(G.P[1].sup|0):G.mode==="defend"?"ENDLESS · WAVE "+G.wave+" · NEXT "+Math.ceil(G.waveT)+"s":"SKIRMISH";
+ $("stat").textContent=G.mode==="pvp"?"P1 "+(G.P[0].sup|0)+" · P2 "+(G.P[1].sup|0):G.mode==="defend"?"ENDLESS · WAVE "+G.wave+" · NEXT "+Math.ceil(G.waveT)+"s":"FREE BATTLE";
  if(G.camp){const i=G.M.id;$("stat").textContent=G.deploy?uiText("DEPLOYMENT","佈防中"):i===0?uiText("WAVE ","第 ")+G.wave+"/4":i===1?uiText("OBJECTIVES ","據點 ")+G.flags.filter(f=>f.p>=1).length+"/3 · "+uiText("RELIEF COLUMN ","增援縱隊 ")+(G.limit/60|0)+":"+String((G.limit%60)|0).padStart(2,"0"):uiText("ENEMY UNITS ","殘敵 ")+G.U.filter(u=>u.p===1).length;const k=G.wave+"|"+G.helis.length+"|"+G.deploy;if(k!==G.ck){G.ck=k;cbar()}}
  if(G.cas.length){const n=G.cas.filter(c=>c.p===G.me).length;if(n&&G.mode!=="pvp")$("stat").textContent+=" · ✚ "+n+" down"}
  updateBattleIntel();

@@ -108,10 +108,10 @@ function paint(){if(G.camp)return paintCamp();const t=G.theatre,r=rnd(t==="donba
  for(let i=0;i<15000;i++){g.fillStyle=r()<.55?"#17120a50":"#ddd2a838";g.fillRect(X(X0+r()*MW),Y(r()*deep),1+r()*2,1+r())}
  g.lineWidth=1;for(let i=0;i<1600;i++){const x=X(X0+r()*MW),y=Y(r()*deep);g.strokeStyle=t==="donbas"?"#77773f88":"#7c7a4a55";for(let k=0;k<4;k++){g.beginPath();g.moveTo(x+k*2,y);g.lineTo(x+k*3-3,y-3-r()*4);g.stroke()}}
  if(t==="taiwan"){const e=LEN-9,sea=g.createLinearGradient(X(e),0,X(e+16),0);sea.addColorStop(0,"#7d8c85");sea.addColorStop(1,"#3d5560");g.fillStyle=sea;g.beginPath();g.moveTo(X(e+2),0);for(let y=0;y<=deep;y+=2)g.lineTo(X(e+Math.sin(y*.5)*1.4+r()),Y(y));g.lineTo(X(X1),Y(deep));g.lineTo(X(X1),0);g.fill();for(let i=0;i<160;i++)blot(e+r()*40,r()*deep,.4+r()*2,.08,"#e8eee866")}
- for(let i=0;i<140;i++)crater(g,X0+r(,S)*(t==="taiwan"?MW-44:MW),r()*deep,.5+r()*1.7);
+ for(let i=0;i<140;i++)crater(g,X0+r()*(t==="taiwan"?MW-44:MW),r()*deep,.5+r()*1.7,S);
  for(let i=0;i<280;i++){const x=X(X0+r()*MW),y=Y(r()*deep);g.fillStyle=r()<.5?"#2f2a1e":"#77705a";g.fillRect(x,y,2+r()*S*.6,1+r()*S*.22)}
  // trenches run across all lanes
- for(const c of G.covers){if(c.type==="trench"&&!c.dug&&c.lane===0)trench(g,c.x,r,deep,S);if(c.dug)trench(g,c.x,rnd(c.id*31+5,S),deep,LANES[c.lane]-6,LANES[c.lane]+6);if(c.type==="crater")crater(g,c.x,LANES[c.lane],3,S)}
+ for(const c of G.covers){if(c.type==="trench"&&!c.dug&&c.lane===0)trench(g,c.x,r,deep,S);if(c.dug)trench(g,c.x,rnd(c.id*31+5),deep,S,LANES[c.lane]-6,LANES[c.lane]+6);if(c.type==="crater")crater(g,c.x,LANES[c.lane],3,S)}
  // grain tile
  grain=mk(128,128);const n=grain.getContext("2d");for(let i=0;i<2600;i++){n.fillStyle=R()<.5?"#0000001e":"#ffffff14";n.fillRect(R()*128,R()*128,1,1)}
  for(const c of G.scars||[])crater(g,c.x,c.y,c.r,S);for(const b of G.blood||[])stain(g,b,S)}
@@ -451,7 +451,7 @@ function startMines(u){if(u.k!=="eng"||!u.mines||u.lay||u.dig)return false;if(u.
 function work(u,dt){const job=u.dig||u.lay;if(!job)return;const busy=u.m.filter(m=>!m.res&&(m.pin||0)<60&&!m.moving).length/(u.m.length||1);job.t+=dt*busy*(1+(u.m[0]?.unitWork||0));
  if(busy>0&&R()<dt*5){const m=u.m[R()*u.m.length|0];G.fx.push({type:"dirt",x:m.x+(R()-.5)*2,y:m.y,z:.3,vx:(R()-.5)*3,vz:5+R()*3,t:.5,s:.22})}
  if(job.t<job.need)return;if(u.lay&&G.mines.filter(n=>n.p===u.p).length>=20){u.lay=null;if(u.p===G.me)toast("NO MORE MINES IN RESERVE",900);return}const d=G.P[u.p].dir;
- if(u.dig){const c={type:"trench",x:u.x,lane:u.lane,id:G.nextCover++,dug:true};G.covers.push(c);u.dig=null;if(bgx)trench(bgx,c.x,rnd(c.id*31+5),DEPTH,LANES[c.lane]-6,LANES[c.lane]+6);dig(u,c);u.botT=25+R()*15;if(u.p===G.me)toast("TRENCH READY",900)}
+ if(u.dig){const c={type:"trench",x:u.x,lane:u.lane,id:G.nextCover++,dug:true};G.covers.push(c);u.dig=null;if(bgx)trench(bgx,c.x,rnd(c.id*31+5),DEPTH,S,LANES[c.lane]-6,LANES[c.lane]+6);dig(u,c);u.botT=25+R()*15;if(u.p===G.me)toast("TRENCH READY",900)}
  else{u.lay=null;u.mines--;const x=clamp(u.x+d*7,3,LEN-3);for(let i=0;i<5;i++)G.mines.push({x:x+(R()-.5)*3,y:LANES[u.lane]-4.6+i*2.3,p:u.p,arm:1.5,det:0});if(u.p===G.me)toast("MINEFIELD LAID",900)}
  if(G.sel===u.id)panel()}
 function mines(dt){for(const n of G.mines){n.arm-=dt;let swept=false;
@@ -810,8 +810,8 @@ function paintCamp(){const i=G.M.id,r=rnd(101+i*37),ww=(X1-X0)*S,MW=X1-X0,hh=SKY
   for(let k=0;k<26;k++){const x=r()*90,y=r()<.5?1+r()*3:37+r()*8;g.fillStyle="#2b2415";for(let j=0;j<6;j++)blot(x+(r()-.5)*4,y+(r()-.5)*2,1.6,1,j%2?"#2c3018cc":"#3d3a1ccc")}}
  if(i===2){slab(X0,X1,"#343a42cc");for(const y of[15,27]){g.strokeStyle="#c9a22a55";g.lineWidth=S*.35;g.setLineDash([S*3,S*2]);g.beginPath();g.moveTo(X(X0),Y(y));g.lineTo(X(X1),Y(y));g.stroke();g.setLineDash([])}
   for(let k=0;k<360;k++){const x=X(60+r()*200),y=Y(r()*deep);g.save();g.translate(x,y);g.rotate(r()*6);box(0,0,S*(.3+r()*1.6),S*(.1+r()*.3),r()<.5?"#7b8088aa":"#14161acc");g.restore()}}
- for(let k=0;k<[45,110,70][i];k++)crater(g,(i===1?80:0,S)+r()*(i===1?190:LEN),r()*deep,.4+r()*1.6);
- for(const c of G.covers){if(c.type==="trench"&&!c.dug&&c.lane===0)trench(g,c.x,r,deep,S);if(c.dug)trench(g,c.x,rnd(c.id*31+5,S),deep,LANES[c.lane]-6,LANES[c.lane]+6);if(c.type==="crater")crater(g,c.x,LANES[c.lane],3,S)}
+ for(let k=0;k<[45,110,70][i];k++)crater(g,(i===1?80:0)+r()*(i===1?190:LEN),r()*deep,.4+r()*1.6,S);
+ for(const c of G.covers){if(c.type==="trench"&&!c.dug&&c.lane===0)trench(g,c.x,r,deep,S);if(c.dug)trench(g,c.x,rnd(c.id*31+5),deep,S,LANES[c.lane]-6,LANES[c.lane]+6);if(c.type==="crater")crater(g,c.x,LANES[c.lane],3,S)}
  grain=mk(128,128);const n=grain.getContext("2d");for(let k=0;k<2600;k++){n.fillStyle=R()<.5?"#0000001e":"#ffffff14";n.fillRect(R()*128,R()*128,1,1)}
  for(const c of G.scars)crater(g,c.x,c.y,c.r,S);for(const b of G.blood)stain(g,b,S)}
 /* ---- roster & persistent soldier identity ---- */

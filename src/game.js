@@ -254,9 +254,9 @@ function findTarget(u,m,w){const P=G.P[u.p];let best=null,bu=null,bs=1e9;const l
  return best?{t:best,u:bu}:null}
 function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100;m.wcool[wi]-=dt*(1-.5*pin);if(m.wcool[wi]>0||!w.n)return false;
  // Limited game abstraction: specialist RPG / ATGM teams may engage exposed helicopters.
- if(G.camp&&u.p===0&&(u.k==="rpg"||u.k==="atgm")&&G.helis?.length){
-  const airRange=u.k==="atgm"?86:42,airAcc=u.k==="atgm"?.58:.24,heli=G.helis.filter(h=>!h.done&&!h.down&&Math.abs(h.px-m.x)<=airRange&&Math.abs(LANES[h.lane]-m.y)<=(u.k==="atgm"?30:14)).sort((a,b)=>Math.abs(a.px-m.x)-Math.abs(b.px-m.x))[0];
-  if(heli){m.wcool[wi]=u.k==="atgm"?13:9;const hit=R()<airAcc;toast(uiText(hit?(u.k==="atgm"?"ATGM HIT — AIRCRAFT DOWN":"RPG AIRBURST — AIRCRAFT HIT"):(u.k==="atgm"?"ATGM MISSED":"RPG AIR ENGAGEMENT MISSED"),hit?(u.k==="atgm"?"反坦克導彈命中，直升機墜落":"火箭彈空中攔截命中"):(u.k==="atgm"?"反坦克導彈未命中":"火箭彈防空射擊未命中")),1500);
+ if(G.camp&&u.p===0&&(u.k==="rpg"||u.k==="atgm")&&(wname==="rpg"||wname==="atgm")&&G.helis?.length){
+  const airRange=wname==="atgm"?86:42,airAcc=wname==="atgm"?.58:.24,heli=G.helis.filter(h=>!h.done&&!h.down&&Math.abs(h.px-m.x)<=airRange&&Math.abs(LANES[h.lane]-m.y)<=(wname==="atgm"?30:14)).sort((a,b)=>Math.abs(a.px-m.x)-Math.abs(b.px-m.x))[0];
+  if(heli){m.wcool[wi]=wname==="atgm"?13:9;const hit=R()<airAcc;toast(uiText(hit?(wname==="atgm"?"ATGM HIT — AIRCRAFT DOWN":"RPG AIRBURST — AIRCRAFT HIT"):(wname==="atgm"?"ATGM MISSED":"RPG AIR ENGAGEMENT MISSED"),hit?(wname==="atgm"?"反坦克導彈命中，直升機墜落":"火箭彈空中攔截命中"):(wname==="atgm"?"反坦克導彈未命中":"火箭彈防空射擊未命中")),1500);
    if(hit){heli.down=true;heli.t=0;G.helidown++;explode(heli.px,LANES[heli.lane],6,true);G.fx.push({type:"wreck",veh:Object.keys(VEH)[0],x:heli.px,y:LANES[heli.lane],dir:-1,t:40,smk:0})}
    return true}
  }

@@ -775,7 +775,7 @@ function campMap(){const i=G.M.id,cov=(type,x,lane)=>G.covers.push({type,x,lane,
  const wrecks=[[],[["t90",138,4],["leo",100,37],["t90",196,27]],[["t90",100,3],["leo",170,38],["t90",226,15]]][i];
  for(const [v,x,y] of wrecks){const spr=VEH[v]?v:Object.keys(VEH)[0];G.fx.push({type:"wreck",veh:spr,x,y,dir:x%2?1:-1,t:1e9,smk:R()})}}
 /* ---- scenery ---- */
-function paintCamp(){const out=window.IRON_LINE_CAMP_RENDERER.paintCampScene({G,X0,X1,S,SKY,DEPTH,viewH,cam,DPR,mk,rnd,poly,disc,crater,trench,stain,LANES,R,LEN});bg=out.bg;bgx=out.bgx;BGS=out.BGS;grain=out.grain;}
+function paintCamp(){const out=window.IRON_LINE_CAMP_RENDERER.paintCampScene({G,X0,X1,S,SKY,DEPTH,viewH,cam,DPR,mk,rnd,poly,disc,crater,trench,stain,LANES,R,LEN,TAU});bg=out.bg;bgx=out.bgx;BGS=out.BGS;grain=out.grain;}
  /* ---- roster & persistent soldier identity ---- */
 const PERSONALITIES=["family","veteran","young","cynic","patriot","joker"];
 const UNIT_DEVELOPMENT=window.IRON_LINE_UNIT_DEVELOPMENT;

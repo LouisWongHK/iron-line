@@ -1,6 +1,9 @@
 /* IRON LINE campaign-scene renderer. Game state and drawing dependencies are passed explicitly. */
 (function(){
+ let cachedKey=null,cachedScene=null;
  function paintCampScene({G,X0,X1,S,SKY,DEPTH,viewH,cam,DPR,mk,rnd,poly,disc,crater,trench,stain,LANES,R,LEN,TAU}){
+  const cacheKey=JSON.stringify([G.M.id,X0,X1,S,SKY,DEPTH,viewH(),cam.dock,DPR,G.covers||[],G.scars||[],G.blood||[]]);
+  if(cacheKey===cachedKey&&cachedScene)return cachedScene;
   const i=G.M.id,r=rnd(101+i*37),ww=(X1-X0)*S,MW=X1-X0,hh=SKY+Math.max(DEPTH+2,viewH()+cam.dock/S+2)*S;const BGS=Math.min(DPR,Math.sqrt(11e6/(ww*hh)),16000/ww);const bg=mk(ww*BGS,hh*BGS);const g=bg.getContext("2d");const bgx=g;g.scale(BGS,BGS);g.translate(-X0*S,SKY);
    const X=x=>x*S,Y=y=>y*S,deep=(hh-SKY)/S+2,blot=(x,y,a,b,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(X(x),Y(y),a*S,b*S,(r()-.5)*.6,0,TAU);g.fill()},box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
    const skyc=[["#8f9aa2","#d7d6cc"],["#3b3f63","#e89a55"],["#05070f","#1c2438"]][i];const sk=g.createLinearGradient(0,-SKY,0,0);sk.addColorStop(0,skyc[0]);sk.addColorStop(1,skyc[1]);box(X(X0),-SKY,ww,SKY+2,sk);
@@ -40,7 +43,7 @@
    for(const c of G.covers){if(c.type==="trench"&&!c.dug&&c.lane===0)trench(g,c.x,r,deep,S);if(c.dug)trench(g,c.x,rnd(c.id*31+5),deep,S,LANES[c.lane]-6,LANES[c.lane]+6);if(c.type==="crater")crater(g,c.x,LANES[c.lane],3,S)}
    const grain=mk(128,128);const n=grain.getContext("2d");for(let k=0;k<2600;k++){n.fillStyle=R()<.5?"#0000001e":"#ffffff14";n.fillRect(R()*128,R()*128,1,1)}
    for(const c of G.scars)crater(g,c.x,c.y,c.r,S);for(const b of G.blood)stain(g,b,S)
-  return {bg,bgx,BGS,grain};
+  cachedKey=cacheKey;cachedScene={bg,bgx,BGS,grain};return cachedScene;
  }
  window.IRON_LINE_CAMP_RENDERER=Object.freeze({paintCampScene});
 })();

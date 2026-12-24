@@ -1,6 +1,6 @@
 /* IRON LINE dynamic battlefield effects renderer. Simulation state is read-only here. */
 (function(){
- function draw({cx,G,sx,sy,U,TAU,arc,limb,puff}){
+ function draw({cx,G,sx,sy,U,TAU,LANES,arc,limb,puff}){
    // drones waiting over their crews, then ordnance
    cx.lineCap="round";const quad=(x,y,s)=>{cx.strokeStyle="#111";cx.lineWidth=Math.max(1.5,s*.16);cx.beginPath();cx.moveTo(x-s,y-s*.3);cx.lineTo(x+s,y+s*.3);cx.moveTo(x+s,y-s*.3);cx.lineTo(x-s,y+s*.3);cx.stroke();cx.fillStyle="#232320";cx.fillRect(x-s*.4,y-s*.2,s*.8,s*.4);cx.fillStyle="#5a5f3c";cx.fillRect(x-s*.25,y+s*.2,s*.5,s*.3);cx.fillStyle="#d8dcd855";for(const a of[-1,1])for(const b of[-1,1]){cx.beginPath();cx.ellipse(x+a*s,y+b*s*.3,s*.55,s*.14,0,0,TAU);cx.fill()}};
    for(const u of G.U)if(u.k==="drone"&&u.m.some(m=>m.w[0]==="fpv"))quad(sx(u.x+G.P[u.p].dir*3),sy(LANES[u.lane]-6+Math.sin(G.t*3+u.id)*.4),U*.8);

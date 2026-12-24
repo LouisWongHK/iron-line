@@ -17,28 +17,32 @@ const SIDES={
 ua:{name:"Ukraine",eng:["Sapper section",[M("rifle","ak","Sapper (leader)"),M("rifle","m4","Sapper"),M("rifle","ak","Sapper"),M("rifle","m4","Sapper")]],short:"UKRAINE",tag:"#54a8ff",fire:["155 mm artillery","HIMARS strike"],veh:{ifv:["bradley","M2 Bradley","auto"],tank:["leo","Leopard 2A6","cannon"]},
  rifle:["Infantry squad",[M("rifle","ak","AK-74 (leader)"),M("lmg","rpk","RPK-74"),M("pkm","pkm","PKM"),M("rpg","rpg","RPG-7"),M("gl","gp","AK + GP-25"),M("rifle","m4","M4 carbine")]],
  mg:["Heavy gun team",[M("m2","m2","Browning M2"),M("rifle","ak","AK-74"),M("rifle","m4","M4 carbine")]],
- at:["Javelin team",[M("atgm","javelin","FGM-148 Javelin"),M("rifle","m4","M4 carbine"),M("rifle","ak","AK-74")]],
+ rpg:["Javelin RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","m4","Assistant / security"),M("rifle","m4","Assistant / security")]],
+ atgm:["Javelin ATGM team",[M("atgm","javelin","Anti-tank guided missile"),M("rifle","m4","Assistant / security"),M("rifle","m4","Assistant / security")]],
  drone:["FPV crew",[M("fpv","remote","FPV pilot"),M("rifle","ak","AK-74"),M("rifle","m4","M4 carbine")]],sniper:["Sniper pair",[M("dmr","dmr","Sniper rifle"),M("rifle","m4","Spotter M4")]]},
 ru:{name:"Russia",eng:["Sapper section",[M("rifle","ak","Sapper (leader)"),M("rifle","ak","Sapper"),M("rifle","ak","Sapper"),M("rifle","ak","Sapper")]],short:"RUSSIA",tag:"#ff6b52",fire:["152 mm artillery","FAB glide bomb"],veh:{ifv:["bmp","BMP-3","gun100"],tank:["t90","T-90M","cannon"]},
  rifle:["Motor rifle squad",[M("rifle","ak","AK-12 (leader)"),M("lmg","rpk","RPK-74"),M("pkm","pkm","PKM"),M("rpg","rpg","RPG-7V"),M("gl","gp","AK + GP-25"),M("rifle","ak","AK-74M")]],
  mg:["PKM team",[M("pkm","pkm","PKM"),M("pkm","pkm","PKM"),M("rifle","ak","AK-74M")]],
- at:["Kornet team",[M("atgm","kornet","9M133 Kornet"),M("rifle","ak","AK-74M"),M("rifle","ak","AK-74M")]],
+ rpg:["Kornet RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","ak","Assistant / security"),M("rifle","ak","Assistant / security")]],
+ atgm:["Kornet ATGM team",[M("atgm","kornet","Anti-tank guided missile"),M("rifle","ak","Assistant / security"),M("rifle","ak","Assistant / security")]],
  drone:["FPV crew",[M("fpv","remote","FPV pilot"),M("rifle","ak","AK-74M"),M("rifle","ak","AK-12")]],sniper:["Marksman pair",[M("dmr","dmr","SVD"),M("rifle","ak","AK-74M")]]},
 tw:{name:"Taiwan (ROC)",eng:["Engineer section",[M("rifle","t91","Sapper (leader)"),M("rifle","t91","Sapper"),M("rifle","t91","Sapper"),M("rifle","t91","Sapper")]],short:"TAIWAN",tag:"#4fd2f0",fire:["155 mm artillery","HIMARS strike"],veh:{ifv:["cm34","CM-34 Clouded Leopard","auto"],tank:["abrams","M1A2T Abrams","cannon"]},
  rifle:["Infantry squad",[M("rifle","t91","T91 (leader)"),M("lmg","lmg","T75 SAW"),M("lmg","lmg","T75 SAW"),M("rpg","at4","Kestrel rocket"),M("gl","t85","T91 + T85"),M("rifle","t91","T91")]],
  mg:["T74 gun team",[M("pkm","pkm","T74 GPMG"),M("pkm","pkm","T74 GPMG"),M("rifle","t91","T91")]],
- at:["Javelin team",[M("atgm","javelin","FGM-148 Javelin"),M("rifle","t91","T91"),M("rifle","t91","T91")]],
+ rpg:["Javelin RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","t91","Assistant / security"),M("rifle","t91","Assistant / security")]],
+ atgm:["Javelin ATGM team",[M("atgm","javelin","Anti-tank guided missile"),M("rifle","t91","Assistant / security"),M("rifle","t91","Assistant / security")]],
  drone:["Drone crew",[M("fpv","remote","FPV pilot"),M("rifle","t91","T91"),M("rifle","t91","T91")]],sniper:["Sniper pair",[M("dmr","dmr","Sniper rifle"),M("rifle","t91","Spotter T91")]]},
 cn:{name:"China (PLA)",eng:["Engineer section",[M("rifle","qbz","Sapper (leader)"),M("rifle","qbz","Sapper"),M("rifle","qbz","Sapper"),M("rifle","qbz","Sapper")]],short:"CHINA",tag:"#ff6b52",fire:["Naval gunfire","PHL-16 rockets"],veh:{ifv:["zbd","ZBD-05 amphibious IFV","auto"],tank:["ztd","ZTD-05 assault gun","gun100"]},
  rifle:["Amphibious squad",[M("rifle","qbz","QBZ-191 (leader)"),M("lmg","lmg","QJB-201"),M("lmg","lmg","QJB-201"),M("rpg","at4","PF-89 rocket"),M("dmr","dmr","QBU-191"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191")]],
  mg:["QJY-201 team",[M("pkm","pkm","QJY-201"),M("pkm","pkm","QJY-201"),M("rifle","qbz","QBZ-191")]],
- at:["HJ-12 team",[M("atgm","hj","HJ-12"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191")]],
+ rpg:["HJ-12 RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","qbz","Assistant / security"),M("rifle","qbz","Assistant / security")]],
+ atgm:["HJ-12 ATGM team",[M("atgm","hj","Anti-tank guided missile"),M("rifle","qbz","Assistant / security"),M("rifle","qbz","Assistant / security")]],
  drone:["Drone crew",[M("fpv","remote","FPV pilot"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191")]],sniper:["Sniper pair",[M("dmr","dmr","QBU-202"),M("rifle","qbz","QBZ-191")]]}};
-const KINDS={rifle:{cost:100,cd:5},mg:{cost:120,cd:8},eng:{cost:110,cd:10},at:{cost:150,cd:10},drone:{cost:180,cd:15},sniper:{cost:100,cd:11,price:300},ifv:{cost:300,cd:20,price:500,armor:1,hp:420},tank:{cost:460,cd:30,price:900,armor:1,hp:750}};
+const KINDS={rifle:{cost:100,cd:5},mg:{cost:120,cd:8},eng:{cost:110,cd:10},rpg:{cost:125,cd:11},atgm:{cost:190,cd:15},at:{cost:190,cd:15},drone:{cost:180,cd:15},sniper:{cost:100,cd:11,price:300},ifv:{cost:300,cd:20,price:500,armor:1,hp:420},tank:{cost:460,cd:30,price:900,armor:1,hp:750}};
 const KEYS=Object.keys(KINDS);
 const COVER={trench:{n:"Trench",dmg:.3,acc:1.15},bags:{n:"Sandbags",dmg:.45,acc:1.12},wall:{n:"Ruined wall",dmg:.5,acc:1.08},ruin:{n:"Collapsed building",dmg:.48,acc:1.1},logs:{n:"Log barricade",dmg:.55,acc:1.08},crater:{n:"Shell crater",dmg:.65,acc:1},teeth:{n:"Concrete blocks",dmg:.55,acc:1.05}};
 const unitName=(S,k)=>KINDS[k].armor?S.veh[k][1]:S[k][0];
-const unitDisplayName=(S,k)=>{const zh={rifle:"步槍班",mg:"重機槍組",eng:"戰鬥工兵組",at:"反裝甲組",drone:"無人機組",sniper:"偵察／狙擊組",ifv:"步兵戰車",tank:"主戰車"};return uiText(unitName(S,k),zh[k]||unitName(S,k))};
+const unitDisplayName=(S,k)=>{const zh={rifle:"步槍班",mg:"重機槍組",eng:"戰鬥工兵組",rpg:"火箭筒組",atgm:"反坦克導彈組",at:"反坦克導彈組",drone:"無人機組",sniper:"偵察／狙擊組",ifv:"步兵戰車",tank:"主戰車"};return uiText(unitName(S,k),zh[k]||unitName(S,k))};
 const THEATRES={
  donbas:{name:"Eastern Ukraine",sub:"Trenches, mud and a ruined village",sides:["ua","ru"],brief:"Russia launched its full-scale invasion of Ukraine on 24 February 2022. Drones, artillery, mines and trench lines now shape much of the front. This battle and map are fictional."},
  taiwan:{name:"Taiwan coast",sub:"Hypothetical beach landing",sides:["tw","cn"],brief:"HYPOTHETICAL. China has not invaded Taiwan. China claims the island; Taiwan governs itself. This imagines an amphibious landing against beach defences."}};
@@ -249,6 +253,13 @@ function findTarget(u,m,w){const P=G.P[u.p];let best=null,bu=null,bs=1e9;const l
    let sc=d+R()*7;if(t.veh)sc-=w.h>=20?100:0;if(Math.abs(e.lane-u.lane))sc+=8;if(sc<bs){bs=sc;best=t;bu=e}}}
  return best?{t:best,u:bu}:null}
 function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100;m.wcool[wi]-=dt*(1-.5*pin);if(m.wcool[wi]>0||!w.n)return false;
+ // Limited game abstraction: specialist RPG / ATGM teams may engage exposed helicopters.
+ if(G.camp&&u.p===0&&(u.k==="rpg"||u.k==="atgm")&&G.helis?.length){
+  const airRange=u.k==="atgm"?86:42,airAcc=u.k==="atgm"?.58:.24,heli=G.helis.filter(h=>!h.done&&!h.down&&Math.abs(h.px-m.x)<=airRange&&Math.abs(LANES[h.lane]-m.y)<=(u.k==="atgm"?30:14)).sort((a,b)=>Math.abs(a.px-m.x)-Math.abs(b.px-m.x))[0];
+  if(heli){m.wcool[wi]=u.k==="atgm"?13:9;const hit=R()<airAcc;toast(uiText(hit?(u.k==="atgm"?"ATGM HIT — AIRCRAFT DOWN":"RPG AIRBURST — AIRCRAFT HIT"):(u.k==="atgm"?"ATGM MISSED":"RPG AIR ENGAGEMENT MISSED"),hit?(u.k==="atgm"?"反坦克導彈命中，直升機墜落":"火箭彈空中攔截命中"):(u.k==="atgm"?"反坦克導彈未命中":"火箭彈防空射擊未命中")),1500);
+   if(hit){heli.down=true;heli.t=0;G.helidown++;explode(heli.px,LANES[heli.lane],6,true);G.fx.push({type:"wreck",veh:Object.keys(VEH)[0],x:heli.px,y:LANES[heli.lane],dir:-1,t:40,smk:0})}
+   return true}
+ }
  const tg=findTarget(u,m,w);if(!tg){m.wcool[wi]=.3+R()*.3;return false}
  m.wcool[wi]=w.cd*(u.k==="mg"&&P.up.mgBarrel?.88:1)/(1+(m.unitRate||0))*(.8+R()*.45);m.flash=.16;m.face=tg.t.x>m.x?1:-1;
  const t=tg.t,dist=Math.abs(t.x-m.x),deployed=u.k==="mg"&&(m.still||0)>2;
@@ -269,7 +280,7 @@ function moveSquad(u,dt){const P=G.P[u.p],armor=u.K.armor,retreating=u.order==="
  if(!armor&&G.wire.some(w=>w.lane===u.lane&&Math.abs(w.x-u.x)<1.4))speed*=.4;
  if(!armor&&u.order==="adv"){const pin=squadPin(u);if(pin>(u.charge?82:55))return;speed*=1-.6*pin/100}
  if(u.order==="adv"){// halt to fight when the enemy is close
-  const stop=armor?42:u.charge?7:u.k==="mg"?36:u.k==="sniper"||u.k==="at"||u.k==="drone"?48:22;for(const e of G.U){if(e.p===u.p||e.lane!==u.lane)continue;const g=(e.x-u.x)*P.dir;if(g>-2&&g<stop&&e.x>-2&&e.x<LEN+2)return}}
+  const stop=armor?42:u.charge?7:u.k==="mg"?36:u.k==="sniper"||u.k==="at"||u.k==="atgm"||u.k==="rpg"||u.k==="drone"?48:22;for(const e of G.U){if(e.p===u.p||e.lane!==u.lane)continue;const g=(e.x-u.x)*P.dir;if(g>-2&&g<stop&&e.x>-2&&e.x<LEN+2)return}}
  const nx=u.x+d*speed*dt;
  if(!armor&&!u.charge&&!retreating){for(const c of G.covers){if(c.lane!==u.lane||u.skip.has(c.id))continue;const at=c.x-P.dir*(c.type==="trench"?.1:1.7);
    if((at-u.x)*d>=-.05&&(at-nx)*d<=0&&!G.U.some(o=>o!==u&&o.p===u.p&&o.cover===c)){dig(u,c);if(G.sel===u.id)panel();return}}}
@@ -742,7 +753,7 @@ function campStart(i){const base=MIS[i],C=campSave(),D=DIFFICULTIES[selectedDiff
  ua.veh.ifv=[SIDES.ru.veh.ifv[0],uiText("Captured BMD-2","繳獲 BMD-2"),SIDES.ru.veh.ifv[2]];
  const side=(k,D,dir,sup)=>({key:k,D,morale:100,sup,cd:{},up:{},xp:0,pts:0,dir});
  G={t:0,mode:"campaign",me:0,theatre:"donbas",camp:true,M,P:[side("ua",ua,1,M.sup),side("ru",vdv,-1,0)],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:0,counter:false,uid:0,ai:3,cas:[],mines:[],blood:[],saved:[0,0],
-  deploy:true,difficulty:selectedDifficulty,enemyScale:D.enemy,used:new Set(),recs:[],evac:[],helis:[],flags:[],helidown:0,recon:M.recon,stinger:i===0?3:0,flare:0,spawnX:undefined,medic:C.perks.includes("medic"),bmd:i===2&&C.bmd,intel:0};
+  deploy:true,difficulty:selectedDifficulty,enemyScale:D.enemy,used:new Set(),recs:[],evac:[],helis:[],flags:[],helidown:0,recon:M.recon,flare:0,spawnX:undefined,medic:C.perks.includes("medic"),bmd:i===2&&C.bmd,intel:0};
  for(const p of C.perks){if(p==="ammo")G.P[0].sup+=250;else if(p!=="medic")G.P[0].up[p]=1}
  buildMap();layout();cam.y=0;cam.x=clampCam(i===0?75:i===1?95:55);
  hideScreens();$("end").style.display="none";$("hud").style.display="block";$("upg").style.display="none";$("dock2").style.display="none";$("pause").textContent="Pause";$("cbar").style.display="flex";
@@ -818,7 +829,7 @@ function cbar(){const el=$("cbar");el.innerHTML="";if(!G||!G.camp)return;const b
  if(G.deploy)btn(uiText("START ▶","開戰 ▶"),()=>{G.deploy=false;toast(G.M.id===0?uiText("HOLD THE RUNWAY!","守住跑道！"):uiText("ADVANCE! PRESS ALL GO OR ISSUE ORDERS TO EACH UNIT","前進！按「全線推進」或逐隊下達命令"),2600)},false,true);
  if(G.M.id===2)btn(uiText("FLARE ","照明彈 ")+G.recon,()=>{G.recon--;G.flare=9;toast(uiText("FLARE DEPLOYED","已發射照明彈"),900)},!G.recon||G.deploy);
  else btn(uiText("RECON ","偵察 ")+G.recon,()=>{G.recon--;G.intel=14;const w=WAVES[G.wave];if(G.M.id===0&&w){toast(uiText("NEXT WAVE: ","下一波：")+w.heli.map(h=>uiText("HELICOPTER → LANE ","直升機→第")+(h.lane+1)+(h.x<70?uiText(" (REAR!)","路（後方！）"):" lane")).concat((w.ground||[]).map(g=>uiText(g[0]==="ifv"?"IFV → LANE ":"INFANTRY → LANE ",g[0]==="ifv"?"步戰車→第":"步兵→第")+(g[1]+1)+" lane"),w.strafe!==undefined?[uiText("KA-52 STRAFE LANE ","Ka-52 掃第")+(w.strafe+1)]:[]).join(" · "),6000)}else{const f=G.flags.find(f=>f.p<1);if(f)toast(uiText("NEARBY OBJECTIVES: ","目標附近：")+G.U.filter(u=>u.p===1&&Math.abs(u.x-f.x)<22).map(u=>unitName(G.P[1].D,u.k)+uiText(" (LANE ","（第")+(u.lane+1)+uiText(")","路）")).join(", "),6000)}},!G.recon||(G.M.id===0&&!WAVES[G.wave]));
- if(G.M.id===0)btn(uiText("STINGER ","刺針 ")+G.stinger,()=>{const h=G.helis.find(h=>!h.done&&!h.down&&h.px<LEN);if(!h){toast(uiText("NO HELICOPTER IN RANGE","沒有直升機進入射程"),900);return}G.stinger--;h.down=true;h.t=0;G.helidown++;explode(h.px,LANES[h.lane],6,true);G.fx.push({type:"wreck",veh:Object.keys(VEH)[0],x:h.px,y:LANES[h.lane],dir:-1,t:40,smk:0});toast(uiText("HELICOPTER DESTROYED!","直升機已擊落！"),1200)},!G.stinger||G.deploy)}
+ }
 /* ---- overlay ---- */
 let dark=null;
 function campOverlay(){if(!G.camp)return;

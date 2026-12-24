@@ -714,11 +714,11 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&G&&!G.pause&&!G.over){G.pause=true;const b=$("pause");if(b)b.textContent=uiText("Resume","繼續");hud()}});
 /* ================= CAMPAIGN: 安托諾夫機場 ================= */
 const MIS=[
-{id:0,name:"第一關 · 守住跑道",nameEn:"01 · HOLD THE RUNWAY",sub:"2022年2月24日 早上 · VDV 直升機機降",subEn:"24 February 2022 · Morning · VDV helicopter assault",units:["rifle","mg","eng","at"],fires:[0],sup:750,inc:9,deploy:100,recon:2,
- brief:"俄軍空降兵（VDV）乘直升機突襲霍斯托梅利嘅安托諾夫機場，想開一條空中走廊直指基輔。守住跑道，擊退四波進攻。小心：有直升機會喺你背後落兵。撳「刺針」可以打落最近嗰架。",
- briefEn:"Russian VDV airborne troops assault Antonov Airport by helicopter, seeking an air corridor toward Kyiv. Hold the runway and repel four attack waves. Watch your rear: helicopters may land troops behind your line. Use the Stinger command to engage the nearest helicopter.",
- stars:["守住機場","陣亡 3 人或以下","擊落最少 1 架直升機"],starsEn:["Hold the airfield","No more than 3 KIA","Shoot down at least 1 helicopter"]},
-{id:1,name:"第二關 · 黃昏反攻",nameEn:"02 · THE COUNTERATTACK",sub:"同日黃昏 · 逐點奪返機場",subEn:"24 February 2022 · Dusk · Retake the airfield",units:["rifle","mg","eng","at","drone","sniper"],fires:[0,1],sup:800,inc:8,deploy:85,recon:2,
+{id:0,name:"第一關 · 守住跑道",nameEn:"01 · HOLD THE RUNWAY",sub:"2022年2月24日 早上 · VDV 直升機機降",subEn:"24 February 2022 · Morning · VDV helicopter assault",units:["rifle","mg","eng","rpg","atgm"],fires:[0],sup:750,inc:9,deploy:100,recon:2,
+ brief:"俄軍空降兵（VDV）乘直升機突襲霍斯托梅利嘅安托諾夫機場，想開一條空中走廊直指基輔。守住跑道，擊退四波進攻。小心：有直升機會喺你背後落兵。RPG 組及 ATGM 組可嘗試攔截低空直升機，但命中率及射程各有不同。",
+ briefEn:"Russian VDV airborne troops assault Antonov Airport by helicopter, seeking an air corridor toward Kyiv. Hold the runway and repel four attack waves. Watch your rear: helicopters may land troops behind your line. RPG and ATGM teams can attempt to engage low-flying helicopters, with different ranges and hit probabilities.",
+ stars:["守住機場","陣亡 3 人或以下","以 RPG 或 ATGM 擊落最少 1 架直升機"],starsEn:["Hold the airfield","No more than 3 KIA","Down at least one helicopter with an RPG or ATGM team"]},
+{id:1,name:"第二關 · 黃昏反攻",nameEn:"02 · THE COUNTERATTACK",sub:"同日黃昏 · 逐點奪返機場",subEn:"24 February 2022 · Dusk · Retake the airfield",units:["rifle","mg","eng","rpg","atgm","drone","sniper"],fires:[0,1],sup:800,inc:8,deploy:85,recon:2,
  brief:"VDV 佔咗機場，挖咗壕等援軍。依次攻佔三個據點：步兵企入黃色旗位、清走附近敵人就會佔領。俄軍地面縱隊 8 分鐘後到，到時未奪返就算失敗。",
  briefEn:"VDV troops have seized the airfield and dug in while awaiting reinforcements. Capture the three marked objectives in sequence: move infantry into each yellow zone and clear nearby enemies. A Russian ground column will arrive in eight minutes. Retake the objectives before it reaches the airfield.",
  stars:["奪返三個據點","6 分鐘內完成","陣亡 4 人或以下"],starsEn:["Recapture all three objectives","Complete within 6 minutes","No more than 4 KIA"]},

@@ -46,7 +46,8 @@ const MODES={defend:["Defend","Hold 5 waves, then counter-attack"],skirmish:["Sk
 let save={coins:1000,own:[]};
 try{const s=JSON.parse(localStorage.getItem("ironline"));if(s&&Array.isArray(s.own))save=s}catch(e){}
 const persist=()=>{try{localStorage.setItem("ironline",JSON.stringify(save))}catch(e){}};
-const pick={theatre:"donbas",side:0,mode:"defend"};
+const pick={theatre:"donbas",side:0,mode:"defend",ai:1};
+const AI_LEVELS={0:{name:"CADET",desc:"Slower decisions and fewer reinforcements.",cadence:5.2,supply:230,wave:50},1:{name:"REGULAR",desc:"Balanced enemy decisions and reinforcement pressure.",cadence:3.8,supply:300,wave:42},2:{name:"VETERAN",desc:"Faster responses and stronger reinforcement pressure.",cadence:3.0,supply:390,wave:36},3:{name:"ELITE",desc:"Rapid responses, deeper reserves and shorter defensive waves.",cadence:2.35,supply:480,wave:31}};
 function icon(fac,k,w,h){const c=mk(w*2,h*2),g=c.getContext("2d");g.scale(2,2);const S=SIDES[fac];
  if(k[0]==="f"){const gr=g.createRadialGradient(w/2,h*.75,2,w/2,h*.7,h*.6);gr.addColorStop(0,"#ffe9a0");gr.addColorStop(.5,"#e0701f");gr.addColorStop(1,"#0000");g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle="#111";
   for(let i=0;i<(k==="fire0"?3:1);i++){g.save();g.translate(w/2+(k==="fire0"?(i-1)*13:0),h*.36+(i%2)*6);g.rotate(.5);const s=k==="fire0"?1:1.7;g.scale(s,s);poly(g,[-4,-12,4,-12,4,4,0,12,-4,4],"#3d4128");poly(g,[-4,-12,-8,-16,8,-16,4,-12],"#22241a");g.restore()}}
@@ -58,6 +59,7 @@ function menu(){campMenu();const T=THEATRES[pick.theatre];
  chips($("mTheatre"),Object.entries(THEATRES).map(([k,v])=>[k,v.name,v.sub]),pick.theatre,k=>pick.theatre=k);
  chips($("mSide"),T.sides.map((k,i)=>[i,SIDES[k].name,i?"Holds the right flank":"Holds the left flank"]),pick.side,k=>pick.side=k);
  chips($("mMode"),Object.entries(MODES).map(([k,v])=>[k,v[0],v[1]]),pick.mode,k=>pick.mode=k);
+ chips($("mAI"),Object.entries(AI_LEVELS).map(([k,v])=>[+k,v.name,v.desc]),pick.ai,k=>pick.ai=k);$("mAI").style.opacity=pick.mode==="pvp"?".35":"1";$("mAI").style.pointerEvents=pick.mode==="pvp"?"none":"auto";
  $("brief").textContent=T.brief;$("coins").textContent=save.coins;
  const f=T.sides[pick.side],S=SIDES[f],sh=$("shop");sh.innerHTML="";
  KEYS.forEach(k=>{const K=KINDS[k];if(!K.price)return;const own=save.own.includes(k),b=document.createElement("button"),ic=icon(f,k,150,56);
@@ -191,7 +193,7 @@ function voiceTick(dt){
 
 function start(){const T=THEATRES[pick.theatre],mode=pick.mode,me=mode==="pvp"?0:pick.side;
  const side=i=>({key:T.sides[i],D:SIDES[T.sides[i]],morale:100,sup:mode==="pvp"?320:300,cd:{},up:{},xp:0,pts:0,dir:i?-1:1});
- G={t:0,mode,me,theatre:pick.theatre,P:[side(0),side(1)],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:10,counter:false,uid:0,ai:3,cas:[],mines:[],blood:[],saved:[0,0],voice:{idle:8+R()*5,contact:false,cas:0,stress:0}};
+ const ai=AI_LEVELS[pick.ai]||AI_LEVELS[1];G={t:0,mode,me,theatre:pick.theatre,P:[side(0),side(1)],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:ai.wave,counter:false,uid:0,ai:ai.cadence,aiLevel:pick.ai,aiCadence:ai.cadence,aiWave:ai.wave,cas:[],mines:[],blood:[],saved:[0,0],voice:{idle:8+R()*5,contact:false,cas:0,stress:0}};G.P[1-me].sup=ai.supply;
  buildMap(pick.theatre);layout();cam.y=0;cam.x=clampCam(me?LEN-FRONT:FRONT);
  hideScreens();$("end").style.display="none";$("hud").style.display="block";$("upg").style.display="none";$("dock2").style.display=mode==="pvp"?"block":"none";$("pause").textContent="Pause";
  $("n1").textContent=G.P[0].D.short;$("n2").textContent=G.P[1].D.short;drawFlag($("f1"),G.P[0].key);drawFlag($("f2"),G.P[1].key);
@@ -331,10 +333,10 @@ function bot(dt){const e=1-G.me,P=G.P[e];
   if(G.t>65&&r<.12)return "sniper";
   return r<.42?"rifle":r<.57?"mg":r<.65?"eng":r<.76?"at":r<.84?"drone":r<.91?"sniper":r<.97&&G.t>60?"ifv":G.t>110?"tank":"rifle"
  };
- if(G.mode==="defend"&&!G.counter){G.waveT-=dt;if(G.waveT<=0&&G.wave<5){G.wave++;G.waveT=42;toast("WAVE "+G.wave+" OF 5");const first=R()*3|0;
-    for(let i=0;i<1+G.wave;i++){let k=i<3?"rifle":roll();if(G.wave>=3&&i===0)k=G.wave===5?"tank":"ifv";spawn(e,k,(first+i)%3,true,P.dir>0?55-(i/3|0)*9:LEN-55+(i/3|0)*9)}}
+ if(G.mode==="defend"&&!G.counter){G.waveT-=dt;if(G.waveT<=0&&G.wave<5){G.wave++;G.waveT=G.aiWave;toast("WAVE "+G.wave+" OF 5");const first=R()*3|0;
+    for(let i=0;i<1+G.wave+Math.floor(G.aiLevel/2);i++){let k=i<3?"rifle":roll();if(G.wave>=3&&i===0)k=G.wave===5?"tank":"ifv";spawn(e,k,(first+i)%3,true,P.dir>0?55-(i/3|0)*9:LEN-55+(i/3|0)*9)}}
    if(G.wave===5&&!G.U.some(u=>u.p===e)){G.counter=true;P.morale=Math.min(P.morale,40);G.P[G.me].sup+=400;G.ai=1;toast("COUNTER-ATTACK! OVER THE TOP",3200)}return}
- G.ai-=dt;if(G.ai>0)return;G.ai=G.mode==="defend"?8:3+R()*2.5;
+ G.ai-=dt;if(G.ai>0)return;G.ai=G.mode==="defend"?Math.max(4,8-G.aiLevel*.8):G.aiCadence+R()*.7;
  if(G.mode==="defend"){const lane=R()*3|0;spawn(e,roll(lane),lane,true);return}
  const mine=G.U.filter(u=>u.p===G.me);
  if(P.sup>520&&mine.length>2&&!(P.cd.fire0>0)){const t=mine[R()*mine.length|0];fireSupport(e,0,t.x,LANES[t.lane]);return}

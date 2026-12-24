@@ -121,10 +121,16 @@
           "historicalNote": "A fictional tactical scenario inspired by the defence of the north-western approaches to Kyiv, including the Irpin area. Objectives and unit placements are gameplay abstractions, not a reconstruction of a specific engagement."
         },
         {
+          "id": "hostomel-hangars",
+          "title": "Hostomel: Hangar Clearance",
+          "focus": "A fictionalised night action to clear remaining defenders from the hangar district; limited visibility and scarce supplies test squad coordination.",
+          "historicalNote": "Fictionalised follow-on scenario. It is not presented as a documented historical operation."
+        },
+        {
           "id": "capital-approaches",
           "title": "The Capital Holds",
           "focus": "Protect a withdrawal route, preserve experienced personnel and complete an orderly defensive repositioning.",
-          "historicalNote": "A composite scenario reflecting the failed Russian drive on Kyiv and subsequent withdrawal from northern Ukraine."
+          "historicalNote": "Planned playable stage. A composite scenario reflecting the failed Russian drive on Kyiv and subsequent withdrawal from northern Ukraine."
         }
       ]
     },

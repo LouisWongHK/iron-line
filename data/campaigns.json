@@ -1,7 +1,7 @@
 {
-  "version": "0.9.0",
+  "version": "0.10.0",
   "status": "content-foundation",
-  "notes": "Historical framing is factual; playable squad-level scenes, named characters and dialogue are fictionalised unless explicitly identified as documented history.",
+  "notes": "The game timeline is set in 2030. Historical battles from 2022–2025 are inspirations for fictional future scenarios; characters, dialogue, units and mission events are fictionalised unless explicitly identified as documented history.",
   "tutorial": {
     "id": "field-school",
     "title": "FIELD SCHOOL",
@@ -101,7 +101,7 @@
     {
       "id": "kyiv-2022",
       "title": "The Road to Kyiv",
-      "period": "February–April 2022",
+      "period": "2030 · Alternate-history setting inspired by February–April 2022",
       "historicalFocus": [
         "Hostomel / Antonov Airport",
         "Irpin and the north-western approaches",
@@ -137,7 +137,7 @@
     {
       "id": "donbas-2022",
       "title": "The Donbas Crucible",
-      "period": "April–July 2022",
+      "period": "2030 · Alternate-history setting inspired by April–July 2022",
       "historicalFocus": [
         "Sievierodonetsk",
         "Lysychansk",
@@ -167,7 +167,7 @@
     {
       "id": "liberation-2022",
       "title": "The 2022 Counteroffensives",
-      "period": "August–November 2022",
+      "period": "2030 · Alternate-history setting inspired by August–November 2022",
       "historicalFocus": [
         "Kharkiv counteroffensive",
         "Kupiansk and Izium",
@@ -197,7 +197,7 @@
     {
       "id": "attrition-2023",
       "title": "Attrition & the Southern Front",
-      "period": "January–November 2023",
+      "period": "2030 · Alternate-history setting inspired by January–November 2023",
       "historicalFocus": [
         "Bakhmut",
         "The 2023 Ukrainian counteroffensive",
@@ -227,7 +227,7 @@
     {
       "id": "eastern-front-2024-25",
       "title": "The Long Eastern Front",
-      "period": "October 2023–2025",
+      "period": "2030 · Alternate-history setting inspired by October 2023–2025",
       "historicalFocus": [
         "Avdiivka",
         "Kursk operation",
@@ -258,8 +258,8 @@
   "taiwanCampaign": {
     "id": "taiwan-defence",
     "title": "Island Shield",
-    "period": "Hypothetical near-future scenario",
-    "disclaimer": "Entirely fictional. This campaign does not imply that an invasion has occurred or predict future events.",
+    "period": "2030 · Hypothetical near-future scenario",
+    "disclaimer": "Entirely fictional 2030 scenario. This campaign does not imply that an invasion has occurred or predict future events. Its forces, missions and outcomes are gameplay fiction.",
     "stages": [
       {
         "id": "coastal-warning",
@@ -357,5 +357,10 @@
       "Keep difficulty scaling separate from mission baseline economy."
     ],
     "compatibility": "Preserve existing localStorage campaign data; add defaults and migrate old three-mission saves without deleting personnel records."
+  },
+  "scenarioFrame": {
+    "year": 2030,
+    "description": "Both campaign theatres take place in a fictional 2030 alternate-history setting. Ukraine campaign arcs draw thematic inspiration from documented 2022–2025 battles; Taiwan campaign is entirely hypothetical and is not a prediction.",
+    "separateProgressSaves": true
   }
 }

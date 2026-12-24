@@ -5,8 +5,9 @@
 - `src/i18n.js`: English / Hong Kong Traditional Chinese localisation.
 - `src/data-loader.js`: asynchronous JSON loading with safe fallbacks.
 - `src/unit-development.js`: unit progression catalogue, separate from battle simulation.
-- `src/render-primitives.js`: dependency-free canvas and weapon drawing helpers shared by the renderer (`mk`, `rnd`, `poly`, `limb`, `disc`, `gun`, `spriteCache`, `proneSprite`, `soldierSprite`, `vehicleSprite`, `crater`, `trench`, `stain`). Loaded before `src/game.js`.
-- `src/game.js`: battle simulation, rendering, campaign and interface.
+- `src/render-primitives.js`: dependency-free canvas and weapon drawing helpers shared by the renderer (`mk`, `rnd`, `poly`, `limb`, `disc`, `gun`, `spriteCache`, `proneSprite`, `soldierSprite`, `vehicleSprite`, `crater`, `trench`, `stain`). Loaded before `src/camp-renderer.js` and `src/game.js`.
+- `src/camp-renderer.js`: campaign background scene renderer (`paintCampScene`). Receives game state, viewport values and drawing helpers explicitly; returns the background canvas/context and grain tile.
+- `src/game.js`: battle simulation, live battlefield rendering, campaign state and interface.
 - `assets/css/game.css`: interface and responsive layout.
 - `data/upgrades.json`: balance data exposed as `window.IRON_LINE_DATA.upgrades`.
 - `data/unit.schema.json`: unit schema exposed at runtime.

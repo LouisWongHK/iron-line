@@ -106,5 +106,89 @@ const VEH={leo:{col:"#66704a",hull:7.7,muzzle:[7.1,2.15],top:3.0},t90:{col:"#566
  abrams:{col:"#5f6a45",hull:7.9,muzzle:[5.85,2.05],top:2.95},ztd:{col:"#5b6e62",hull:9.5,muzzle:[5.0,2.35],top:3.1},
  bradley:{col:"#69724b",hull:6.55,muzzle:[3.45,2.42],top:3.05},bmp:{col:"#57603f",hull:7.14,muzzle:[4.25,1.88],top:2.45},
  cm34:{col:"#576b42",hull:7.0,muzzle:[3.6,2.62],top:3.2},zbd:{col:"#5d7064",hull:9.5,muzzle:[3.5,2.4],top:3.0}};
- window.IRON_LINE_RENDER_PRIMITIVES=Object.freeze({mk,rnd,poly,limb,disc,gun,spriteCache,proneSprite,soldierSprite});
+function vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage=0){const key="v"+type+frame+(flash?1:0)+(wreck?"x":"")+"d"+damage+"@"+ppm;if(spriteCache[key])return spriteCache[key];
+ const V=VEH[type],c=mk(16*ppm,5*ppm),g=c.getContext("2d");g.scale(ppm,ppm);g.translate(7,4.8);g.lineJoin="round";g.strokeStyle="#15160e";g.lineWidth=.045;
+ const base=V.col,dk="#3b422c",lt="#848a60",black="#1b1b15",P=(a,f)=>poly(g,a,f),box=(x,y,w,h,f)=>P([x,-y,x+w,-y,x+w,-y-h,x,-y-h],f);
+ const ln=(x1,y1,x2,y2,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,-y1);g.lineTo(x2,-y2);g.stroke();g.strokeStyle="#15160e";g.lineWidth=.045};
+ const circ=(x,y,r,col,line=true)=>{disc(g,x,-y,r,col);if(line)g.stroke()};
+ const wheel=(x,y,r,tyre)=>{circ(x,y,r,tyre?"#181812":"#2b2b22");circ(x,y,r*(tyre?.56:.76),"#575b40");circ(x,y,r*.24,"#2a2c1d");for(let k=0;k<6;k++){const a=k*(Math.PI*2)/6+frame*.35;circ(x+Math.cos(a)*r*(tyre?.38:.5),y+Math.sin(a)*r*(tyre?.38:.5),r*.07,"#16160f",false)}};
+ const tracks=(a,b,n,r)=>{ // idler front, sprocket rear, road wheels
+  P([a-.1,-.95,b+.15,-.95,b+.35,-.7,b-.45,-.02,a+.5,-.02,a-.3,-.62],"#25241c");
+  wheel(b,.68,.3);wheel(a,.7,.33);const s0=a+.62,s1=b-.62;for(let i=0;i<n;i++)wheel(s0+(s1-s0)*i/(n-1),r+.09,r);
+  for(let x=a+.45+frame*.06;x<b-.45;x+=.18)box(x,0,.1,.08,"#5a574a")};
+ const gun=(x0,y,x1,r,extractor=true)=>{P([x0,-y-r*1.25,x1,-y-r*.8,x1,-y+r*.8,x0,-y+r*1.25],"#4d5437");if(extractor){const m=x0+(x1-x0)*.55;box(m,y-r*1.7,.7,r*3.4,dk)}box(x1-.22,y-r*1.1,.22,r*2.2,black)};
+ const ant=(x,y)=>ln(x,y,x-.45,Math.min(4.7,y+1.7),.025,"#1d1d18");
+ const sight=(x,y,w=.42,h=.32)=>{box(x,y,w,h,dk);box(x+w*.62,y+h*.3,w*.3,h*.42,"#8fb8c0")};
+ const hatchmg=(x,y)=>{box(x,y,.5,.16,dk);box(x+.1,y+.16,.45,.17,black);ln(x+.5,y+.27,x+1.35,y+.3,.06,black)};
+ if(type==="leo"){tracks(-3.45,3.4,7,.35);
+  P([-3.9,-1.05,-3.82,-1.68,2.55,-1.68,3.92,-1.18,3.7,-.85,-3.8,-.85],base);
+  for(let i=0;i<7;i++){const x=-3.65+i*1.04;box(x,i>4?.62:.72,1.0,i>4?.64:.5,i%2?base:"#5c6641")}
+  box(-3.85,1.68,1.5,.14,dk);
+  gun(1.6,2.15,7.1,.1);
+  P([-3.0,-1.74,-3.05,-2.5,-1.1,-2.64,.55,-2.64,2.45,-2.08,1.45,-1.68],base);
+  P([.55,-2.64,2.45,-2.08,1.45,-1.68,.7,-2.1],lt);ln(-1.4,1.72,-1.4,2.6,.035,dk);box(-3.1,1.86,.75,.55,dk);
+  for(let i=0;i<4;i++)ln(-3.08+i*.19,1.86,-3.08+i*.19,2.41,.03,black);
+  sight(-.75,2.64,.45,.38);sight(.3,2.62,.4,.22);hatchmg(-1.8,2.63);for(let i=0;i<4;i++)ln(.05+i*.16,2.28,.2+i*.16,2.5,.09,black);ant(-2.6,2.5)}
+ else if(type==="t90"){tracks(-3.05,3.0,6,.39);
+  P([-3.43,-.9,-3.43,-1.4,2.4,-1.4,3.45,-.98,3.25,-.75,-3.3,-.75],base);
+  box(-3.3,1.4,1.5,.17,dk);box(-4.05,1.02,.62,.55,"#4a5138");ln(-3.9,1.02,-3.9,1.57,.04,black);ln(-3.6,1.02,-3.6,1.57,.04,black);
+  for(let i=0;i<6;i++){const x=-3.25+i*1.05;box(x,i>2?.7:.82,1.0,i>2?.55:.4,i>2?dk:base)}
+  gun(1.2,1.83,6.15,.095);
+  box(-2.55,1.58,.75,.55,dk);
+  P([-1.9,-1.45,-2.05,-2.12,-.4,-2.27,.8,-2.18,1.75,-1.78,1.2,-1.42],base);
+  for(let i=0;i<3;i++)P([.25+i*.45,-1.52-i*.02,.66+i*.45,-1.58,.6+i*.42,-2.02+i*.13,.22+i*.42,-2.14+i*.13],i%2?dk:"#49522f");
+  sight(-.2,2.24,.42,.34);hatchmg(-1.35,2.22);for(let i=0;i<4;i++)ln(-1.75+i*.18,1.9,-1.62+i*.18,2.12,.09,black);
+  for(const x of[-1.75,-.9,.45])ln(x,2.15,x,2.86,.05,black);box(-1.95,2.86,2.75,.09,"#4a4d38");for(let x=-1.85;x<.8;x+=.22)ln(x,2.86,x,2.95,.03,black);ant(-1.85,2.2)}
+ else if(type==="abrams"){tracks(-3.5,3.5,7,.33);
+  P([-3.95,-.95,-3.95,-1.7,-2.2,-1.72,-1.9,-1.62,2.3,-1.62,3.95,-1.12,3.7,-.82,-3.8,-.82],base);
+  for(let i=0;i<7;i++)box(-3.7+i*1.05,.6,1.02,.66,i%2?base:"#57623f");
+  gun(1.7,2.06,5.85,.115);
+  P([-3.15,-1.72,-3.2,-2.38,-1.4,-2.5,.55,-2.47,2.05,-2.1,2.15,-1.85,1.6,-1.65,-1.8,-1.65],base);
+  P([.55,-2.47,2.05,-2.1,1.55,-1.95,.45,-2.2],lt);
+  box(-3.75,1.82,.6,.5,"#4a4f36");for(let i=0;i<4;i++)ln(-3.75+i*.2,1.82,-3.75+i*.2,2.32,.035,black);ln(-3.75,2.32,-3.15,2.32,.05,black);
+  sight(.05,2.47,.55,.34);box(-1.45,2.5,.85,.2,dk);hatchmg(-1.3,2.7);box(-.45,2.5,.12,.5,black);for(let i=0;i<4;i++)ln(.95+i*.15,2.0,1.08+i*.15,2.18,.09,black);ant(-2.8,2.42)}
+ else if(type==="ztd"||type==="zbd"){tracks(-4.0,3.7,6,.33);
+  P([-4.75,-.85,-4.75,-1.9,2.7,-1.9,4.3,-1.55,4.75,-1.0,3.8,-.7,-4.6,-.7],base);
+  P([3.35,-1.8,4.85,-1.25,4.95,-1.05,4.2,-1.5],lt);for(let i=0;i<6;i++)box(-4.55+i*1.35,.95,1.25,.8,i%2?base:"#53665a");box(-4.7,1.9,1.3,.2,dk);
+  if(type==="ztd"){gun(.9,2.35,5.0,.09);P([-1.55,-1.9,-1.75,-2.6,-.5,-2.82,.8,-2.74,1.45,-2.3,1.1,-1.9],base);box(-2.25,2.0,.55,.55,dk);sight(-.3,2.8,.4,.3);hatchmg(-1.2,2.75)}
+  else{gun(.6,2.4,3.5,.05,false);P([-1.2,-1.9,-1.25,-2.62,.55,-2.68,1.0,-2.25,.8,-1.9],base);box(-.9,2.66,.95,.22,dk);sight(.1,2.66,.36,.34);box(-1.6,2.25,.6,.22,"#444a32")}
+  for(let i=0;i<4;i++)ln(.25+i*.16,2.15,.4+i*.16,2.34,.09,black);ant(-1.3,2.6)}
+ else if(type==="bradley"){tracks(-2.95,2.9,6,.3);
+  P([-3.27,-.8,-3.27,-2.05,1.25,-2.05,3.27,-1.38,3.2,-1.05,2.8,-.75,-3.15,-.7],base);
+  for(let i=0;i<6;i++)box(-3.15+i*1.02,.72,.98,.6,i%2?base:"#5f6843");for(let i=0;i<4;i++)box(-3.0+i*.85,1.38,.8,.6,i%2?"#636d47":base);
+  P([1.35,-2.01,3.2,-1.4,3.05,-1.34,1.25,-1.95],lt);box(-3.33,.95,.07,1.0,dk);
+  gun(.9,2.42,3.45,.055,false);
+  P([-.95,-2.05,-1.0,-2.68,.45,-2.74,1.15,-2.4,.95,-2.05],base);
+  box(-1.55,2.25,1.2,.55,"#525a39");for(let i=1;i<3;i++)ln(-1.55,2.25+i*.18,-.35,2.25+i*.18,.035,black);
+  sight(.0,2.72,.4,.3);box(-.8,2.72,.5,.14,dk);ant(-2.9,2.05)}
+ else if(type==="bmp"){tracks(-3.2,3.05,6,.32);
+  P([-3.57,-.85,-3.5,-1.55,1.7,-1.55,3.6,-1.02,2.9,-.65,-3.4,-.7],base);
+  for(let i=0;i<6;i++)box(-3.35+i*1.02,.82,.98,.42,i%2?base:"#4d5636");P([1.8,-1.53,3.45,-1.06,3.3,-1.02,1.7,-1.47],lt);
+  gun(.7,1.9,4.25,.105,false);ln(.8,1.7,3.6,1.7,.075,black);
+  P([-1.35,-1.55,-1.15,-2.03,-.45,-2.24,.45,-2.2,1.05,-1.9,1.2,-1.55],base);
+  sight(-.3,2.22,.38,.22);box(-3.3,1.55,1.3,.14,dk);for(let i=0;i<3;i++)ln(-1.0+i*.16,1.8,-.9+i*.16,1.98,.09,black);ant(-1.1,2.05)}
+ else{for(const x of[-2.45,-1.05,.55,1.95])wheel(x,.62,.62,true); // CM-34 8x8
+  P([-3.5,-.95,-3.5,-2.15,-3.2,-2.28,1.45,-2.28,3.5,-1.5,3.35,-1.05,2.75,-.85,2.6,-1.25,1.3,-1.25,1.1,-.9,-.2,-.9,-.4,-1.25,-1.7,-1.25,-1.9,-.9],base);
+  P([1.5,-2.24,3.4,-1.52,3.25,-1.46,1.4,-2.16],lt);for(let i=0;i<4;i++)box(-3.3+i*1.1,1.45,1.0,.6,i%2?"#4f6239":base);
+  gun(.65,2.62,3.6,.06,false);
+  P([-.9,-2.28,-.95,-2.9,.5,-2.98,1.0,-2.6,.85,-2.28],base);box(-.75,2.95,.6,.25,dk);sight(.05,2.95,.36,.28);
+  for(let i=0;i<4;i++)ln(-.65+i*.16,2.5,-.52+i*.16,2.72,.09,black);ant(-3.0,2.28)}
+ g.globalCompositeOperation="source-atop";const r=rnd(Math.round(V.hull*137)+type.length);
+ for(let i=0;i<30;i++){g.fillStyle=["#333b22","#8c7d50","#282e1f"][i%3]+"48";g.beginPath();g.ellipse(-V.hull/2+r()*(V.hull+2),-.7-r()*2.2,.2+r()*.65,.1+r()*.24,r()*3,0,(Math.PI*2));g.fill()}
+ for(let i=0;i<520;i++){g.fillStyle=r()<.5?"#1c150a50":"#d8c99a2c";g.fillRect(-V.hull/2-.8+r()*(V.hull+4),-r()*3.2,.02+r()*.05,.02+r()*.05)}
+ const gr=g.createLinearGradient(0,-3,0,0);gr.addColorStop(0,"#fff2c024");gr.addColorStop(.5,"#0000");gr.addColorStop(1,"#5a452399");g.fillStyle=gr;g.fillRect(-7,-4.8,16,5);
+ if(wreck){g.fillStyle="#120d08cc";g.fillRect(-7,-4.8,16,5)}
+ g.globalCompositeOperation="source-over";
+ // Persistent battle damage follows the vehicle's actual remaining HP.
+ if(!wreck&&damage>0){
+  g.save();g.globalAlpha=damage===1?.34:.58;g.fillStyle="#17130f";
+  g.beginPath();g.ellipse(-1.8,-1.55,1.05,.58,-.28,0,(Math.PI*2));g.fill();
+  g.beginPath();g.ellipse(2.1,-1.12,.62,.38,.35,0,(Math.PI*2));g.fill();
+  g.strokeStyle="#d0b58a";g.lineWidth=.07;g.beginPath();g.moveTo(-2.7,-2.05);g.lineTo(-1.8,-2.55);g.lineTo(-.8,-2.28);g.stroke();
+  if(damage>=2){g.globalAlpha=.78;g.strokeStyle="#211812";g.lineWidth=.12;g.beginPath();g.moveTo(-3.1,-1.2);g.lineTo(-2.35,-1.8);g.lineTo(-1.7,-1.5);g.lineTo(-.9,-2.15);g.stroke();g.fillStyle="#d65a22";g.globalAlpha=.45;g.beginPath();g.ellipse(.9,-2.1,.42,.12,-.3,0,(Math.PI*2));g.fill()}
+  g.restore();
+ }
+ if(flash){g.globalCompositeOperation="lighter";const[fx,fy]=V.muzzle,big=V.muzzle[0]>4.8?1.2:.55,f=g.createRadialGradient(fx+.3,-fy,.05,fx+.3,-fy,big);f.addColorStop(0,"#fff6c8");f.addColorStop(.4,"#ff9d2ecc");f.addColorStop(1,"#ff550000");g.fillStyle=f;g.beginPath();g.arc(fx+.3,-fy,big,0,(Math.PI*2));g.fill()}
+ return spriteCache[key]=c}
+ window.IRON_LINE_RENDER_PRIMITIVES=Object.freeze({mk,rnd,poly,limb,disc,gun,spriteCache,proneSprite,soldierSprite,vehicleSprite});
 })();

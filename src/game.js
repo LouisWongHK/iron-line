@@ -501,19 +501,43 @@ function effects(dt){
 function bot(dt){const e=1-G.me,P=G.P[e];
  for(const u of G.U){if(u.p!==e||u.K.armor)continue;
   const pin=squadPin(u),contact=G.U.some(o=>o.p!==e&&o.lane===u.lane&&Math.abs(o.x-u.x)<34);
-  if(!u.cover&&!u.dig&&(pin>38||contact&&u.k==="mg")){const near=G.covers.filter(c=>c.lane===u.lane&&!u.skip.has(c.id)&&!G.U.some(o=>o!==u&&o.p===e&&o.cover===c)).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];if(near&&Math.abs(near.x-u.x)<24)dig(u,near);else if(pin>58&&u.x>5&&u.x<LEN-5)startDig(u)}
+  if(!u.cover&&!u.dig&&(pin>34||contact&&u.k==="mg")){
+   // Score usable cover by distance, protection and tactical direction.
+   const candidates=G.covers.filter(c=>c.lane===u.lane&&!u.skip.has(c.id)&&!G.U.some(o=>o!==u&&o.p===e&&o.cover===c)&&Math.abs(c.x-u.x)<25);
+   candidates.sort((a,b)=>{const score=c=>Math.abs(c.x-u.x)+(c.type==="trench"?-4:c.type==="ruin"?-2:c.type==="crater"?-1:0)+((c.x-u.x)*P.dir<-5?3:0);return score(a)-score(b)});
+   const near=candidates[0];if(near)dig(u,near);else if(pin>54&&u.x>5&&u.x<LEN-5)startDig(u)
+  }
   if(u.k==="eng"&&u.mines&&!u.lay&&!u.dig&&u.x>40&&u.x<LEN-40&&R()<dt*.08)startMines(u);
   else if(u.k==="eng"&&u.order==="hold"&&!u.lay&&!u.dig&&!u.cover&&!contact)advance(u)}
  for(const u of G.U){if(u.p!==e||!u.cover)continue;u.botT-=dt;if(u.botT<=0){const friends=G.U.filter(o=>o.p===e&&o.lane===u.lane).length;if(friends>1||R()<.55||(G.mode==="defend"&&!G.counter))advance(u);else u.botT=5}}
- const roll=()=>{const a=G.U.some(u=>u.p===G.me&&u.K.armor),r=R();if(a&&r<.45)return R()<.6?"at":"drone";return r<.46?"rifle":r<.62?"mg":r<.68?"eng":r<.76?"at":r<.84?"drone":r<.9?"sniper":r<.96&&G.t>60?"ifv":G.t>110?"tank":"rifle"};
+ const roll=(lane=1)=>{
+  const local=G.U.filter(u=>u.p===G.me&&u.lane===lane),armour=local.some(u=>u.K.armor);
+  const infantry=local.reduce((n,u)=>n+(u.K.armor?0:u.m.length),0),r=R();
+  // Counter the actual lane threat instead of reacting to armour elsewhere.
+  if(armour&&r<.48)return r<.34?"at":"drone";
+  if(infantry>=10&&r<.28)return "mg";
+  if(G.t>65&&r<.12)return "sniper";
+  return r<.42?"rifle":r<.57?"mg":r<.65?"eng":r<.76?"at":r<.84?"drone":r<.91?"sniper":r<.97&&G.t>60?"ifv":G.t>110?"tank":"rifle"
+ };
  if(G.mode==="defend"&&!G.counter){G.waveT-=dt;if(G.waveT<=0&&G.wave<5){G.wave++;G.waveT=42;toast("WAVE "+G.wave+" OF 5");const first=R()*3|0;
     for(let i=0;i<1+G.wave;i++){let k=i<3?"rifle":roll();if(G.wave>=3&&i===0)k=G.wave===5?"tank":"ifv";spawn(e,k,(first+i)%3,true,P.dir>0?55-(i/3|0)*9:LEN-55+(i/3|0)*9)}}
    if(G.wave===5&&!G.U.some(u=>u.p===e)){G.counter=true;P.morale=Math.min(P.morale,40);G.P[G.me].sup+=400;G.ai=1;toast("COUNTER-ATTACK! OVER THE TOP",3200)}return}
  G.ai-=dt;if(G.ai>0)return;G.ai=G.mode==="defend"?8:3+R()*2.5;
- if(G.mode==="defend"){spawn(e,roll(),R()*3|0,true);return}
+ if(G.mode==="defend"){const lane=R()*3|0;spawn(e,roll(lane),lane,true);return}
  const mine=G.U.filter(u=>u.p===G.me);
  if(P.sup>520&&mine.length>2&&!(P.cd.fire0>0)){const t=mine[R()*mine.length|0];fireSupport(e,0,t.x,LANES[t.lane]);return}
- const pressure=[0,1,2].map(l=>mine.filter(u=>u.lane===l).length+mine.filter(u=>u.lane===l).reduce((n,u)=>n+squadPin(u)/100,0));let lane=pressure.indexOf(Math.min(...pressure));if(R()<.22)lane=R()*3|0;spawn(e,roll(),lane,false);
+ const pressure=[0,1,2].map(l=>{
+  const squads=mine.filter(u=>u.lane===l);
+  const bodies=squads.reduce((n,u)=>n+(u.K.armor?2:Math.max(1,u.m.length/4)),0);
+  const suppression=squads.reduce((n,u)=>n+squadPin(u)/100*.65,0);
+  const armour=squads.some(u=>u.K.armor)?1.15:0;
+  return bodies+suppression+armour
+ });
+ // Prefer the least defended lane, but retain uncertainty so the AI is not robotic.
+ let lane=pressure.indexOf(Math.min(...pressure));if(R()<.18)lane=R()*3|0;
+ const laneCount=G.U.filter(u=>u.p===e&&u.lane===lane).length;
+ const spawnX=(P.dir>0?12:LEN-12)+P.dir*Math.min(8,laneCount*2.6);
+ spawn(e,roll(lane),lane,false,spawnX);
  if(P.pts){const k=["supply","optics","cover","armor","rations"].find(k=>!P.up[k]||k==="rations");P.pts--;P.up[k]=1;if(k==="rations")P.morale+=15}}
 function finish(w){if(G.camp)return campFinish(w);if(G.over)return;G.over=true;const win=w===G.me,pvp=G.mode==="pvp",game=G;let c=0;if(!pvp){c=win?400:100;save.coins+=c;persist()}
  setTimeout(()=>{if(G!==game)return;$("hud").style.display="none";$("end").style.display="block";$("eTitle").textContent=pvp?G.P[w].D.name+" wins":win?"VICTORY":"DEFEAT";

@@ -117,8 +117,8 @@
         {
           "id": "irpin-line",
           "title": "The Irpin Line",
-          "focus": "Hold crossing approaches, rotate tired units and use engineers and cover to delay an advance.",
-          "historicalNote": "A fictional tactical scenario inspired by the defence of the north-western approaches to Kyiv."
+          "focus": "Secure three crossing approaches in sequence, rotate tired units, use engineers to prepare cover and survive counterattacks before the reinforcement column arrives.",
+          "historicalNote": "A fictional tactical scenario inspired by the defence of the north-western approaches to Kyiv, including the Irpin area. Objectives and unit placements are gameplay abstractions, not a reconstruction of a specific engagement."
         },
         {
           "id": "capital-approaches",

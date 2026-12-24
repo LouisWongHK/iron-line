@@ -606,7 +606,7 @@ function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5
  const L=renderQueue;L.length=0;for(const c of G.covers)L.push(...prop(c));for(const w of G.wire)L.push(...wire(w));
  for(const n of G.mines){if(n.p!==G.me&&G.mode!=="pvp")continue;const x=sx(n.x),y=sy(n.y);cx.fillStyle="#2b2e1c";cx.beginPath();cx.ellipse(x,y,U*.6,U*.28,0,0,TAU);cx.fill();cx.strokeStyle="#e3b94f99";cx.lineWidth=1;cx.stroke()}
  for(const c of G.cas){const x=sx(c.x);if(x<-60||x>W+60)continue;L.push({y:c.y,f:()=>{const y=sy(c.y);drawProne(c.fac,c.moving&&Math.floor(G.t*2.2+c.seed)%2?"crawl2":"down","",false,x,y+(c.moving?0:Math.sin(G.t*2+c.seed)*.6),c.dir)}})}
- for(const h of (Array.isArray(G.helis)?G.helis:[])){if(!h.down){const hx=sx(h.px),hy=sy(LANES[h.lane]-8);if(hx>-130&&hx<W+130)L.push({y:LANES[h.lane]-8,f:()=>drawHelicopter(hx,hy,-1,Math.floor(G.t*8)%8,false)})}}
+ for(const h of (Array.isArray(G.helis)?G.helis:[])){if(!h.down&&!h.done){const hx=sx(h.px),hy=sy(LANES[h.lane]-8);if(hx>-130&&hx<W+130)L.push({y:LANES[h.lane]-8,f:()=>drawHelicopter(hx,hy,-1,Math.floor(G.t*8)%8,false)})}}
  for(const f of G.fx){if(f.type==="body")L.push({y:f.y-.3,f:()=>drawProne(f.fac,"dead","",false,sx(f.x),sy(f.y),f.dir,Math.min(1,f.t/8))});
   else if(f.type==="heliwreck")L.push({y:f.y,f:()=>{shadow(sx(f.x),sy(f.y),U*5);drawHelicopter(sx(f.x),sy(f.y),f.dir,0,true)}});
   else if(f.type==="wreck")L.push({y:f.y,f:()=>{shadow(sx(f.x),sy(f.y),VEH[f.veh].hull*.55*PPM*S);drawVehicle(f.veh,sx(f.x),sy(f.y),f.dir,0,false,true)}})}
@@ -803,11 +803,11 @@ function setupEnemies(){const i=G.M.id;
   foe("rifle",0,210,1);foe("mg",1,214,1);foe("rifle",2,218,1);foe("sniper",0,232,1);foe("ifv",2,234,1)}
  if(i===2){foe("rifle",0,84,1);foe("mg",2,108,1);foe("rifle",1,108,1);foe("rifle",0,140,1);foe("sniper",2,158,1);foe("mg",1,178,1);foe("rifle",2,198,1);foe("ifv",1,208,1);foe("at",0,216,1);foe("rifle",1,236,1);foe("mg",2,236,1)}}
 const H_=(x,lane,squads)=>({x,lane,squads});
-const WAVES=[{t:6,heli:[H_(128,1,["rifle"]),H_(142,0,["rifle"])],ground:[["rifle",2]]},
+const WAVES=[{t:6,heli:[H_(128,1,["rifle"])],ground:[["rifle",2]]},
  {t:50,heli:[H_(116,2,["rifle","mg"])],ground:[["rifle",1]],strafe:0},
  {t:100,heli:[H_(46,0,["rifle"]),H_(134,2,["at"])],ground:[["rifle",1],["eng",1],["mg",0],["rifle",2]],strafe:1},
  {t:155,heli:[H_(122,0,["rifle"]),H_(122,2,["rifle"]),H_(56,1,["mg"])],ground:[["ifv",1],["rifle",2],["ifv",0],["rifle",1],["mg",2]],strafe:2}];
-function launch(w){w.heli.forEach((h,j)=>G.helis.push(Object.assign({px:LEN+30+j*26,t:0,done:false,hover:0,down:false},h)));
+function launch(w){const seen=new Set();w.heli.forEach((h,j)=>{const key=h.x+":"+h.lane;if(seen.has(key))return;seen.add(key);G.helis.push(Object.assign({id:"mi8-"+G.wave+"-"+j,px:LEN+30+j*26,t:0,done:false,hover:0,down:false},h))});
  (w.ground||[]).forEach(([k,l],j)=>foe(k,l,LEN-18-j*7,false,true));
  if(w.strafe!==undefined){for(let s=0;s<5;s++)G.bombs.push({x:68+s*5,y:LANES[w.strafe],t:4+s*.25,r:3.2,d:55,p:1});toast(uiText("MI-8 ROCKET ATTACK! WATCH FOR THE RED IMPACT ZONE","Mi-8 火箭攻擊！留意紅色攻擊區域"),2200)}else toast(uiText("HELICOPTER! VDV AIR ASSAULT INBOUND","直升機！VDV 正在空降"),2200)}
 function campBot(dt){for(const u of G.U){if(u.p!==1||!u.attack||!u.cover)continue;u.botT-=dt;if(u.botT<=0)advance(u)}}
@@ -1002,7 +1002,7 @@ function renderPersonnel(){const C=campSave(),el=$("personnelContent");if(!C.ros
 function enterTheatre(){try{showScreen("mainMenu");}catch(err){console.error("IRON LINE navigation error:",err);}}
 const enterBtn=$("enterGame");
 if(enterBtn){enterBtn.type="button";enterBtn.style.touchAction="manipulation";enterBtn.addEventListener("click",enterTheatre);enterBtn.addEventListener("pointerup",e=>{if(e.pointerType==="touch")enterTheatre();});enterBtn.addEventListener("touchend",enterTheatre,{passive:true});}
-$("backLanding").onclick=()=>showScreen("landing");$("openCampaign").onclick=()=>showScreen("campaignHub");$("openQuick").onclick=()=>showScreen("quickScreen");$("openBarracks").onclick=()=>{renderBarracks();renderPersonnel();showScreen("personnelScreen")};$("openManual").onclick=()=>showScreen("manualScreen");$("hubBack").onclick=()=>showScreen("mainMenu");$("chooseDifficulty").onclick=()=>{renderDifficulty();showScreen("difficultyScreen")};$("difficultyBack").onclick=()=>showScreen("campaignHub");$("beginIntro").onclick=()=>showScreen("introScreen");$("introBack").onclick=()=>showScreen("difficultyScreen");$("introContinue").onclick=()=>showBriefing(selectedMission);$("briefBack").onclick=()=>showScreen("campaignHub");$("deployMission").onclick=()=>campStart(selectedMission);$("personnelBack").onclick=$("manualBack").onclick=$("customBack").onclick=()=>showScreen("mainMenu");$("tutorialBack").onclick=()=>showScreen("campaignHub");
+$("backLanding").onclick=()=>showScreen("landing");$("openCampaign").onclick=()=>showScreen("campaignHub");$("openQuick").onclick=()=>{menu();showScreen("quickScreen")};$("openBarracks").onclick=()=>{renderBarracks();renderPersonnel();showScreen("personnelScreen")};$("openManual").onclick=()=>showScreen("manualScreen");$("hubBack").onclick=()=>showScreen("mainMenu");$("chooseDifficulty").onclick=()=>{renderDifficulty();showScreen("difficultyScreen")};$("difficultyBack").onclick=()=>showScreen("campaignHub");$("beginIntro").onclick=()=>showScreen("introScreen");$("introBack").onclick=()=>showScreen("difficultyScreen");$("introContinue").onclick=()=>showBriefing(selectedMission);$("briefBack").onclick=()=>showScreen("campaignHub");$("deployMission").onclick=()=>campStart(selectedMission);$("personnelBack").onclick=$("manualBack").onclick=$("customBack").onclick=()=>showScreen("mainMenu");$("tutorialBack").onclick=()=>showScreen("campaignHub");
 window.addEventListener("ironline:dataready",()=>{if($("campaignHub")?.style.display!=="none")campMenu()});
 window.addEventListener("ironline:languagechange",()=>{const visible=id=>$(id)?.style.display!=="none";if(visible("campaignHub"))campMenu();if(visible("difficultyScreen"))renderDifficulty();if(visible("briefingScreen"))showBriefing(selectedMission);if(visible("personnelScreen")){renderBarracks();renderPersonnel()}if(G&&G.camp){cbar();panel()}});
 showScreen("landing");requestAnimationFrame(loop);

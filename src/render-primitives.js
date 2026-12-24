@@ -190,5 +190,14 @@ function vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage=0){const key="v"+ty
  }
  if(flash){g.globalCompositeOperation="lighter";const[fx,fy]=V.muzzle,big=V.muzzle[0]>4.8?1.2:.55,f=g.createRadialGradient(fx+.3,-fy,.05,fx+.3,-fy,big);f.addColorStop(0,"#fff6c8");f.addColorStop(.4,"#ff9d2ecc");f.addColorStop(1,"#ff550000");g.fillStyle=f;g.beginPath();g.arc(fx+.3,-fy,big,0,(Math.PI*2));g.fill()}
  return spriteCache[key]=c}
- window.IRON_LINE_RENDER_PRIMITIVES=Object.freeze({mk,rnd,poly,limb,disc,gun,spriteCache,proneSprite,soldierSprite,vehicleSprite});
+function crater(g,x,y,rad,S){const X=x*S,Y=y*S,R0=rad*S;g.save();g.translate(X,Y);g.scale(1,.48);
+ let gr=g.createRadialGradient(0,0,R0*.5,0,0,R0*1.5);gr.addColorStop(0,"#00000000");gr.addColorStop(.3,"#a1916a88");gr.addColorStop(1,"#a1916a00");g.fillStyle=gr;g.beginPath();g.arc(0,0,R0*1.5,0,(Math.PI*2));g.fill();
+ gr=g.createRadialGradient(0,-R0*.3,R0*.1,0,0,R0);gr.addColorStop(0,"#120e08ee");gr.addColorStop(.75,"#2c2416cc");gr.addColorStop(1,"#4a3d2600");g.fillStyle=gr;g.beginPath();g.arc(0,0,R0,0,(Math.PI*2));g.fill();g.restore()}
+function trench(g,x,r,deep,S,y0=.5,y1=deep){const X=v=>v*S,path=off=>{g.beginPath();for(let y=y0,i=0;y<=y1;y+=2.5,i++){const px=X(x+off+(i%4<2?-.35:.35));i?g.lineTo(px,X(y)):g.moveTo(px,X(y))}};
+ g.lineJoin="round";g.lineCap="round";path(0);g.strokeStyle="#8d7c55";g.lineWidth=S*4.6;g.stroke();path(0);g.strokeStyle="#4a3b24";g.lineWidth=S*3.4;g.stroke();path(-.2);g.strokeStyle="#161009";g.lineWidth=S*2.4;g.stroke();
+ for(let y=y0+.5;y<y1;y+=1.1){g.fillStyle=r()<.5?"#6c5230":"#55401f";g.fillRect(X(x+.75),X(y),X(.55),X(.9));g.fillStyle="#2b2113";g.fillRect(X(x+.75),X(y+.9),X(.55),X(.18))}
+ for(let y=y0+.5;y<y1;y+=.95)for(const o of[-2.2,1.9]){if(r()<.25)continue;g.fillStyle=r()<.5?"#9c8a60":"#857450";g.strokeStyle="#2e2515";g.lineWidth=1;g.beginPath();g.ellipse(X(x+o+(r()-.5)*.3),X(y),X(.55),X(.4),(r()-.5)*.5,0,(Math.PI*2));g.fill();g.stroke()}}
+function stain(g,b,S){g.fillStyle="#4a0f0a99";g.beginPath();g.ellipse(b.x*S,b.y*S,b.s*S*.9,b.s*S*.3,0,0,(Math.PI*2));g.fill()}
+
+ window.IRON_LINE_RENDER_PRIMITIVES=Object.freeze({mk,rnd,poly,limb,disc,gun,spriteCache,proneSprite,soldierSprite,vehicleSprite,crater,trench,stain});
 })();

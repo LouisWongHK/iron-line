@@ -714,15 +714,15 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&G&&!G.pause&&!G.over){G.pause=true;const b=$("pause");if(b)b.textContent=uiText("Resume","繼續");hud()}});
 /* ================= CAMPAIGN: 安托諾夫機場 ================= */
 const MIS=[
-{id:0,name:"第一關 · 守住跑道",nameEn:"01 · HOLD THE RUNWAY",sub:"2022年2月24日 早上 · VDV 直升機機降",subEn:"24 February 2022 · Morning · VDV helicopter assault",units:["rifle","mg","eng","rpg","atgm"],fires:[0],sup:750,inc:9,deploy:100,recon:2,
+{id:0,name:"第一關 · 守住跑道",nameEn:"01 · HOLD THE RUNWAY",sub:"2022年2月24日 早上 · VDV 直升機機降",subEn:"24 February 2022 · Morning · VDV helicopter assault",units:["rifle","mg","eng","rpg","atgm"],fires:[0],sup:620,inc:4.8,deploy:100,recon:2,
  brief:"俄軍空降兵（VDV）乘直升機突襲霍斯托梅利嘅安托諾夫機場，想開一條空中走廊直指基輔。守住跑道，擊退四波進攻。小心：有直升機會喺你背後落兵。RPG 組及 ATGM 組可嘗試攔截低空直升機，但命中率及射程各有不同。",
  briefEn:"Russian VDV airborne troops assault Antonov Airport by helicopter, seeking an air corridor toward Kyiv. Hold the runway and repel four attack waves. Watch your rear: helicopters may land troops behind your line. RPG and ATGM teams can attempt to engage low-flying helicopters, with different ranges and hit probabilities.",
  stars:["守住機場","陣亡 3 人或以下","以 RPG 或 ATGM 擊落最少 1 架直升機"],starsEn:["Hold the airfield","No more than 3 KIA","Down at least one helicopter with an RPG or ATGM team"]},
-{id:1,name:"第二關 · 黃昏反攻",nameEn:"02 · THE COUNTERATTACK",sub:"同日黃昏 · 逐點奪返機場",subEn:"24 February 2022 · Dusk · Retake the airfield",units:["rifle","mg","eng","rpg","atgm","drone","sniper"],fires:[0,1],sup:800,inc:8,deploy:85,recon:2,
+{id:1,name:"第二關 · 黃昏反攻",nameEn:"02 · THE COUNTERATTACK",sub:"同日黃昏 · 逐點奪返機場",subEn:"24 February 2022 · Dusk · Retake the airfield",units:["rifle","mg","eng","rpg","atgm","drone","sniper"],fires:[0,1],sup:680,inc:5.2,deploy:85,recon:2,
  brief:"VDV 佔咗機場，挖咗壕等援軍。依次攻佔三個據點：步兵企入黃色旗位、清走附近敵人就會佔領。俄軍地面縱隊 8 分鐘後到，到時未奪返就算失敗。",
  briefEn:"VDV troops have seized the airfield and dug in while awaiting reinforcements. Capture the three marked objectives in sequence: move infantry into each yellow zone and clear nearby enemies. A Russian ground column will arrive in eight minutes. Retake the objectives before it reaches the airfield.",
  stars:["奪返三個據點","6 分鐘內完成","陣亡 4 人或以下"],starsEn:["Recapture all three objectives","Complete within 6 minutes","No more than 4 KIA"]},
-{id:2,name:"第三關 · 機庫清剿",nameEn:"03 · CLEAR THE HANGARS",sub:"入夜 · 改編情節",subEn:"Nightfall · Fictionalised scenario",units:["rifle","mg","eng","drone","sniper"],fires:[],sup:650,inc:3,deploy:58,recon:3,night:true,
+{id:2,name:"第三關 · 機庫清剿",nameEn:"03 · CLEAR THE HANGARS",sub:"入夜 · 改編情節",subEn:"Nightfall · Fictionalised scenario",units:["rifle","mg","eng","drone","sniper"],fires:[],sup:560,inc:2.2,deploy:58,recon:3,night:true,
  brief:"【改編，並非史實】機庫區仲有 VDV 殘部匿喺黑暗入面。行近先見到佢哋。照明彈可以短暫照亮全場。補給有限，兵死一個少一個。",
  briefEn:"FICTIONALISED SCENARIO — VDV remnants remain concealed in the hangar district. Enemy positions become visible at close range. Flares briefly illuminate the battlefield. Supplies are limited; every casualty matters.",
  stars:["清除全部殘敵","陣亡 3 人或以下","所有老兵生還"],starsEn:["Eliminate all remaining enemies","No more than 3 KIA","All veterans survive"]}];
@@ -860,9 +860,9 @@ function campFinish(w){if(G.over)return;G.over=true;const game=G,M=G.M,i=M.id,C=
  for(const r of used){ensureSoldierRecord(r);const mem=r.memory;mem.deployments++;mem.lastMission=i;mem.comradesLost+=dead.length;if(dead.includes(r)){r.dead=true;r.rest=0;mem.kia++;mem.lastOutcome="KIA"}else if(ev.includes(r)){r.rest=1;mem.wounds++;mem.lastOutcome="WIA / EVACUATED"}else{r.xp++;r.rest=0;mem.survived++;mem.lastOutcome="SURVIVED";if(r.xp>=2)r.veteran=true}}
  const deployedKinds=[...new Set(G.U.filter(u=>u.p===0&&G.used.size&&u.m.some(m=>m.rid&&G.used.has(m.rid))).map(u=>u.k).filter(k=>UNIT_DEVELOPMENT[k]))];
  for(const k of deployedKinds){const ur=unitRecord(C,k);ur.xp+=(win?2:1);const thresholds=[0,0,3,7,12,18];while(ur.level<5&&ur.xp>=thresholds[ur.level+1]){ur.level++;toast(UNIT_DEVELOPMENT[k].name+" PROMOTED · LEVEL "+ur.level,1800)}}
- C.requisition=(C.requisition??3)+(win?2:1)+n;
+ C.requisition=(C.requisition??3)+(win?2:1)+n+(win&&dead.length===0?2:dead.length<=3?1:0);
  if(win){C.stars[i]=Math.max(C.stars[i],n);C.n=Math.max(C.n,Math.min(3,i+2));if(i===1)C.bmd=G.t<=360}
- const report={mission:i,result:win?"MISSION COMPLETE":"MISSION FAILED",time:Math.round(G.t),kia:dead.length,wounded:ev.length,personnel:used.length,enemy: G.P[1].pts||0,stars:win?n:0,date:new Date().toISOString()};
+ const report={mission:i,result:win?"MISSION COMPLETE":"MISSION FAILED",time:Math.round(G.t),kia:dead.length,wounded:ev.length,personnel:used.length,enemy:G.P[1].pts||0,stars:win?n:0,lowCasualtyBonus:win?(dead.length===0?2:dead.length<=3?1:0):0,date:new Date().toISOString()};
  C.history=C.history||[];C.history.push(report);C.history=C.history.slice(-12);persist();
  setTimeout(()=>{if(G!==game)return;$('hud').style.display='none';$('end').style.display='block';$('cbar').style.display='none';$('eTitle').textContent=win?(i===2?'MISSION COMPLETE · HOSTOMEL':'AFTER ACTION REPORT'):'AFTER ACTION REPORT · MISSION FAILED';
   const names=a=>a.map(r=>r.name).join('、')||'None';

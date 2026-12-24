@@ -255,3 +255,28 @@ button{min-height:38px}
 .customManual p{font-size:11px;color:var(--dim);line-height:1.6}
 #customBack{margin-top:12px}
 @media(max-width:480px){.customBattlePage .pageHead h1{font-size:36px}.customPanel{padding:9px;margin:9px 0}.customPanel .row{grid-template-columns:repeat(2,minmax(0,1fr))}.customSectionHead>span{font-size:20px}}
+
+/* v0.9.1 · campaign-derived map selection and shared after-action reporting */
+.mapChoiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.mapChoice{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;padding:8px;background:#1a2019;border:1px solid #555943;color:var(--ink)}
+.mapChoice.on{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber);background:#373524}
+.mapChoice b{font-size:13px;letter-spacing:.5px}
+.mapChoice small{font-size:10px;line-height:1.35;color:var(--dim)}
+.mapPreview{width:100%;height:auto;aspect-ratio:10/3;border:1px solid #77745a66;display:block}
+.combatAAR{margin-top:20px;padding-top:14px;border-top:2px solid #9a8950;text-align:left}
+.combatAAR h3{margin:14px 0 8px;color:#d8bd75;font-size:12px;letter-spacing:2px}
+.aarTableWrap{overflow-x:auto;border:1px solid #69664e;background:#171b15}
+.aarTable{width:100%;border-collapse:collapse;min-width:620px;font:11px/1.4 system-ui,sans-serif}
+.aarTable th,.aarTable td{padding:8px 7px;border-bottom:1px solid #ffffff18;text-align:center;white-space:nowrap}
+.aarTable thead th{background:#333729;color:#d7c99d;font-size:9px;letter-spacing:.7px}
+.aarTable tbody th{text-align:left;color:#e2d8b7}
+.aarTable .aarBad{color:#e17c6d}.aarTable .aarWarn{color:#e2c16b}
+.mvpGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mvpCard{display:flex;flex-direction:column;gap:5px;padding:10px;background:linear-gradient(145deg,#3a3b2a,#1b2018);border:1px solid #8a7947;text-align:left;min-width:0}
+.mvpCard small{font-size:9px;letter-spacing:1.5px;color:#d8bd75}
+.mvpCard b{font-size:13px;overflow-wrap:anywhere}
+.mvpCard span{font-size:10px;color:#bcb69e;line-height:1.45}
+.aarMuted,.aarFootnote{font-size:10px;color:var(--dim);line-height:1.55}
+.aarLead{margin:0 0 12px;padding:12px;text-align:left;background:#272c20;border-left:3px solid var(--amber)}
+.aarLead small{color:#d8bd75;letter-spacing:2px;font-weight:800}.aarLead p{margin:5px 0;color:#d0cbb6}
+@media(max-width:520px){.mapChoiceGrid{grid-template-columns:1fr}.mvpGrid{grid-template-columns:1fr}.aarTable{font-size:10px}.aarTable th,.aarTable td{padding:7px 5px}}

@@ -39,7 +39,7 @@ cn:{name:"China (PLA)",eng:["Engineer section",[M("rifle","qbz","Sapper (leader)
  atgm:["ATGM team",[M("atgm","hj","Anti-tank guided missile"),M("rifle","qbz","Assistant / security"),M("rifle","qbz","Assistant / security")]],
  drone:["Drone crew",[M("fpv","remote","FPV pilot"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191")]],sniper:["Sniper pair",[M("dmr","dmr","QBU-202"),M("rifle","qbz","QBZ-191")]]}};
 const KINDS={rifle:{cost:100,cd:5},mg:{cost:120,cd:8},eng:{cost:110,cd:10},rpg:{cost:125,cd:11},atgm:{cost:190,cd:15},at:{cost:190,cd:15},drone:{cost:180,cd:15},sniper:{cost:100,cd:11,price:300},ifv:{cost:300,cd:20,price:500,armor:1,hp:420},tank:{cost:460,cd:30,price:900,armor:1,hp:750}};
-const KEYS=Object.keys(KINDS);
+const KEYS=Object.keys(KINDS).filter(k=>k!=="at");
 const COVER={trench:{n:"Trench",dmg:.3,acc:1.15},bags:{n:"Sandbags",dmg:.45,acc:1.12},wall:{n:"Ruined wall",dmg:.5,acc:1.08},ruin:{n:"Collapsed building",dmg:.48,acc:1.1},logs:{n:"Log barricade",dmg:.55,acc:1.08},crater:{n:"Shell crater",dmg:.65,acc:1},teeth:{n:"Concrete blocks",dmg:.55,acc:1.05}};
 const unitName=(S,k)=>KINDS[k].armor?S.veh[k][1]:S[k][0];
 const unitDisplayName=(S,k)=>{const zh={rifle:"步槍班",mg:"重機槍組",eng:"戰鬥工兵組",rpg:"火箭筒組",atgm:"反坦克導彈組",at:"反坦克導彈組",drone:"無人機組",sniper:"偵察／狙擊組",ifv:"步兵戰車",tank:"主戰車"};return uiText(unitName(S,k),zh[k]||unitName(S,k))};
@@ -337,10 +337,10 @@ function bot(dt){const e=1-G.me,P=G.P[e];
   const local=G.U.filter(u=>u.p===G.me&&u.lane===lane),armour=local.some(u=>u.K.armor);
   const infantry=local.reduce((n,u)=>n+(u.K.armor?0:u.m.length),0),r=R();
   // Counter the actual lane threat instead of reacting to armour elsewhere.
-  if(armour&&r<.48)return r<.34?"at":"drone";
+  if(armour&&r<.48)return r<.34?"atgm":"drone";
   if(infantry>=10&&r<.28)return "mg";
   if(G.t>65&&r<.12)return "sniper";
-  return r<.42?"rifle":r<.57?"mg":r<.65?"eng":r<.76?"at":r<.84?"drone":r<.91?"sniper":r<.97&&G.t>60?"ifv":G.t>110?"tank":"rifle"
+  return r<.42?"rifle":r<.57?"mg":r<.65?"eng":r<.76?"atgm":r<.84?"drone":r<.91?"sniper":r<.97&&G.t>60?"ifv":G.t>110?"tank":"rifle"
  };
  if(G.mode==="defend"){G.waveT-=dt;if(G.waveT<=0){G.wave++;G.waveT=Math.max(16,G.aiWave-Math.min(24,G.wave-1)*1.15);toast("INCOMING · WAVE "+G.wave,2400);
    const first=R()*3|0,count=Math.min(16,2+G.wave+Math.floor(G.aiLevel/2));

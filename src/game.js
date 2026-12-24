@@ -267,7 +267,7 @@ function trench(g,x,r,deep,y0=.5,y1=deep){const X=v=>v*S,path=off=>{g.beginPath(
  for(let y=y0+.5;y<y1;y+=.95)for(const o of[-2.2,1.9]){if(r()<.25)continue;g.fillStyle=r()<.5?"#9c8a60":"#857450";g.strokeStyle="#2e2515";g.lineWidth=1;g.beginPath();g.ellipse(X(x+o+(r()-.5)*.3),X(y),X(.55),X(.4),(r()-.5)*.5,0,TAU);g.fill();g.stroke()}}
 /* ---------- game ---------- */
 let decks=[null,null],toastT;
-function toast(t,ms=1800){const e=$("toast");e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,ms)}
+function toast(t,ms=1800,kind=""){const e=$("toast");e.classList.toggle("assault",kind==="assault");e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>{e.style.opacity=0;e.classList.remove("assault")},ms)}
 
 /* ---------- faction chatter: subtitle-first voice layer ---------- */
 const VOICE_LINES={
@@ -305,31 +305,49 @@ const VOICE_LINES={
   assault:[["Ура! Forward!","Ура! Вперёд!","烏拉！前進！"],["Move! For the Motherland!","Вперёд! За Родину!","前進！為了祖國！"]]
  },
  tw:{
-  idle:[["靠北，什麼時候先可以休息？","休假一定要帶屋企人去旅行。","我媽又問我幾時返屋企。","這咖啡有夠難喝。"],
-        ["等這一切結束，我想好好睡一覺。","我女朋友叫我一定要平安回去。","以前覺得日常生活很煩，現在反而很想念。"]],
-  contact:[["接觸！前方有敵軍！"],["注意！敵人出現！"],["靠北！受到攻擊！"]],
-  stress:[["姦恁娘！找掩護！"],["幹！火力太猛了！"],["支援在哪裡？"]],
-  wounded:[["衛生兵！我中彈了！"],["救我！我受傷了！"]],
-  assault:[["衝啊！守住陣地！"],["上！上！上！"]]
+  idle:[["When can we finally get some rest?","靠北，什麼時候才能休息？"],["Leave is for taking the family on a trip.","休假一定要帶家人去旅行。"],["Mum keeps asking when I am coming home.","我媽又問我什麼時候回家。"],["This coffee is bloody awful.","這咖啡有夠難喝。"],["When this is over, I just want a proper night's sleep.","等這一切結束，我想好好睡一覺。"],["My girlfriend told me to come back in one piece.","我女朋友叫我一定要平安回去。"],["I used to complain about ordinary life. Now I miss it.","以前覺得日常生活很煩，現在反而很想念。"]],
+  contact:[["Contact! Enemy ahead!","接觸！前方有敵軍！"],["Enemy spotted!","注意！敵人出現！"],["Damn it, we are taking fire!","靠北！受到攻擊！"]],
+  stress:[["Fuck! Get to cover!","姦恁娘！找掩護！"],["Shit! Incoming fire is heavy!","幹！火力太猛了！"],["Where is our support?","支援在哪裡？"]],
+  wounded:[["Medic! I'm hit!","衛生兵！我中彈了！"],["Help! I'm wounded!","救我！我受傷了！"]],
+  assault:[["Charge! Hold the line!","衝啊！守住陣地！"],["Move! Move! Move!","上！上！上！"]]
  },
  cn:{
-  idle:[["不知道什麼時候才能回家。","我媽又催我找女朋友了。","等休假一定要回去看看。","這地方真不是人待的。","我只想安安穩穩過日子。"]],
-  contact:[["發現敵情！"],["前方有敵人！"],["注意隱蔽！"]],
-  stress:[["我操！快找掩護！"],["彈藥呢？彈藥在哪裡？"],["支援到底在哪裡？"]],
-  wounded:[["衛生員！我受傷了！"],["救命！我中彈了！"]],
-  assault:[["衝鋒！跟上！"],["全體前進！"]]
- }
-};
+  idle:[["I wonder when I can go home.","不知道什麼時候才能回家。"],["Mum keeps asking when I will find a girlfriend.","我媽又催我找女朋友了。"],["I will visit home as soon as I get leave.","等休假一定要回去看看。"],["This place is no place to live.","這地方真不是人待的。"],["I just want a quiet, ordinary life.","我只想安安穩穩過日子。"]],
+  contact:[["Enemy contact!","發現敵情！"],["Enemy ahead!","前方有敵人！"],["Take cover!","注意隱蔽！"]],
+  stress:[["Fuck! Get down!","我操！快找掩護！"],["Where is the ammunition?","彈藥呢？彈藥在哪裡？"],["Where the hell is our support?","支援到底在哪裡？"]],
+  wounded:[["Medic! I'm wounded!","衛生員！我受傷了！"],["Help! I've been hit!","救命！我中彈了！"]],
+  assault:[["Advance! Keep moving!","衝鋒！跟上！"],["Everyone forward!","全體前進！"]]
+ }};
 function voiceFaction(p){const k=G.P[p].key;return VOICE_LINES[k]||VOICE_LINES.ua}
 function voiceSay(p,kind,unit){
  const pack=voiceFaction(p),pool=pack[kind];if(!pool||!pool.length)return;
+ const lang=window.IRON_LINE_I18N?.getLanguage?.()||(localStorage.getItem("ironLineLang")||"en");
  let line=pool[Math.floor(R()*pool.length)];
- if(kind==="idle"&&G.camp&&unit){const member=unit.m.find(m=>m.rid),C=campSave(),record=member&&C.roster.concat(G.recs||[]).find(r=>r.id===member.rid);if(record){ensureSoldierRecord(record);const memory=record.memory,thought={family:["Думаю про родину…","我想起屋企人。"],veteran:["又係一日，先照顧好身邊嘅人。","Another day. Keep the others alive."],young:["唔知幾時先可以返去。","I wonder when I can go home."],cynic:["又一份命令……希望今次有人送補給。","Another order… hope supplies actually arrive."],patriot:["我哋守住嘅係自己嘅家。","We are defending our home."],joker:["打完仗，我要放個長假。","When this is over, I am taking a long holiday."]};const chosen=thought[record.personality]||thought.family;let subtitle=chosen[0];if(memory.comradesLost>0)subtitle="我唔會忘記一齊作戰、但未能返去嘅人。";else if(memory.wounds>0)subtitle="我受過傷，但仲喺度。";else if(memory.deployments>1)subtitle="又一次返到前線。今次要更加小心。";line=["THOUGHT",chosen[1],subtitle,"family"];}}
- let textLine,sub;
- if(Array.isArray(line)&&typeof line[0]==="string"&&["family","hope","reflection","banter","cynic","looter"].includes(line[3])){textLine=line[1];sub=line[2];}else if(Array.isArray(line)&&line.length===3&&typeof line[0]==="string"){textLine=line[1];sub=line[2];}
- else {textLine=line[Math.floor(R()*line.length)];sub=textLine;}
- const who=unit?" · "+(unit.k||"UNIT").toUpperCase():"";
- toast((p===G.me?"FRIENDLY":"ENEMY")+who+"\n"+textLine+"\n"+sub,kind==="idle"?3600:2800);
+ if(kind==="idle"&&G.camp&&unit){
+  const member=unit.m.find(m=>m.rid),C=campSave(),record=member&&C.roster.concat(G.recs||[]).find(r=>r.id===member.rid);
+  if(record){ensureSoldierRecord(record);const memory=record.memory,thought={
+   family:["I keep thinking about home.","我一直在想家。"],
+   veteran:["Another day. Keep the others alive.","又一天過去了，先照顧好身邊的人。"],
+   young:["I wonder when I can go home.","不知道何時才能回家。"],
+   cynic:["Another order… hope supplies actually arrive.","又一份命令……希望這次真的有補給。"],
+   patriot:["We are defending our home.","我們正在保衛自己的家園。"],
+   joker:["When this is over, I am taking a long holiday.","戰爭結束後，我要放個長假。"]
+  };const chosen=thought[record.personality]||thought.family;let en=chosen[0],zh=chosen[1];
+   if(memory.comradesLost>0){en="I won't forget the ones who never made it home.";zh="我不會忘記那些再也沒能回家的人。"}
+   else if(memory.wounds>0){en="I've been wounded. Still here.";zh="我受過傷，但我還在這裡。"}
+   else if(memory.deployments>1){en="Back at the front again. This time, stay sharp.";zh="又一次回到前線。這次要更加小心。"}
+   line=[en,"",zh];
+  }
+ }
+ const textLine=Array.isArray(line)?(lang==="zh"?(line[2]||line[0]):line[0]):line;
+ if(kind==="assault"){
+  const cultural=G.P[p].key==="ru"?"УРА!":G.P[p].key==="ua"?"ВПЕРЕД!":"";
+  toast((cultural?cultural+"  ·  ":"")+(lang==="zh"?(line[2]||line[0]):line[0]),2600,"assault");return;
+ }
+ if(kind==="wounded"){const casualty=G.cas[G.cas.length-1];if(casualty&&casualty.p===p){say(casualty,textLine,2.8);return;}}
+ const speaker=unit&&unit.m.find(m=>m.hp>0);
+ if(speaker){say(speaker,textLine,kind==="idle"?3.6:2.8);return;}
+ toast(textLine,kind==="idle"?3600:2800);
 }
 function voiceTick(dt){
  if(!G||G.over||G.pause)return;

@@ -17,14 +17,14 @@ const SIDES={
 ua:{name:"Ukraine",eng:["Sapper section",[M("rifle","ak","Sapper (leader)"),M("rifle","m4","Sapper"),M("rifle","ak","Sapper"),M("rifle","m4","Sapper")]],short:"UKRAINE",tag:"#54a8ff",fire:["155 mm artillery","HIMARS strike"],veh:{ifv:["bradley","M2 Bradley","auto"],tank:["leo","Leopard 2A6","cannon"]},
  rifle:["Infantry squad",[M("rifle","ak","AK-74 (leader)"),M("lmg","rpk","RPK-74"),M("pkm","pkm","PKM"),M("rpg","rpg","RPG-7"),M("gl","gp","AK + GP-25"),M("rifle","m4","M4 carbine")]],
  mg:["Heavy gun team",[M("m2","m2","Browning M2"),M("rifle","ak","AK-74"),M("rifle","m4","M4 carbine")]],
- rpg:["Javelin RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","m4","Assistant / security"),M("rifle","m4","Assistant / security")]],
- atgm:["Javelin ATGM team",[M("atgm","javelin","Anti-tank guided missile"),M("rifle","m4","Assistant / security"),M("rifle","m4","Assistant / security")]],
+ rpg:["RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","m4","Assistant / security"),M("rifle","m4","Assistant / security")]],
+ atgm:["ATGM team",[M("atgm","javelin","Anti-tank guided missile"),M("rifle","m4","Assistant / security"),M("rifle","m4","Assistant / security")]],
  drone:["FPV crew",[M("fpv","remote","FPV pilot"),M("rifle","ak","AK-74"),M("rifle","m4","M4 carbine")]],sniper:["Sniper pair",[M("dmr","dmr","Sniper rifle"),M("rifle","m4","Spotter M4")]]},
 ru:{name:"Russia",eng:["Sapper section",[M("rifle","ak","Sapper (leader)"),M("rifle","ak","Sapper"),M("rifle","ak","Sapper"),M("rifle","ak","Sapper")]],short:"RUSSIA",tag:"#ff6b52",fire:["152 mm artillery","FAB glide bomb"],veh:{ifv:["bmp","BMP-3","gun100"],tank:["t90","T-90M","cannon"]},
  rifle:["Motor rifle squad",[M("rifle","ak","AK-12 (leader)"),M("lmg","rpk","RPK-74"),M("pkm","pkm","PKM"),M("rpg","rpg","RPG-7V"),M("gl","gp","AK + GP-25"),M("rifle","ak","AK-74M")]],
  mg:["PKM team",[M("pkm","pkm","PKM"),M("pkm","pkm","PKM"),M("rifle","ak","AK-74M")]],
- rpg:["Kornet RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","ak","Assistant / security"),M("rifle","ak","Assistant / security")]],
- atgm:["Kornet ATGM team",[M("atgm","kornet","Anti-tank guided missile"),M("rifle","ak","Assistant / security"),M("rifle","ak","Assistant / security")]],
+ rpg:["RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","ak","Assistant / security"),M("rifle","ak","Assistant / security")]],
+ atgm:["ATGM team",[M("atgm","kornet","Anti-tank guided missile"),M("rifle","ak","Assistant / security"),M("rifle","ak","Assistant / security")]],
  drone:["FPV crew",[M("fpv","remote","FPV pilot"),M("rifle","ak","AK-74M"),M("rifle","ak","AK-12")]],sniper:["Marksman pair",[M("dmr","dmr","SVD"),M("rifle","ak","AK-74M")]]},
 tw:{name:"Taiwan (ROC)",eng:["Engineer section",[M("rifle","t91","Sapper (leader)"),M("rifle","t91","Sapper"),M("rifle","t91","Sapper"),M("rifle","t91","Sapper")]],short:"TAIWAN",tag:"#4fd2f0",fire:["155 mm artillery","HIMARS strike"],veh:{ifv:["cm34","CM-34 Clouded Leopard","auto"],tank:["abrams","M1A2T Abrams","cannon"]},
  rifle:["Infantry squad",[M("rifle","t91","T91 (leader)"),M("lmg","lmg","T75 SAW"),M("lmg","lmg","T75 SAW"),M("rpg","at4","Kestrel rocket"),M("gl","t85","T91 + T85"),M("rifle","t91","T91")]],
@@ -35,8 +35,8 @@ tw:{name:"Taiwan (ROC)",eng:["Engineer section",[M("rifle","t91","Sapper (leader
 cn:{name:"China (PLA)",eng:["Engineer section",[M("rifle","qbz","Sapper (leader)"),M("rifle","qbz","Sapper"),M("rifle","qbz","Sapper"),M("rifle","qbz","Sapper")]],short:"CHINA",tag:"#ff6b52",fire:["Naval gunfire","PHL-16 rockets"],veh:{ifv:["zbd","ZBD-05 amphibious IFV","auto"],tank:["ztd","ZTD-05 assault gun","gun100"]},
  rifle:["Amphibious squad",[M("rifle","qbz","QBZ-191 (leader)"),M("lmg","lmg","QJB-201"),M("lmg","lmg","QJB-201"),M("rpg","at4","PF-89 rocket"),M("dmr","dmr","QBU-191"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191")]],
  mg:["QJY-201 team",[M("pkm","pkm","QJY-201"),M("pkm","pkm","QJY-201"),M("rifle","qbz","QBZ-191")]],
- rpg:["HJ-12 RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","qbz","Assistant / security"),M("rifle","qbz","Assistant / security")]],
- atgm:["HJ-12 ATGM team",[M("atgm","hj","Anti-tank guided missile"),M("rifle","qbz","Assistant / security"),M("rifle","qbz","Assistant / security")]],
+ rpg:["RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","qbz","Assistant / security"),M("rifle","qbz","Assistant / security")]],
+ atgm:["ATGM team",[M("atgm","hj","Anti-tank guided missile"),M("rifle","qbz","Assistant / security"),M("rifle","qbz","Assistant / security")]],
  drone:["Drone crew",[M("fpv","remote","FPV pilot"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191")]],sniper:["Sniper pair",[M("dmr","dmr","QBU-202"),M("rifle","qbz","QBZ-191")]]}};
 const KINDS={rifle:{cost:100,cd:5},mg:{cost:120,cd:8},eng:{cost:110,cd:10},rpg:{cost:125,cd:11},atgm:{cost:190,cd:15},at:{cost:190,cd:15},drone:{cost:180,cd:15},sniper:{cost:100,cd:11,price:300},ifv:{cost:300,cd:20,price:500,armor:1,hp:420},tank:{cost:460,cd:30,price:900,armor:1,hp:750}};
 const KEYS=Object.keys(KINDS);
@@ -759,7 +759,7 @@ function campStart(i){const base=MIS[i],C=campSave(),D=DIFFICULTIES[selectedDiff
  ua.veh.ifv=[SIDES.ru.veh.ifv[0],uiText("Captured BMD-2","繳獲 BMD-2"),SIDES.ru.veh.ifv[2]];
  const side=(k,D,dir,sup)=>({key:k,D,morale:100,sup,cd:{},up:{},xp:0,pts:0,dir});
  G={t:0,mode:"campaign",me:0,theatre:"donbas",camp:true,M,P:[side("ua",ua,1,M.sup),side("ru",vdv,-1,0)],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:0,counter:false,uid:0,ai:3,cas:[],mines:[],blood:[],saved:[0,0],
-  deploy:true,tutorial:i===0&&!localStorage.getItem("ironLineLiveTutorialComplete")?null:{active:true,step:0},difficulty:selectedDifficulty,enemyScale:D.enemy,used:new Set(),recs:[],evac:[],helis:[],flags:[],helidown:0,recon:M.recon,flare:0,spawnX:undefined,medic:C.perks.includes("medic"),bmd:i===2&&C.bmd,intel:0};
+  deploy:true,tutorial:i===0&&!localStorage.getItem("ironLineLiveTutorialComplete")?{active:true,step:0}:null,difficulty:selectedDifficulty,enemyScale:D.enemy,used:new Set(),recs:[],evac:[],helis:[],flags:[],helidown:0,recon:M.recon,flare:0,spawnX:undefined,medic:C.perks.includes("medic"),bmd:i===2&&C.bmd,intel:0};
  for(const p of C.perks){if(p==="ammo")G.P[0].sup+=250;else if(p!=="medic")G.P[0].up[p]=1}
  buildMap();layout();cam.y=0;cam.x=clampCam(i===0?75:i===1?95:55);
  hideScreens();$("end").style.display="none";$("hud").style.display="block";$("upg").style.display="none";$("dock2").style.display="none";$("pause").textContent="Pause";$("cbar").style.display="flex";
@@ -870,14 +870,18 @@ function campFinish(w){if(G.over)return;G.over=true;const game=G,M=G.M,i=M.id,C=
  if(win){C.stars[i]=Math.max(C.stars[i],n);C.n=Math.max(C.n,Math.min(3,i+2));if(i===1)C.bmd=G.t<=360}
  const report={mission:i,result:win?"MISSION COMPLETE":"MISSION FAILED",time:Math.round(G.t),kia:dead.length,wounded:ev.length,personnel:used.length,enemy:G.P[1].pts||0,stars:win?n:0,lowCasualtyBonus:win?(dead.length===0?2:dead.length<=3?1:0):0,date:new Date().toISOString()};
  C.history=C.history||[];C.history.push(report);C.history=C.history.slice(-12);persist();
- setTimeout(()=>{if(G!==game)return;$('hud').style.display='none';$('end').style.display='block';$('cbar').style.display='none';$('eTitle').textContent=win?(i===2?'MISSION COMPLETE · HOSTOMEL':'AFTER ACTION REPORT'):'AFTER ACTION REPORT · MISSION FAILED';
-  const names=a=>a.map(r=>r.name).join('、')||'None';
-  const objective=win?M.stars.map((s,j)=>(got[j]?'✔ ':'✘ ')+s).join('<br>'):'Mission objectives not completed';
-  $('eText').innerHTML='<div class="aarGrid"><div><small>MISSION</small><b>'+M.name+'</b></div><div><small>RESULT</small><b>'+(win?'SUCCESS':'FAILED')+'</b></div><div><small>TIME ELAPSED</small><b>'+(G.t/60|0)+'m '+(G.t%60|0)+'s</b></div><div><small>PERSONNEL COMMITTED</small><b>'+used.length+'</b></div><div><small>KILLED IN ACTION</small><b class="aarBad">'+dead.length+'</b></div><div><small>WOUNDED / EVACUATED</small><b class="aarWarn">'+ev.length+'</b></div></div><h3>OBJECTIVES & PERFORMANCE</h3>'+objective+'<h3>PERSONNEL STATUS</h3><p>KIA: '+names(dead)+'</p><p>Evacuated / unavailable next mission: '+names(ev)+'</p><p>Survivors gain experience. Wounded personnel will be unavailable for the next deployment.</p>'+(win&&i===1&&G.t<=360?'<p class="aarGood"><b>RECOVERED EQUIPMENT:</b> BMD-2 available for the final mission.</p>':'');
+ setTimeout(()=>{if(G!==game)return;$('hud').style.display='none';$('end').style.display='block';$('cbar').style.display='none';const zh=uiText("en","zh")==="zh";
+  $('eTitle').textContent=win?(i===2?uiText("MISSION COMPLETE · HOSTOMEL","任務完成 · 霍斯托梅利"):uiText("AFTER ACTION REPORT","戰後報告")):uiText("AFTER ACTION REPORT · MISSION FAILED","戰後報告 · 任務失敗");
+  const names=a=>a.map(r=>r.name).join(zh?"、":", ")||(zh?"無":"None");
+  const objectives=zh?M.stars:M.starsEn;
+  const objective=win?objectives.map((label,j)=>(got[j]?'✔ ':'✘ ')+label).join('<br>'):uiText("Mission objectives not completed","未能完成任務目標");
+  const lowBonus=win?(dead.length===0?2:dead.length<=3?1:0):0;
+  const aar=(en,zhText)=>uiText(en,zhText);
+  $('eText').innerHTML='<div class="aarGrid"><div><small>'+aar('MISSION','任務')+'</small><b>'+ (zh?M.name:M.nameEn) +'</b></div><div><small>'+aar('RESULT','結果')+'</small><b>'+(win?aar('SUCCESS','成功'):aar('FAILED','失敗'))+'</b></div><div><small>'+aar('TIME ELAPSED','作戰時間')+'</small><b>'+(G.t/60|0)+'m '+(G.t%60|0)+'s</b></div><div><small>'+aar('PERSONNEL COMMITTED','投入人員')+'</small><b>'+used.length+'</b></div><div><small>'+aar('KILLED IN ACTION','陣亡')+'</small><b class="aarBad">'+dead.length+'</b></div><div><small>'+aar('WOUNDED / EVACUATED','受傷／後送')+'</small><b class="aarWarn">'+ev.length+'</b></div></div><h3>'+aar('OBJECTIVES & PERFORMANCE','任務目標與表現')+'</h3>'+objective+'<h3>'+aar('PERSONNEL STATUS','人員狀況')+'</h3><p>'+aar('KIA: ','陣亡：')+names(dead)+'</p><p>'+aar('Evacuated / unavailable next mission: ','已後送／下場任務未能出勤：')+names(ev)+'</p><p>'+aar('Survivors gain experience. Wounded personnel will be unavailable for the next deployment.','倖存人員會獲得經驗值。受傷人員將無法參與下一場部署。')+'</p>'+(lowBonus?'<p class="aarGood"><b>'+aar('LOW-CASUALTY REQUISITION BONUS: ','低傷亡徵用點數獎勵：')+'+'+lowBonus+'</b></p>':'')+(win&&i===1&&G.t<=360?'<p class="aarGood"><b>'+aar('RECOVERED EQUIPMENT:','繳獲裝備：')+'</b> BMD-2 '+aar('available for the final mission.','可供最後一關使用。')+'</p>':'');
   const box=$('cend');box.innerHTML='';const add=(t,s,f)=>{const b=document.createElement('button');b.innerHTML='<b>'+t+'</b><small>'+s+'</small>';b.onclick=f;box.appendChild(b)};
-  if(win&&i<2){const opts=Object.keys(PERKS).filter(k=>!C.perks.includes(k)).slice(0,3);if(C.perks.length>i){add('NEXT MISSION ▶',uiText(MIS[i+1].nameEn,MIS[i+1].name),()=>campStart(i+1))}else for(const k of opts)add(uiText(PERKS[k][0],PERKS[k][2]),uiText(PERKS[k][1],PERKS[k][3])+' · '+uiText('select and continue','選擇後繼續'),()=>{C.perks.push(k);persist();campStart(i+1)})}
-  else if(!win)add('REDEPLOY',uiText(M.nameEn,M.name),()=>campStart(i));
-  else add('RETURN TO HQ','Review campaign status and personnel',()=>{G=null;$('end').style.display='none';showScreen('campaignHub')});
+  if(win&&i<2){const opts=Object.keys(PERKS).filter(k=>!C.perks.includes(k)).slice(0,3);if(C.perks.length>i){add(uiText('NEXT MISSION ▶','下一關 ▶'),uiText(MIS[i+1].nameEn,MIS[i+1].name),()=>campStart(i+1))}else for(const k of opts)add(uiText(PERKS[k][0],PERKS[k][2]),uiText(PERKS[k][1],PERKS[k][3])+' · '+uiText('select and continue','選擇後繼續'),()=>{C.perks.push(k);persist();campStart(i+1)})}
+  else if(!win)add(uiText('REDEPLOY','重新部署'),uiText(M.nameEn,M.name),()=>campStart(i));
+  else add(uiText('RETURN TO HQ','返回總部'),uiText('Review campaign status and personnel','查看戰役進度及人員狀況'),()=>{G=null;$('end').style.display='none';showScreen('campaignHub')});
  },1200)}
 
 /* ---------- layered campaign interface ---------- */
@@ -953,7 +957,7 @@ function renderFieldGuide(){
 function fieldGuideEvent(event){
  if(!G?.tutorial?.active)return;const t=G.tutorial,expected=FIELD_GUIDE[t.step]?.event;if(expected!==event)return;
  t.step++;
- if(t.step>=FIELD_GUIDE.length){t.active=false;localStorage.setItem("ironLineTutorialComplete","1");toast(uiText("FIELD SCHOOL COMPLETE · YOU ARE IN COMMAND","新兵訓練完成 · 現在由你指揮"),2600)}
+ if(t.step>=FIELD_GUIDE.length){t.active=false;localStorage.setItem("ironLineLiveTutorialComplete","1");toast(uiText("FIELD SCHOOL COMPLETE · YOU ARE IN COMMAND","新兵訓練完成 · 現在由你指揮"),2600)}
  renderFieldGuide();
 }
 let tutorialStageIndex=0,tutorialLessonIndex=0;

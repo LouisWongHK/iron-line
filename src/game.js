@@ -44,13 +44,14 @@ const COVER={trench:{n:"Trench",dmg:.3,acc:1.15},bags:{n:"Sandbags",dmg:.45,acc:
 const unitName=(S,k)=>KINDS[k].armor?S.veh[k][1]:S[k][0];
 const unitDisplayName=(S,k)=>{const zh={rifle:"步槍班",mg:"重機槍組",eng:"戰鬥工兵組",rpg:"火箭筒組",atgm:"反坦克導彈組",at:"反坦克導彈組",drone:"無人機組",sniper:"偵察／狙擊組",ifv:"步兵戰車",tank:"主戰車"};return uiText(unitName(S,k),zh[k]||unitName(S,k))};
 const THEATRES={
- donbas:{name:"Eastern Ukraine",sub:"Trenches, mud and a ruined village",sides:["ua","ru"],brief:"Russia launched its full-scale invasion of Ukraine on 24 February 2022. Drones, artillery, mines and trench lines now shape much of the front. This battle and map are fictional."},
- taiwan:{name:"Taiwan coast",sub:"Hypothetical beach landing",sides:["tw","cn"],brief:"HYPOTHETICAL. China has not invaded Taiwan. China claims the island; Taiwan governs itself. This imagines an amphibious landing against beach defences."}};
-const MODES={defend:["Defend","Hold 5 waves, then counter-attack"],skirmish:["Skirmish","Even fight against the bot"],pvp:["2 players","Same screen"]};
+ open:{name:"Open Battlefield",sub:"No historical theatre restriction",brief:"OPEN BATTLEFIELD — a neutral combined-arms setting. Choose any nation against any nation; the matchup is entirely player-created."},
+ donbas:{name:"Eastern Ukraine",sub:"Trenches, mud and a ruined village",brief:"A fictional Eastern Ukraine battlefield with trenches, ruined buildings and open approaches. Any nation can fight here."},
+ taiwan:{name:"Taiwan Coast",sub:"Coastal obstacles and defensive positions",brief:"HYPOTHETICAL SETTING — a fictional coastal battlefield. Any nation can fight here; this is not a prediction or reconstruction."}};
+const MODES={defend:["Endless Defence","Survive unlimited enemy waves. The pressure escalates every wave."],skirmish:["Skirmish","Fight an adaptive AI opponent with any nation matchup."],pvp:["Local Versus","Two players command opposing forces on the same device."]};
 let save={coins:1000,own:[]};
 try{const s=JSON.parse(localStorage.getItem("ironline"));if(s&&Array.isArray(s.own))save=s}catch(e){}
 const persist=()=>{try{localStorage.setItem("ironline",JSON.stringify(save))}catch(e){}};
-const pick={theatre:"donbas",side:0,mode:"defend",ai:1};
+const pick={theatre:"open",player:"ua",enemy:"ru",mode:"skirmish",ai:1};
 const AI_LEVELS={0:{name:"CADET",desc:"Slower decisions and fewer reinforcements.",cadence:5.2,supply:230,wave:50},1:{name:"REGULAR",desc:"Balanced enemy decisions and reinforcement pressure.",cadence:3.8,supply:300,wave:42},2:{name:"VETERAN",desc:"Faster responses and stronger reinforcement pressure.",cadence:3.0,supply:390,wave:36},3:{name:"ELITE",desc:"Rapid responses, deeper reserves and shorter defensive waves.",cadence:2.35,supply:480,wave:31}};
 function icon(fac,k,w,h){const c=mk(w*2,h*2),g=c.getContext("2d");g.scale(2,2);const S=SIDES[fac];
  if(k[0]==="f"){const gr=g.createRadialGradient(w/2,h*.75,2,w/2,h*.7,h*.6);gr.addColorStop(0,"#ffe9a0");gr.addColorStop(.5,"#e0701f");gr.addColorStop(1,"#0000");g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle="#111";
@@ -59,16 +60,15 @@ function icon(fac,k,w,h){const c=mk(w*2,h*2),g=c.getContext("2d");g.scale(2,2);c
  else{const list=S[k][1],s=h/82;const two=k==="rifle"?[list[2],list[0]]:[list[1],list[0]];two.forEach((m,i)=>g.drawImage(soldierSprite(fac,m.s,i?"k":"s",false,1),w*(i?.56:.3)-60*s,h+(i?3:8)-112*s,150*s,124*s))}
  return c}
 function chips(el,list,cur,set){el.innerHTML="";for(const [k,t,s] of list){const b=document.createElement("button");b.innerHTML="<b>"+t+"</b><small>"+s+"</small>";b.className=k===cur?"on":"";b.onclick=()=>{set(k);menu()};el.appendChild(b)}}
-function menu(){campMenu();const T=THEATRES[pick.theatre];
+function menu(){campMenu();
  chips($("mTheatre"),Object.entries(THEATRES).map(([k,v])=>[k,v.name,v.sub]),pick.theatre,k=>pick.theatre=k);
- chips($("mSide"),T.sides.map((k,i)=>[i,SIDES[k].name,i?"Holds the right flank":"Holds the left flank"]),pick.side,k=>pick.side=k);
+ chips($("mPlayer"),Object.entries(SIDES).map(([k,v])=>[k,v.name,"Player-controlled force"]),pick.player,k=>pick.player=k);
+ chips($("mEnemy"),Object.entries(SIDES).map(([k,v])=>[k,v.name,"Opposing force"]),pick.enemy,k=>pick.enemy=k);
  chips($("mMode"),Object.entries(MODES).map(([k,v])=>[k,v[0],v[1]]),pick.mode,k=>pick.mode=k);
  chips($("mAI"),Object.entries(AI_LEVELS).map(([k,v])=>[+k,v.name,v.desc]),pick.ai,k=>pick.ai=k);$("mAI").style.opacity=pick.mode==="pvp"?".35":"1";$("mAI").style.pointerEvents=pick.mode==="pvp"?"none":"auto";
- $("brief").textContent=T.brief;$("coins").textContent=save.coins;
- const f=T.sides[pick.side],S=SIDES[f],sh=$("shop");sh.innerHTML="";
- KEYS.forEach(k=>{const K=KINDS[k];if(!K.price)return;const own=save.own.includes(k),b=document.createElement("button"),ic=icon(f,k,150,56);
-  b.appendChild(ic);b.insertAdjacentHTML("beforeend","<b>"+unitName(S,k)+"</b><small>"+(own?"Unlocked ✓":"Unlock · "+K.price+" coins")+"</small>");b.disabled=own||save.coins<K.price;
-  b.onclick=()=>{save.coins-=K.price;save.own.push(k);persist();menu()};sh.appendChild(b)})}
+ $("brief").textContent=THEATRES[pick.theatre].brief;
+ $("forceNote").textContent=SIDES[pick.player].name+"  VS  "+SIDES[pick.enemy].name+" · All unit classes available · Supply and cooldowns limit deployment";
+}
 /* ---------- audio ---------- */
 let ac=null,mute=false,lastSnd=0;const noise={};
 function snd(freq,dur,vol){if(mute||!ac)return;const key=dur;if(!noise[key]){const n=ac.sampleRate*dur|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(R()*2-1)*Math.pow(1-i/n,4);noise[key]=b}
@@ -195,19 +195,17 @@ function voiceTick(dt){
  if(!near&&!G.deploy&&v.idle<=0&&live.length){const u=live[Math.floor(R()*live.length)];voiceSay(u.p,"idle",u);v.idle=10+R()*12}
 }
 
-function start(){const T=THEATRES[pick.theatre],mode=pick.mode,me=mode==="pvp"?0:pick.side;
- const side=i=>({key:T.sides[i],D:SIDES[T.sides[i]],morale:100,sup:mode==="pvp"?320:300,cd:{},up:{},xp:0,pts:0,dir:i?-1:1});
- const ai=AI_LEVELS[pick.ai]||AI_LEVELS[1];G={t:0,mode,me,theatre:pick.theatre,P:[side(0),side(1)],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:ai.wave,counter:false,uid:0,ai:ai.cadence,aiLevel:pick.ai,aiCadence:ai.cadence,aiWave:ai.wave,cas:[],mines:[],blood:[],saved:[0,0],voice:{idle:8+R()*5,contact:false,cas:0,stress:0}};G.P[1-me].sup=ai.supply;
- buildMap(pick.theatre);layout();cam.y=0;cam.x=clampCam(me?LEN-FRONT:FRONT);
+function start(){const mode=pick.mode,me=0;
+ const side=i=>({key:i===0?pick.player:pick.enemy,D:SIDES[i===0?pick.player:pick.enemy],morale:100,sup:mode==="defend"?420:380,cd:{},up:{},xp:0,pts:0,dir:i?-1:1});
+ const ai=AI_LEVELS[pick.ai]||AI_LEVELS[1];G={t:0,mode,custom:true,me,theatre:pick.theatre,P:[side(0),side(1)],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:ai.wave,counter:false,uid:0,ai:ai.cadence,aiLevel:pick.ai,aiCadence:ai.cadence,aiWave:ai.wave,cas:[],mines:[],blood:[],saved:[0,0],voice:{idle:8+R()*5,contact:false,cas:0,stress:0}};
+ G.P[1].sup=ai.supply;buildMap(pick.theatre);layout();cam.y=0;cam.x=clampCam(FRONT);
  hideScreens();$("end").style.display="none";$("hud").style.display="block";$("upg").style.display="none";$("dock2").style.display=mode==="pvp"?"block":"none";$("pause").textContent="Pause";
  $("n1").textContent=G.P[0].D.short;$("n2").textContent=G.P[1].D.short;drawFlag($("f1"),G.P[0].key);drawFlag($("f2"),G.P[1].key);
- decks=[null,null];deck(me,$("cards"));if(mode==="pvp")deck(1,$("cards2"));panel();
- // opening positions: one squad already in each front trench
+ decks=[null,null];deck(0,$("cards"));if(mode==="pvp")deck(1,$("cards2"));panel();
  const tx=G.covers.filter(c=>c.type==="trench");[0,1].forEach(p=>{if(mode==="defend"&&p!==me)return;const c=tx.find(c=>c.lane===1&&(p?c.x>LEN/2:c.x<LEN/2)),u=spawn(p,"rifle",1,true,c.x);dig(u,c);u.m.forEach(m=>{const q=slot(u,m,u.m.indexOf(m));m.x=q.x;m.y=q.y})});
- toast(mode==="defend"?"MAN THE TRENCHES":"FIGHT!");
- try{ac=ac||new AudioContext();ac.resume()}catch(e){}}
+ toast(mode==="defend"?"ENDLESS DEFENCE · WAVE 0":"FIGHT!");try{ac=ac||new AudioContext();ac.resume()}catch(e){}}
 function deck(p,el){el.innerHTML="";const P=G.P[p],list=[];
- (G.camp?G.M.units.concat(G.bmd?["ifv"]:[]):KEYS).forEach(k=>{if(!G.camp&&KINDS[k].price&&!save.own.includes(k)&&G.mode!=="pvp")return;list.push({k,name:unitDisplayName(P.D,k),cost:G.camp&&k==="ifv"?0:KINDS[k].cost})});
+ (G.camp?G.M.units.concat(G.bmd?["ifv"]:[]):KEYS).forEach(k=>{list.push({k,name:unitDisplayName(P.D,k),cost:G.camp&&k==="ifv"?0:KINDS[k].cost})});
  P.D.fire.forEach((n,i)=>(!G.camp||G.M.fires.includes(i))&&list.push({k:"fire"+i,name:n,cost:i?350:220}));
  for(const c of list){const b=document.createElement("button");b.className="card";b.title=c.name;b.appendChild(icon(G.camp&&c.k==="ifv"?"ru":P.key,c.k,80,46));b.insertAdjacentHTML("beforeend","<span>"+c.name+"</span><em>"+c.cost+"</em><u></u>");
   b.onclick=()=>{G.armed[p]=G.armed[p]===c.k?null:c.k;if(G.armed[p])toast(c.k[0]==="f"?"TAP THE TARGET":"TAP A LANE",900)};el.appendChild(b);c.el=b}
@@ -344,11 +342,12 @@ function bot(dt){const e=1-G.me,P=G.P[e];
   if(G.t>65&&r<.12)return "sniper";
   return r<.42?"rifle":r<.57?"mg":r<.65?"eng":r<.76?"at":r<.84?"drone":r<.91?"sniper":r<.97&&G.t>60?"ifv":G.t>110?"tank":"rifle"
  };
- if(G.mode==="defend"&&!G.counter){G.waveT-=dt;if(G.waveT<=0&&G.wave<5){G.wave++;G.waveT=G.aiWave;toast("WAVE "+G.wave+" OF 5");const first=R()*3|0;
-    for(let i=0;i<1+G.wave+Math.floor(G.aiLevel/2);i++){let k=i<3?"rifle":roll();if(G.wave>=3&&i===0)k=G.wave===5?"tank":"ifv";spawn(e,k,(first+i)%3,true,P.dir>0?55-(i/3|0)*9:LEN-55+(i/3|0)*9)}}
-   if(G.wave===5&&!G.U.some(u=>u.p===e)){G.counter=true;P.morale=Math.min(P.morale,40);G.P[G.me].sup+=400;G.ai=1;toast("COUNTER-ATTACK! OVER THE TOP",3200)}return}
- G.ai-=dt;if(G.ai>0)return;G.ai=G.mode==="defend"?Math.max(4,8-G.aiLevel*.8):G.aiCadence+R()*.7;
- if(G.mode==="defend"){const lane=R()*3|0;spawn(e,roll(lane),lane,true);return}
+ if(G.mode==="defend"){G.waveT-=dt;if(G.waveT<=0){G.wave++;G.waveT=Math.max(16,G.aiWave-Math.min(24,G.wave-1)*1.15);toast("INCOMING · WAVE "+G.wave,2400);
+   const first=R()*3|0,count=Math.min(16,2+G.wave+Math.floor(G.aiLevel/2));
+   for(let i=0;i<count;i++){let k=i<3?"rifle":roll((first+i)%3);if(G.wave>=3&&i===0)k=G.wave%5===0?"tank":"ifv";if(G.wave>=8&&i===1)k="tank";spawn(e,k,(first+i)%3,true,P.dir>0?55-(i/3|0)*9:LEN-55+(i/3|0)*9)}
+   if(G.wave%5===0){G.P[G.me].sup=Math.min(1500,G.P[G.me].sup+180);toast("MILESTONE · SUPPLY DROP +180",1800)}
+  }return}
+ G.ai-=dt;if(G.ai>0)return;G.ai=G.aiCadence+R()*.7;
  const mine=G.U.filter(u=>u.p===G.me);
  if(P.sup>520&&mine.length>2&&!(P.cd.fire0>0)){const t=mine[R()*mine.length|0];fireSupport(e,0,t.x,LANES[t.lane]);return}
  const pressure=[0,1,2].map(l=>{
@@ -364,9 +363,9 @@ function bot(dt){const e=1-G.me,P=G.P[e];
  const spawnX=(P.dir>0?12:LEN-12)+P.dir*Math.min(8,laneCount*2.6);
  spawn(e,roll(lane),lane,false,spawnX);
  if(P.pts){const k=["supply","optics","cover","armor","rations"].find(k=>!P.up[k]||k==="rations");P.pts--;P.up[k]=1;if(k==="rations")P.morale+=15}}
-function finish(w){if(G.camp)return campFinish(w);if(G.over)return;G.over=true;const win=w===G.me,pvp=G.mode==="pvp",game=G;let c=0;if(!pvp){c=win?400:100;save.coins+=c;persist()}
+function finish(w){if(G.camp)return campFinish(w);if(G.over)return;G.over=true;const win=w===G.me,pvp=G.mode==="pvp",game=G;
  setTimeout(()=>{if(G!==game)return;$("hud").style.display="none";$("end").style.display="block";$("eTitle").textContent=pvp?G.P[w].D.name+" wins":win?"VICTORY":"DEFEAT";
-  $("eText").textContent="Battle lasted "+(G.t/60|0)+"m "+(G.t%60|0)+"s."+(pvp?"":" Wounded evacuated: "+G.saved[G.me]+".")+(c?" You earned "+c+" demo coins.":"")},1500)}
+  $("eText").textContent="Battle lasted "+(G.t/60|0)+"m "+(G.t%60|0)+"s."+(G.mode==="defend"?" Highest wave reached: "+G.wave+".":"")+(pvp?"":" Wounded evacuated: "+G.saved[G.me]+".")},1500)}
 /* ---------- suppression ---------- */
 function addPin(u,m,v){if(m.veh||m.hp<=0)return;if(u&&u.cover)v*=u.cover.type==="trench"?.55:.75;m.pin=Math.min(100,(m.pin||0)+v)}
 // everyone near the point of impact keeps their head down, hit or not
@@ -673,7 +672,7 @@ function updateBattleIntel(){
 }
 function hud(){const P=G.P[G.me];$("m1").style.width=clamp(G.P[0].morale,0,100)+"%";$("m2").style.width=clamp(G.P[1].morale,0,100)+"%";
  $("sup").textContent=P.sup|0;$("inc").textContent="+"+(G.camp?G.M.inc:Math.round(15*(P.up.supply?1.25:1)))+"/s";$("upBtn").textContent="★ "+P.pts+" "+uiText("Upgrade","升級");$("upBtn").classList.toggle("on",P.pts>0);
- $("stat").textContent=G.mode==="pvp"?"P1 "+(G.P[0].sup|0)+" · P2 "+(G.P[1].sup|0):G.mode==="defend"?(G.counter?"COUNTER-ATTACK":"Wave "+G.wave+"/5"+(G.wave<5?" · next "+Math.ceil(G.waveT)+"s":"")):"Skirmish";
+ $("stat").textContent=G.mode==="pvp"?"P1 "+(G.P[0].sup|0)+" · P2 "+(G.P[1].sup|0):G.mode==="defend"?"ENDLESS · WAVE "+G.wave+" · NEXT "+Math.ceil(G.waveT)+"s":"SKIRMISH";
  if(G.camp){const i=G.M.id;$("stat").textContent=G.deploy?uiText("DEPLOYMENT","佈防中"):i===0?uiText("WAVE ","第 ")+G.wave+"/4":i===1?uiText("OBJECTIVES ","據點 ")+G.flags.filter(f=>f.p>=1).length+"/3 · "+uiText("RELIEF COLUMN ","增援縱隊 ")+(G.limit/60|0)+":"+String((G.limit%60)|0).padStart(2,"0"):uiText("ENEMY UNITS ","殘敵 ")+G.U.filter(u=>u.p===1).length;const k=G.wave+"|"+G.helis.length+"|"+G.deploy;if(k!==G.ck){G.ck=k;cbar()}}
  if(G.cas.length){const n=G.cas.filter(c=>c.p===G.me).length;if(n&&G.mode!=="pvp")$("stat").textContent+=" · ✚ "+n+" down"}
  updateBattleIntel();

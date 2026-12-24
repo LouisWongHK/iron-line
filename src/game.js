@@ -228,7 +228,7 @@ const LEN=260,LANES=[9,21,33],DEPTH=40,X0=-32,X1=LEN+32,PPM=2.05,FRONT=72;
 let G=null,cam={x:30,shake:0},W=0,H=0,DPR=1,S=10,U=10,TOP=0,SKY=0,bg=null,bgx=null,grain=null;
 const cv=$("c"),cx=cv.getContext("2d"),sx=x=>(x-cam.x)*S+W/2,sy=y=>TOP+(y-cam.y)*S;
 let zoom=1,BGS=1;cam.y=0;
-function layout(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
+function layout(){DPR=window.IRON_LINE_PERF?.getDpr?.()||Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
  const short=H<520,hud=short?54:(G&&G.mode==="pvp"?160:76),dock=short?84:168;SKY=G&&G.camp?(short?46:112):(short?26:58);TOP=hud+SKY;
  const fit=(H-TOP-dock)/DEPTH;S=Math.min(fit,W/(W>H?84:46))*zoom;const extra=H-TOP-dock-DEPTH*S;if(extra>0){const d=Math.min(90,extra*.5);SKY+=d;TOP+=d}U=S*.82;cam.dock=dock;clampY();if(G){paint();cam.x=clampCam(cam.x)}}
 const viewH=()=>(H-TOP-cam.dock)/S;
@@ -891,8 +891,9 @@ $("allBtn").onclick=()=>{for(const u of G.U)if(u.p===G.me){if(u.cover){u.skip.ad
 $("quit").onclick=$("again").onclick=()=>{G=null;$("cbar").style.display="none";$("cend").innerHTML="";if(window.speechSynthesis)speechSynthesis.cancel();$("hud").style.display="none";$("end").style.display="none";showScreen("mainMenu")};
 let last=0,hudT=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
- if(G){if(!G.pause&&!G.over)step(dt);else if(G.over)effects(dt);cam.shake*=Math.pow(.02,dt);render();hudT-=dt;if(hudT<=0){hudT=.1;hud()}}
+ if(G){if(!G.pause&&!G.over)step(dt);else if(G.over)effects(dt);cam.shake*=Math.pow(.02,dt);if(!window.IRON_LINE_PERF?.shouldRender||window.IRON_LINE_PERF.shouldRender(t))render();hudT-=dt;if(hudT<=0){hudT=.1;hud()}}
  requestAnimationFrame(loop)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&G&&!G.pause&&!G.over){G.pause=true;const b=$("pause");if(b)b.textContent=uiText("Resume","繼續");hud()}});
 /* ================= CAMPAIGN: 安托諾夫機場 ================= */
 const MIS=[
 {id:0,name:"第一關 · 守住跑道",nameEn:"01 · HOLD THE RUNWAY",sub:"2022年2月24日 早上 · VDV 直升機機降",subEn:"24 February 2022 · Morning · VDV helicopter assault",units:["rifle","mg","eng","at"],fires:[0],sup:750,inc:9,deploy:100,recon:2,

@@ -54,11 +54,12 @@ function soldierSprite(fac,weapon,pose,flash,px,kit=0){const key=fac+weapon+pose
  leg(1,U.pants);
  poly(g,[-7,hipY+4,-10+lean,shY+2,lean-3,shY-4,lean+9,shY-1,9,hipY+3],U.a);
  poly(g,[-6,hipY-3,lean-7,shY+7,lean+8,shY+6,10,hipY-5],U.vest);
+ const hx=lean+4,hy=shY-12;
  if(kit>0){poly(g,[-8,hipY-5,-7,shY+10,lean+10,shY+10,12,hipY-5],"#343a2a");for(let i=0;i<4;i++){g.fillStyle=i%2?"#817b58":"#4a5137";g.fillRect(-5+i*4,hipY-9,3.2,7)}g.fillStyle="#b4a36c";g.fillRect(-5,shY+7,4,2);g.fillRect(4,shY+7,4,2)}
  if(kit>1){g.fillStyle="#34382b";g.fillRect(hx-11,hy-1,7,2);g.fillRect(hx+4,hy-1,7,2);g.strokeStyle="#b3a36e";g.lineWidth=1;g.strokeRect(hx-11,hy-2,7,4);g.strokeRect(hx+4,hy-2,7,4);g.fillStyle="#4c5138";g.fillRect(hx-8,hy-12,16,3)}
  for(let i=0;i<3;i++)poly(g,[-1+i*4,hipY-13,3+i*4,hipY-13,3+i*4,hipY-4,-1+i*4,hipY-4],U.b);
  // head
- const hx=lean+4,hy=shY-12;disc(g,hx,hy+2,8.2,"#c49470");g.fillStyle="#2a2118";g.fillRect(hx+4,hy,3,2);
+disc(g,hx,hy+2,8.2,"#c49470");g.fillStyle="#2a2118";g.fillRect(hx+4,hy,3,2);
  g.beginPath();g.moveTo(hx-12,hy+3);g.quadraticCurveTo(hx-12,hy-13,hx+1,hy-13);g.quadraticCurveTo(hx+11,hy-12,hx+11,hy-2);g.lineTo(hx+3,hy-3);g.lineTo(hx-3,hy+5);g.closePath();g.fillStyle=U.helm;g.fill();g.stroke();
  // identification tape: helmet and arm
  g.fillStyle=U.band[0];g.fillRect(hx-10,hy-6,20,3);

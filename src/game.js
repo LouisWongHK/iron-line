@@ -523,7 +523,7 @@ function cry(x,weak,fresh){if(mute||!ac||!G)return;const v=hearing(x);if(v<=.03|
  for(const[fr,q,a]of[[750+R()*150,6,1],[1250+R()*200,8,.6],[2700,10,.2]]){const b=ac.createBiquadFilter(),bg2=ac.createGain();b.type="bandpass";b.frequency.value=fr;b.Q.value=q;bg2.gain.value=a*2.2;o.connect(b);b.connect(bg2);bg2.connect(g)}
  g.connect(ac.destination);o.start(t);lfo.start(t);o.stop(t+d);lfo.stop(t+d)}
 function talk(text,x){const S2=window.speechSynthesis;if(mute||!ac||!S2||!G||G.t-lastTalk<4.5||S2.speaking||hearing(x)<.3)return;
- const vs=S2.getVoices(),v=vs.find(v=>/zh[-_]HK|yue/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang));if(!v)return;lastTalk=G.t;
+ const lang=window.IRON_LINE_I18N?.getLanguage?.()||"en",vs=S2.getVoices(),v=lang==="zh"?(vs.find(v=>/zh[-_]HK|yue/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))):vs.find(v=>/^en/i.test(v.lang));if(!v)return;lastTalk=G.t;
  const s=new SpeechSynthesisUtterance(text);s.voice=v;s.lang=v.lang;s.volume=.75*hearing(x);s.rate=.85+R()*.3;s.pitch=1+R()*.4;S2.speak(s)}
 /* ---------- casualties ---------- */
 const BLEED=[100,62,36];

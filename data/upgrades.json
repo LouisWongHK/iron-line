@@ -41,13 +41,6 @@
       "cost": 2
     },
     {
-      "id": "rifleSmoke",
-      "unit": "rifle",
-      "name": "Smoke Grenades",
-      "description": "Unlock tactical smoke order",
-      "cost": 2
-    },
-    {
       "id": "mgBarrel",
       "unit": "mg",
       "name": "Sustained-Fire Kit",
@@ -67,6 +60,20 @@
       "name": "Enhanced Optics",
       "description": "All friendly units deal +18% damage",
       "cost": 3
+    },
+    {
+      "id": "grenadeTraining",
+      "unit": "all",
+      "name": "Infantry Grenade Drills",
+      "description": "Frag grenade cooldown reduced by 20%",
+      "cost": 2
+    },
+    {
+      "id": "smokeTraining",
+      "unit": "all",
+      "name": "Smoke Discipline",
+      "description": "Smoke grenade radius increased by 17%",
+      "cost": 1
     }
   ]
 }

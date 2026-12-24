@@ -46,3 +46,10 @@ The manifest is inert by default. The loader records enabled entries but does no
 - The dynamic effects renderer skips off-screen drones, projectile trails, falling bombs, smoke puffs, dirt particles and flashes before issuing Canvas draw calls.
 - Projectile segments use viewport intersection checks so a trail crossing the screen is retained even when both endpoints lie outside the viewport.
 - Culling is visual-only: simulation state, timers, particle cleanup and combat resolution are unchanged.
+
+### Battlefield render queue reuse (v0.8.8)
+
+- The live battlefield renderer reuses one depth-sorting queue instead of allocating a fresh array on every paint.
+- The depth comparator is defined once and reused for each sort.
+- Render order remains ascending world Y; draw callbacks and simulation state are unchanged.
+- This reduces recurring short-lived allocations only. It is not a measured FPS claim, and should be checked on desktop and mobile browsers.

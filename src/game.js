@@ -183,7 +183,7 @@ cn:{name:"China (PLA)",eng:["Engineer section",[M("rifle","qbz","Sapper (leader)
  drone:["Drone crew",[M("fpv","remote","FPV pilot"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191")]],sniper:["Sniper pair",[M("dmr","dmr","QBU-202"),M("rifle","qbz","QBZ-191")]]}};
 const KINDS={rifle:{cost:100,cd:5},mg:{cost:120,cd:8},eng:{cost:110,cd:10},at:{cost:150,cd:10},drone:{cost:180,cd:15},sniper:{cost:100,cd:11,price:300},ifv:{cost:300,cd:20,price:500,armor:1,hp:420},tank:{cost:460,cd:30,price:900,armor:1,hp:750}};
 const KEYS=Object.keys(KINDS);
-const COVER={trench:{n:"Trench",dmg:.3,acc:1.15},bags:{n:"Sandbags",dmg:.45,acc:1.12},wall:{n:"Ruined wall",dmg:.5,acc:1.08},logs:{n:"Log barricade",dmg:.55,acc:1.08},crater:{n:"Shell crater",dmg:.65,acc:1},teeth:{n:"Concrete blocks",dmg:.55,acc:1.05}};
+const COVER={trench:{n:"Trench",dmg:.3,acc:1.15},bags:{n:"Sandbags",dmg:.45,acc:1.12},wall:{n:"Ruined wall",dmg:.5,acc:1.08},ruin:{n:"Collapsed building",dmg:.48,acc:1.1},logs:{n:"Log barricade",dmg:.55,acc:1.08},crater:{n:"Shell crater",dmg:.65,acc:1},teeth:{n:"Concrete blocks",dmg:.55,acc:1.05}};
 const unitName=(S,k)=>KINDS[k].armor?S.veh[k][1]:S[k][0];
 const THEATRES={
  donbas:{name:"Eastern Ukraine",sub:"Trenches, mud and a ruined village",sides:["ua","ru"],brief:"Russia launched its full-scale invasion of Ukraine on 24 February 2022. Drones, artillery, mines and trench lines now shape much of the front. This battle and map are fictional."},
@@ -230,7 +230,7 @@ const clampCam=x=>spanW()>=LEN+40?LEN/2:clamp(x,spanW()/2-20,LEN+20-spanW()/2);
 function buildMap(t){const r=rnd(t==="donbas"?71:33);G.covers=[];G.props=[];G.wire=[];if(G.camp)return campMap();
  const cover=(type,x,lane)=>G.covers.push({type,x,lane,id:G.covers.length});
  for(const x of[FRONT,LEN-FRONT])[0,1,2].forEach(l=>cover("trench",x,l));
- const types=t==="donbas"?["bags","wall","crater","logs","crater"]:["bags","teeth","crater","logs","bags"];
+ const types=t==="donbas"?["bags","wall","crater","logs","ruin"]:["bags","teeth","crater","logs","ruin"];
  [0,1,2].forEach(l=>{for(const bx of[20,46,96,114,130,146,164,214,240]){if(t==="taiwan"&&bx>236)continue;cover(types[r()*5|0],bx+(r()-.5)*7,l)}});
  G.nextCover=G.covers.length;
  for(const x of[84,104,122,138,156,176])for(let l=0;l<3;l++)if(r()<.45)G.wire.push({x:x+(r()-.5)*3,lane:l});}
@@ -480,9 +480,10 @@ function effects(dt){for(const f of G.fx){f.t-=dt;
  G.fx=G.fx.filter(f=>f.t>0);if(G.fx.length>900){let n=G.fx.length-900;G.fx=G.fx.filter(f=>f.type==='body'||f.type==='wreck'||n--<=0)}}
 function bot(dt){const e=1-G.me,P=G.P[e];
  for(const u of G.U){if(u.p!==e||u.K.armor)continue;
+  const pin=squadPin(u),contact=G.U.some(o=>o.p!==e&&o.lane===u.lane&&Math.abs(o.x-u.x)<34);
+  if(!u.cover&&!u.dig&&(pin>38||contact&&u.k==="mg")){const near=G.covers.filter(c=>c.lane===u.lane&&!u.skip.has(c.id)&&!G.U.some(o=>o!==u&&o.p===e&&o.cover===c)).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];if(near&&Math.abs(near.x-u.x)<24)dig(u,near);else if(pin>58&&u.x>5&&u.x<LEN-5)startDig(u)}
   if(u.k==="eng"&&u.mines&&!u.lay&&!u.dig&&u.x>40&&u.x<LEN-40&&R()<dt*.08)startMines(u);
-  else if(u.k==="eng"&&u.order==="hold"&&!u.lay&&!u.dig&&!u.cover)advance(u);
-  else if(G.mode==="skirmish"&&!u.cover&&!u.dig&&!u.lay&&squadPin(u)>45&&u.x>5&&u.x<LEN-5&&R()<dt*.25&&!G.covers.some(c=>c.lane===u.lane&&Math.abs(c.x-u.x)<4))startDig(u)}
+  else if(u.k==="eng"&&u.order==="hold"&&!u.lay&&!u.dig&&!u.cover&&!contact)advance(u)}
  for(const u of G.U){if(u.p!==e||!u.cover)continue;u.botT-=dt;if(u.botT<=0){const friends=G.U.filter(o=>o.p===e&&o.lane===u.lane).length;if(friends>1||R()<.55||(G.mode==="defend"&&!G.counter))advance(u);else u.botT=5}}
  const roll=()=>{const a=G.U.some(u=>u.p===G.me&&u.K.armor),r=R();if(a&&r<.45)return R()<.6?"at":"drone";return r<.46?"rifle":r<.62?"mg":r<.68?"eng":r<.76?"at":r<.84?"drone":r<.9?"sniper":r<.96&&G.t>60?"ifv":G.t>110?"tank":"rifle"};
  if(G.mode==="defend"&&!G.counter){G.waveT-=dt;if(G.waveT<=0&&G.wave<5){G.wave++;G.waveT=42;toast("WAVE "+G.wave+" OF 5");const first=R()*3|0;
@@ -492,7 +493,7 @@ function bot(dt){const e=1-G.me,P=G.P[e];
  if(G.mode==="defend"){spawn(e,roll(),R()*3|0,true);return}
  const mine=G.U.filter(u=>u.p===G.me);
  if(P.sup>520&&mine.length>2&&!(P.cd.fire0>0)){const t=mine[R()*mine.length|0];fireSupport(e,0,t.x,LANES[t.lane]);return}
- let lane=R()*3|0;if(mine.length&&R()<.55)lane=mine[R()*mine.length|0].lane;spawn(e,roll(),lane,false);
+ const pressure=[0,1,2].map(l=>mine.filter(u=>u.lane===l).length+mine.filter(u=>u.lane===l).reduce((n,u)=>n+squadPin(u)/100,0));let lane=pressure.indexOf(Math.min(...pressure));if(R()<.22)lane=R()*3|0;spawn(e,roll(),lane,false);
  if(P.pts){const k=["supply","optics","cover","armor","rations"].find(k=>!P.up[k]||k==="rations");P.pts--;P.up[k]=1;if(k==="rations")P.morale+=15}}
 function finish(w){if(G.camp)return campFinish(w);if(G.over)return;G.over=true;const win=w===G.me,pvp=G.mode==="pvp",game=G;let c=0;if(!pvp){c=win?400:100;save.coins+=c;persist()}
  setTimeout(()=>{if(G!==game)return;$("hud").style.display="none";$("end").style.display="block";$("eTitle").textContent=pvp?G.P[w].D.name+" wins":win?"VICTORY":"DEFEAT";
@@ -647,6 +648,8 @@ function drawRoleBadge(u,x,y){
 function prop(c){const x=sx(c.x),ly=LANES[c.lane];if(x<-60||x>W+60)return[];const out=[];
  if(c.type==="bags")for(let row=0;row<9;row++){const y=ly-4.4+row*1.15;out.push({y:y+.8,f:()=>{const X=x+Math.sin(row*.7)*S*.45,Y=sy(y+.8);shadow(X,Y,S*1.1);cx.lineWidth=1;cx.strokeStyle="#2c2414";for(const [dx,dz,col] of[[-.1,.4,"#8a7a52"],[.25,.4,"#9b8a5f"],[.05,1.05,"#a8976a"]]){cx.fillStyle=col;cx.beginPath();cx.ellipse(X+dx*S,Y-dz*S,S*.8,S*.46,dx*.4,0,TAU);cx.fill();cx.stroke()}}})}
  else if(c.type==="wall"){const r=rnd(c.id*91+7);for(let row=0;row<6;row++){const y=ly-4+row*1.65,h=.9+r()*2.2,col=r()<.5?"#8f8571":"#7a7260";out.push({y:y+.8,f:()=>{const Y=sy(y+.8);shadow(x,Y,S*1.2);cx.lineWidth=1.2;cx.strokeStyle="#2a2620";cx.fillStyle=col;cx.beginPath();cx.moveTo(x-S*.6,Y);cx.lineTo(x-S*.6,Y-h*S);cx.lineTo(x-S*.1,Y-h*S*.8);cx.lineTo(x+S*.6,Y-h*S*1.08);cx.lineTo(x+S*.7,Y);cx.closePath();cx.fill();cx.stroke();cx.beginPath();for(let k=.45;k<h;k+=.45){cx.moveTo(x-S*.6,Y-k*S);cx.lineTo(x+S*.65,Y-k*S)}cx.globalAlpha=.4;cx.stroke();cx.globalAlpha=1}})}}
+ else if(c.type==="crater"){out.push({y:ly+.7,f:()=>{const Y=sy(ly+.7);cx.save();cx.translate(x,Y);cx.scale(1,.42);const gr=cx.createRadialGradient(0,0,S*.15,0,0,S*2.8);gr.addColorStop(0,"#100e0bdc");gr.addColorStop(.58,"#292319d9");gr.addColorStop(1,"#76644700");cx.fillStyle=gr;cx.beginPath();cx.arc(0,0,S*2.8,0,TAU);cx.fill();cx.strokeStyle="#a18a5b88";cx.lineWidth=1.4;cx.beginPath();cx.arc(0,0,S*1.9,0,TAU);cx.stroke();cx.restore()}})}
+ else if(c.type==="ruin"){out.push({y:ly+1.2,f:()=>{const Y=sy(ly+1.2);shadow(x,Y,S*1.9);cx.lineWidth=1.2;cx.strokeStyle="#28251e";cx.fillStyle="#817866";cx.beginPath();cx.moveTo(x-S*1.5,Y);cx.lineTo(x-S*1.35,Y-S*2.2);cx.lineTo(x-S*.55,Y-S*1.4);cx.lineTo(x-S*.15,Y-S*2.8);cx.lineTo(x+S*.35,Y-S*1.2);cx.lineTo(x+S*1.25,Y-S*1.9);cx.lineTo(x+S*1.4,Y);cx.closePath();cx.fill();cx.stroke();cx.fillStyle="#25221c";cx.fillRect(x-S*.55,Y-S*.8,S*.45,S*.8);cx.fillRect(x+S*.35,Y-S*.65,S*.35,S*.65)}})}
  else if(c.type==="logs")for(let row=0;row<4;row++){const y=ly-3.6+row*2.4;out.push({y:y+1.4,f:()=>{const Y=sy(y+.6);shadow(x,Y+S*.7,S*1.3);cx.lineCap="round";for(const [dz,dx] of[[0,.3],[0,-.5],[.75,-.1]]){limb(cx,[x+dx*S-S*.2,Y-dz*S-S*.6,x+dx*S+S*.2,Y-dz*S+S*.8],S*.7,"#5d4428");disc(cx,x+dx*S+S*.2,Y-dz*S+S*.8,S*.3,"#a5814f")}}})}
  else if(c.type==="teeth")for(let row=0;row<4;row++){const y=ly-3.4+row*2.3;out.push({y:y+.8,f:()=>{const Y=sy(y+.8);shadow(x,Y,S*1.3);cx.lineWidth=1.2;cx.strokeStyle="#2a2a24";poly(cx,[x-S,Y,x-S*.5,Y-S*1.7,x+S*.2,Y-S*1.8,x+S*.2,Y],"#a3a191");poly(cx,[x+S*.2,Y,x+S*.2,Y-S*1.8,x+S*.8,Y-S*1.4,x+S*1.1,Y],"#77766a")}})}
  return out}
@@ -814,9 +817,9 @@ function campStart(i){const base=MIS[i],C=campSave(),D=DIFFICULTIES[selectedDiff
 /* ---- maps ---- */
 function campMap(){const i=G.M.id,cov=(type,x,lane)=>G.covers.push({type,x,lane,id:G.covers.length});
  const rows=[ // [type,x,lanes]
-  [["trench",72,"012"],["bags",30,"02"],["wall",48,"1"],["bags",96,"02"],["crater",112,"1"],["teeth",128,"0"],["crater",150,"12"],["wall",176,"02"],["logs",205,"1"]],
+  [["trench",72,"012"],["bags",30,"02"],["wall",48,"1"],["bags",96,"02"],["crater",112,"1"],["teeth",128,"0"],["crater",150,"12"],["ruin",176,"02"],["logs",205,"1"]],
   [["trench",62,"012"],["logs",40,"02"],["crater",88,"012"],["logs",104,"1"],["trench",120,"012"],["wall",142,"02"],["teeth",154,"1"],["bags",170,"012"],["crater",190,"1"],["trench",214,"012"],["wall",234,"02"]],
-  [["bags",40,"012"],["teeth",66,"02"],["wall",84,"012"],["bags",108,"1"],["teeth",124,"02"],["wall",140,"1"],["bags",158,"02"],["teeth",178,"012"],["wall",198,"02"],["bags",216,"1"],["wall",236,"012"]]][i];
+  [["bags",40,"012"],["teeth",66,"02"],["wall",84,"012"],["bags",108,"1"],["teeth",124,"02"],["ruin",140,"1"],["bags",158,"02"],["teeth",178,"012"],["wall",198,"02"],["bags",216,"1"],["wall",236,"012"]]][i];
  for(const [t,x,ls] of rows)for(const l of ls)cov(t,x,+l);G.nextCover=G.covers.length;
  const wires=[[140,158],[108,158],[96]][i];for(const x of wires)for(let l=0;l<3;l++)if((l+x)%3!==1)G.wire.push({x,lane:l});
  const wrecks=[[],[["t90",138,4],["leo",100,37],["t90",196,27]],[["t90",100,3],["leo",170,38],["t90",226,15]]][i];
@@ -863,15 +866,9 @@ function paintCamp(){const i=G.M.id,r=rnd(101+i*37),ww=(X1-X0)*S,MW=X1-X0,hh=SKY
  for(const c of G.scars)crater(g,c.x,c.y,c.r);for(const b of G.blood)stain(g,b)}
 /* ---- roster & persistent soldier identity ---- */
 const PERSONALITIES=["family","veteran","young","cynic","patriot","joker"];
-const UNIT_DEVELOPMENT={
- rifle:{name:"Rifle Squad",role:"MANOEUVRE INFANTRY",upgrades:[["marksmanship","Marksmanship Drills","Accuracy +5% in combat",1,1],["combatRig","Modular Combat Rig","Major equipment refit · visible vest and helmet changes",2,2],["fireteam","Fireteam Coordination","Suppression recovery +12%",3,2]]},
- mg:{name:"Machine-Gun Team",role:"SUSTAINED FIRE",upgrades:[["gunner","Gunner Qualification","Accuracy +6%",1,1],["tripodKit","Tripod & Optics Kit","Major equipment refit · visible support kit",2,2],["sustained","Sustained-Fire Drills","Fire rate +8%",3,2]]},
- eng:{name:"Combat Engineer Section",role:"FIELD ENGINEERING",upgrades:[["fieldcraft","Fieldcraft Training","Suppression recovery +12%",1,1],["breachKit","Engineer Equipment Set","Major equipment refit · visible pouches and helmet kit",2,2],["minecraft","Demolition Procedures","Engineering work and mine deployment improved",3,2]]},
- at:{name:"Anti-Armour Team",role:"ANTI-ARMOUR",upgrades:[["missileDrill","Missile Team Drills","Launcher accuracy +6%",1,1],["opticKit","Advanced Sight & Harness","Major equipment refit · visible optic and load-bearing kit",2,2],["reloadDrill","Reload & Displacement Drills","Suppression recovery +8%",3,2]]},
- drone:{name:"UAV / FPV Team",role:"UNMANNED SYSTEMS",upgrades:[["flightSchool","Flight School","Drone accuracy +5%",1,1],["payloadKit","Field Payload Package","Major equipment refit · visible operator kit",2,2],["dataLink","Resilient Data Link","Drone damage +8%",3,2]]},
- sniper:{name:"Reconnaissance / Marksman Team",role:"RECONNAISSANCE",upgrades:[["observation","Observation Training","Accuracy +6%",1,1],["ghillieKit","Camouflage & Optics Set","Major equipment refit · visible camouflage additions",2,2],["precision","Precision Shooting","Suppression recovery +8%",3,2]]}
-};
+const UNIT_DEVELOPMENT=window.IRON_LINE_UNIT_DEVELOPMENT;
 const UNIT_KEYS=Object.keys(UNIT_DEVELOPMENT);
+
 function unitRecord(C,k){C.units=C.units||{};return C.units[k]||(C.units[k]={level:1,xp:0,upgrades:[]})}
 function unitBonus(C,k){const r=unitRecord(C,k),u=new Set(r.upgrades||[]),lv=r.level||1,major=u.has("combatRig")||u.has("tripodKit")||u.has("breachKit")||u.has("opticKit")||u.has("payloadKit")||u.has("ghillieKit");return {level:lv,acc:(u.has("marksmanship")||u.has("gunner")||u.has("missileDrill")||u.has("flightSchool")||u.has("observation")?.05:0)+(u.has("missileDrill")||u.has("observation")?.01:0)+(lv>=5?.03:0),rate:u.has("sustained")?.08:0,nerve:((u.has("fireteam")||u.has("fieldcraft")||u.has("reloadDrill")||u.has("precision"))?.12:0)+(lv>=4?.05:0),damage:(u.has("dataLink")?.08:0)+(lv>=5?.03:0),work:u.has("minecraft")?.25:0,kit:major||lv>=5?2:(lv>=4?1:0)}}
 function ensureSoldierRecord(r){if(!r.personality)r.personality=PERSONALITIES[(Math.max(0,r.id|0))%PERSONALITIES.length];if(!r.memory)r.memory={deployments:0,survived:0,wounds:0,kia:0,comradesLost:0,lastMission:-1,lastOutcome:""};return r}

@@ -833,3 +833,33 @@ const enterBtn=$("enterGame");
 if(enterBtn){enterBtn.type="button";enterBtn.style.touchAction="manipulation";enterBtn.addEventListener("click",enterTheatre);enterBtn.addEventListener("pointerup",e=>{if(e.pointerType==="touch")enterTheatre();});enterBtn.addEventListener("touchend",enterTheatre,{passive:true});}
 $("backLanding").onclick=()=>showScreen("landing");$("openCampaign").onclick=()=>showScreen("campaignHub");$("openQuick").onclick=()=>showScreen("quickScreen");$("openBarracks").onclick=()=>{renderPersonnel();showScreen("personnelScreen")};$("openManual").onclick=()=>showScreen("manualScreen");$("hubBack").onclick=()=>showScreen("mainMenu");$("chooseDifficulty").onclick=()=>{renderDifficulty();showScreen("difficultyScreen")};$("difficultyBack").onclick=()=>showScreen("campaignHub");$("beginIntro").onclick=()=>showScreen("introScreen");$("introBack").onclick=()=>showScreen("difficultyScreen");$("introContinue").onclick=()=>showBriefing(selectedMission);$("briefBack").onclick=()=>showScreen("campaignHub");$("deployMission").onclick=()=>campStart(selectedMission);$("personnelBack").onclick=$("manualBack").onclick=()=>showScreen("mainMenu");
 showScreen("landing");requestAnimationFrame(loop);
+
+diff --git a/src/game.js b/src/game.js
+--- a/src/game.js
++++ b/src/game.js
+@@
+ function shadow(x,y,w){cx.fillStyle="#0c080455";cx.beginPath();cx.ellipse(x,y,w,w*.22,0,0,TAU);cx.fill()}
++// Compact NATO-style role tags make friendly and hostile elements readable
++// without opening the command panel. The team colour remains the key.
++function drawRoleBadge(u,x,y){
++ const labels={rifle:"RIFLE",mg:"MG",eng:"ENG",at:"AT",drone:"UAV",sniper:"REC",ifv:"IFV",tank:"MBT"};
++ const label=labels[u.k]||String(u.k||"UNIT").toUpperCase();
++ const count=u.K&&u.K.armor?0:u.m.length;
++ const text=count?label+" "+count:label;
++ cx.save();
++ cx.font="800 "+clamp(U*1.02,8,10)+"px sans-serif";
++ const width=cx.measureText(text).width+8,height=12;
++ const bx=x-width/2,by=y-14;
++ cx.fillStyle="#10130fe8";cx.fillRect(bx,by,width,height);
++ cx.fillStyle=G.P[u.p].D.tag;cx.fillRect(bx,by,2,height);
++ if(u.id===G.sel){cx.strokeStyle="#ffe36b";cx.lineWidth=1;cx.strokeRect(bx+.5,by+.5,width-1,height-1)}
++ cx.fillStyle="#f1eee2";cx.textAlign="center";cx.textBaseline="middle";
++ cx.fillText(text,x,by+height/2);
++ cx.restore();
++}
+ function prop(c){const x=sx(c.x),ly=LANES[c.lane];if(x<-60||x>W+60)return[];const out=[];
+@@
+   const hp=u.m.reduce((a,m)=>a+m.hp,0)/(u.K.armor?u.m[0].max:42*P.D[u.k][1].length);
++  drawRoleBadge(u,x,y);
+   cx.fillStyle="#100e08cc";cx.fillRect(x-17,y,34,5);cx.fillStyle=P.D.tag;cx.fillRect(x-16,y+1,32*clamp(hp,0,1),3);
+

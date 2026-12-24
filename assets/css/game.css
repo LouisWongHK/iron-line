@@ -102,3 +102,12 @@ button{min-height:38px}
 #sel{background:linear-gradient(110deg,#25291d,#10130f);border-color:#8a7845}
 #supBox{background:linear-gradient(180deg,#24271b,#10120d)}
 @media(max-width:640px){#info{font-size:11px}#info button{padding:5px 8px;margin-left:2px}.card{flex-basis:62px}}
+
+/* v0.7 battlefield awareness strip */
+#battleIntel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:3px;padding:4px;background:linear-gradient(90deg,#171a12ed,#252719ed);border:1px solid #77745a;box-shadow:0 2px 7px #0009;pointer-events:none}
+#battleIntel .intelCell{min-width:0;text-align:center;border-right:1px solid #77745a55}
+#battleIntel .intelCell:last-of-type{border:0}
+#battleIntel small{display:block;color:#aaa58e;font-size:8px;letter-spacing:1px;white-space:nowrap}
+#battleIntel b{display:block;color:#eee7ce;font:800 13px/1.25 system-ui,sans-serif;white-space:nowrap}
+#intelContacts{color:#e5a17c!important}#intelWia{color:#e3b94f!important}#intelPinned{color:#d9a36c!important}
+#intelPosture{grid-column:1/-1;border-top:1px solid #77745a55;padding-top:3px;text-align:center;color:#d4c9a8;font-size:9px;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

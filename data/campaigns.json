@@ -1,0 +1,355 @@
+{
+  "version": "0.9.0",
+  "status": "content-foundation",
+  "notes": "Historical framing is factual; playable squad-level scenes, named characters and dialogue are fictionalised unless explicitly identified as documented history.",
+  "tutorial": {
+    "id": "field-school",
+    "title": "FIELD SCHOOL",
+    "stages": [
+      {
+        "id": "orientation",
+        "title": "Orientation & Command",
+        "goal": "Learn the battlefield HUD, camera controls, zoom, pause and unit selection.",
+        "lessons": [
+          "Read friendly strength, enemy contacts, wounded and suppression indicators.",
+          "Pan and zoom without losing the command strip.",
+          "Select a subordinate element and inspect its role, weapons and posture."
+        ],
+        "completion": "Select a unit and identify its current order."
+      },
+      {
+        "id": "deployment",
+        "title": "Deployment & Formation",
+        "goal": "Deploy a balanced force and understand lane placement.",
+        "lessons": [
+          "Choose a unit card before tapping a deployment lane.",
+          "Understand role badges and deployment costs.",
+          "Keep support weapons protected and avoid stacking every unit in one lane."
+        ],
+        "completion": "Deploy infantry and one support element."
+      },
+      {
+        "id": "orders",
+        "title": "Orders & Manoeuvre",
+        "goal": "Use Hold, Advance, Charge and Retreat deliberately.",
+        "lessons": [
+          "Hold keeps a unit in its current position.",
+          "Advance moves while retaining normal tactical behaviour.",
+          "Charge trades protection for speed and aggression.",
+          "Retreat is a survival decision, not an automatic failure."
+        ],
+        "completion": "Issue two different orders and successfully reposition a unit."
+      },
+      {
+        "id": "cover",
+        "title": "Cover, Suppression & Engineering",
+        "goal": "Understand trenches, cover, suppression and field works.",
+        "lessons": [
+          "Cover reduces incoming damage and can improve fighting effectiveness.",
+          "Suppression reduces combat effectiveness and can halt movement.",
+          "Engineers prepare field works faster and can create obstacles where supported."
+        ],
+        "completion": "Place a unit in cover and observe suppression recovery."
+      },
+      {
+        "id": "recon",
+        "title": "Reconnaissance & Threats",
+        "goal": "Read incomplete intelligence and respond to armour and low-flying threats.",
+        "lessons": [
+          "Recon reveals information but does not provide permanent omniscience.",
+          "RPG teams and ATGM teams have distinct anti-armour roles and limited anti-air capability as a gameplay abstraction.",
+          "Do not expose specialist teams unnecessarily."
+        ],
+        "completion": "Use reconnaissance and deploy the appropriate specialist team."
+      },
+      {
+        "id": "logistics",
+        "title": "Supply & Reinforcements",
+        "goal": "Make supply a meaningful command resource.",
+        "lessons": [
+          "Deployment, support calls and upgrades compete for limited supplies.",
+          "Income varies by scenario, difficulty and control of objectives.",
+          "Avoid spending the entire reserve at the start of an engagement."
+        ],
+        "completion": "Deploy within a supply budget and retain a reserve."
+      },
+      {
+        "id": "casualties",
+        "title": "Casualties, Evacuation & Campaign Memory",
+        "goal": "Learn how losses carry into later missions.",
+        "lessons": [
+          "Wounded personnel may be evacuated and unavailable in the next stage.",
+          "Killed personnel remain in the service archive and are not replaced silently.",
+          "Survivors gain experience; preserve veterans where possible."
+        ],
+        "completion": "Review a casualty report and understand the personnel status."
+      },
+      {
+        "id": "after-action",
+        "title": "Victory Conditions & After-Action Report",
+        "goal": "Understand mission objectives, optional commendations and campaign consequences.",
+        "lessons": [
+          "A tactical victory can still be costly.",
+          "Optional objectives reward restraint, survival and effective command.",
+          "The after-action report records results and unlocks the next stage."
+        ],
+        "completion": "Complete the training exercise and review the report."
+      }
+    ]
+  },
+  "ukraineCampaigns": [
+    {
+      "id": "kyiv-2022",
+      "title": "The Road to Kyiv",
+      "period": "February–April 2022",
+      "historicalFocus": [
+        "Hostomel / Antonov Airport",
+        "Irpin and the north-western approaches",
+        "The defence of Kyiv"
+      ],
+      "stages": [
+        {
+          "id": "hostomel",
+          "title": "Hostomel: Contested Airfield",
+          "focus": "Defend a critical airfield perimeter amid an airborne assault; teach deployment, reconnaissance and anti-air response.",
+          "historicalNote": "Inspired by the fighting around Antonov Airport; the player-led tactical group and its characters are fictional."
+        },
+        {
+          "id": "irpin-line",
+          "title": "The Irpin Line",
+          "focus": "Hold crossing approaches, rotate tired units and use engineers and cover to delay an advance.",
+          "historicalNote": "A fictional tactical scenario inspired by the defence of the north-western approaches to Kyiv."
+        },
+        {
+          "id": "capital-approaches",
+          "title": "The Capital Holds",
+          "focus": "Protect a withdrawal route, preserve experienced personnel and complete an orderly defensive repositioning.",
+          "historicalNote": "A composite scenario reflecting the failed Russian drive on Kyiv and subsequent withdrawal from northern Ukraine."
+        }
+      ]
+    },
+    {
+      "id": "donbas-2022",
+      "title": "The Donbas Crucible",
+      "period": "April–July 2022",
+      "historicalFocus": [
+        "Sievierodonetsk",
+        "Lysychansk",
+        "The Siverskyi Donets river line"
+      ],
+      "stages": [
+        {
+          "id": "industrial-quarter",
+          "title": "Sievierodonetsk: Industrial Quarter",
+          "focus": "Urban and industrial defence with limited reserves and contested routes.",
+          "historicalNote": "Inspired by the battle for Sievierodonetsk; specific player actions are fictional."
+        },
+        {
+          "id": "last-crossings",
+          "title": "Lysychansk: The Last Crossings",
+          "focus": "Protect evacuation routes while balancing rearguard action and force preservation.",
+          "historicalNote": "A fictionalised scenario based on the final phase of the Ukrainian withdrawal from the Lysychansk area."
+        },
+        {
+          "id": "river-rearguard",
+          "title": "Siverskyi Donets: Rearguard",
+          "focus": "Conduct a fighting withdrawal and keep specialist teams from being isolated.",
+          "historicalNote": "Composite scenario; not a recreation of a single documented engagement."
+        }
+      ]
+    },
+    {
+      "id": "liberation-2022",
+      "title": "The 2022 Counteroffensives",
+      "period": "August–November 2022",
+      "historicalFocus": [
+        "Kharkiv counteroffensive",
+        "Kupiansk and Izium",
+        "Kherson campaign"
+      ],
+      "stages": [
+        {
+          "id": "kharkiv-breakthrough",
+          "title": "Kharkiv: The Breakthrough",
+          "focus": "Exploit a changing front, coordinate mobile elements and avoid outrunning supply.",
+          "historicalNote": "Inspired by Ukraine's September 2022 counteroffensive in Kharkiv Oblast."
+        },
+        {
+          "id": "izyum-road",
+          "title": "The Izium Axis",
+          "focus": "Secure road junctions and manage a fast-moving operation with incomplete intelligence.",
+          "historicalNote": "A fictional tactical scenario based on the liberation of areas around Izium."
+        },
+        {
+          "id": "kherson-withdrawal",
+          "title": "Kherson: Across the River",
+          "focus": "Pressure a defensive line, protect crossing infrastructure and manage the risks of a river-bound opponent.",
+          "historicalNote": "Inspired by the Kherson campaign and Russian withdrawal from the city in November 2022."
+        }
+      ]
+    },
+    {
+      "id": "attrition-2023",
+      "title": "Attrition & the Southern Front",
+      "period": "January–November 2023",
+      "historicalFocus": [
+        "Bakhmut",
+        "The 2023 Ukrainian counteroffensive",
+        "Robotyne and the Orikhiv axis"
+      ],
+      "stages": [
+        {
+          "id": "bakhmut-approach",
+          "title": "Bakhmut: The Approaches",
+          "focus": "Defend successive positions, rotate depleted units and decide when to abandon exposed ground.",
+          "historicalNote": "Inspired by the prolonged battle for Bakhmut; the scenario does not depict real named soldiers."
+        },
+        {
+          "id": "robotyne-belt",
+          "title": "Robotyne: The Defensive Belt",
+          "focus": "Navigate layered obstacles, reconnaissance pressure and limited engineering resources.",
+          "historicalNote": "Inspired by the 2023 counteroffensive in Zaporizhzhia Oblast."
+        },
+        {
+          "id": "southern-axis",
+          "title": "Orikhiv: The Southern Axis",
+          "focus": "Coordinate infantry, engineers and armour against prepared positions; assess costly progress against mission objectives.",
+          "historicalNote": "Composite scenario inspired by the southern counteroffensive."
+        }
+      ]
+    },
+    {
+      "id": "eastern-front-2024-25",
+      "title": "The Long Eastern Front",
+      "period": "October 2023–2025",
+      "historicalFocus": [
+        "Avdiivka",
+        "Kursk operation",
+        "Chasiv Yar and Pokrovsk"
+      ],
+      "stages": [
+        {
+          "id": "avdiivka",
+          "title": "Avdiivka: The Defensive Arc",
+          "focus": "Manage a threatened urban salient, dwindling reserves and a controlled withdrawal decision.",
+          "historicalNote": "Inspired by the battle ending with Ukraine's withdrawal from Avdiivka in February 2024."
+        },
+        {
+          "id": "kursk-salient",
+          "title": "Kursk: The Salient",
+          "focus": "A fictionalised cross-border operation focused on reconnaissance, force protection and maintaining supply lines.",
+          "historicalNote": "Inspired by Ukraine's August 2024 incursion into Russia's Kursk region; the scenario compresses events and is not a literal reconstruction."
+        },
+        {
+          "id": "pokrovsk-line",
+          "title": "Pokrovsk: Holding the Line",
+          "focus": "Defend a threatened logistics hub with layered positions, drone-era reconnaissance and costly reinforcement choices.",
+          "historicalNote": "A composite 2025 eastern-front scenario drawing on fighting around Pokrovsk and Chasiv Yar; front-line details are simplified."
+        }
+      ]
+    }
+  ],
+  "taiwanCampaign": {
+    "id": "taiwan-defence",
+    "title": "Island Shield",
+    "period": "Hypothetical near-future scenario",
+    "disclaimer": "Entirely fictional. This campaign does not imply that an invasion has occurred or predict future events.",
+    "stages": [
+      {
+        "id": "coastal-warning",
+        "title": "Coastal Warning",
+        "focus": "Mobilise local defence, protect key approaches and identify hostile landing threats."
+      },
+      {
+        "id": "urban-resilience",
+        "title": "Urban Resilience",
+        "focus": "Coordinate territorial defence, engineers and evacuation priorities in a fictional urban scenario."
+      },
+      {
+        "id": "island-countermove",
+        "title": "Island Countermove",
+        "focus": "Preserve reserves, coordinate joint elements and secure a final objective without unnecessary losses."
+      }
+    ]
+  },
+  "briefingFormat": {
+    "style": "military command briefing with sequential speaker cards",
+    "fields": [
+      "speakerName",
+      "rankOrRole",
+      "faction",
+      "portraitKey",
+      "voiceTag",
+      "textEn",
+      "textZh",
+      "stageDirection"
+    ],
+    "speakerRoles": [
+      "Operations officer",
+      "Company commander",
+      "Platoon leader",
+      "Logistics officer",
+      "Reconnaissance NCO",
+      "Medic",
+      "Radio operator",
+      "Infantry soldier"
+    ],
+    "rules": [
+      "Use fictional names and original dialogue.",
+      "Label documented historical facts separately from invented scenario details.",
+      "Use role portraits or faction-neutral illustrated busts; do not fabricate photographs of real commanders.",
+      "Show speaker identity, role, portrait and text in a readable sequence on mobile."
+    ]
+  },
+  "forceDesign": {
+    "replaceStingerButton": true,
+    "teams": [
+      {
+        "id": "rpg",
+        "name": "RPG Team",
+        "role": "Close-range anti-armour and limited low-altitude anti-air response",
+        "antiAir": "limited-gameplay-abstraction"
+      },
+      {
+        "id": "atgm",
+        "name": "ATGM Team",
+        "role": "Longer-range precision anti-armour and limited anti-air response through scenario-specific loadouts",
+        "antiAir": "limited-gameplay-abstraction"
+      }
+    ],
+    "note": "Anti-air capability for both teams is a deliberate game abstraction. It must not be presented as a claim that all real RPG or ATGM systems are designed as air-defence weapons."
+  },
+  "quickBattle": {
+    "aiDifficulties": [
+      "Recruit",
+      "Regular",
+      "Veteran",
+      "Elite"
+    ],
+    "principle": "Difficulty changes decision quality, reconnaissance use, reserve timing, target priority and aggression, not only health or damage multipliers.",
+    "customBattle": {
+      "enabledAsDesignTarget": true,
+      "allowMixedFactions": true,
+      "example": [
+        "Taiwan",
+        "Ukraine"
+      ],
+      "rules": [
+        "Separate faction selection from theatre selection.",
+        "Validate compatible unit data before battle start.",
+        "Show a clear sandbox / non-canonical battle label.",
+        "Do not alter campaign personnel or progression unless explicitly opted in."
+      ]
+    }
+  },
+  "economyAndRewards": {
+    "priorities": [
+      "Reduce passive supply accumulation in the first Hostomel mission.",
+      "Make reinforcement and support purchases compete for a finite reserve.",
+      "Give meaningful commendation rewards for low casualties and objective discipline.",
+      "Avoid making KIA thresholds cosmetic; add requisition, campaign support or veteran development rewards.",
+      "Keep difficulty scaling separate from mission baseline economy."
+    ],
+    "compatibility": "Preserve existing localStorage campaign data; add defaults and migrate old three-mission saves without deleting personnel records."
+  }
+}

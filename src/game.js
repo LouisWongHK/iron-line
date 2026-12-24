@@ -42,7 +42,9 @@ const KINDS={rifle:{cost:100,cd:5},mg:{cost:120,cd:8},eng:{cost:110,cd:10},rpg:{
 const KEYS=Object.keys(KINDS).filter(k=>k!=="at");
 const COVER={trench:{n:"Trench",dmg:.3,acc:1.15},bags:{n:"Sandbags",dmg:.45,acc:1.12},wall:{n:"Ruined wall",dmg:.5,acc:1.08},ruin:{n:"Collapsed building",dmg:.48,acc:1.1},logs:{n:"Log barricade",dmg:.55,acc:1.08},crater:{n:"Shell crater",dmg:.65,acc:1},teeth:{n:"Concrete blocks",dmg:.55,acc:1.05}};
 const normalizeUnitKey=k=>k==="at"?"atgm":k;
-const unitName=(S,k)=>{k=normalizeUnitKey(k);const K=KINDS[k];if(!K)return k.toUpperCase();if(K.armor){const v=S?.veh?.[k];return v?.[1]||({ifv:"Infantry fighting vehicle",tank:"Main battle tank"}[k]||k.toUpperCase())}const entry=S?.[k]||SIDES.ua[k]||SIDES.ua.rifle;return entry?.[0]||k.toUpperCase()};
+const hasUnit=(S,k)=>{const K=KINDS[k];if(!S||!K)return false;if(K.armor){const v=S.veh?.[k];return Array.isArray(v)&&v.length>=3}const e=S[k];return Array.isArray(e)&&Array.isArray(e[1])&&e[1].length>0};
+const resolveUnitKey=(S,k)=>{k=normalizeUnitKey(k);if(hasUnit(S,k))return k;if(k==="atgm"&&hasUnit(S,"at"))return "at";if(k==="at"&&hasUnit(S,"atgm"))return "atgm";if(hasUnit(S,"rifle"))return "rifle";return KEYS.find(x=>hasUnit(S,x))||null};
+const unitName=(S,k)=>{k=normalizeUnitKey(k);const K=KINDS[k];if(!K)return String(k||"UNIT").toUpperCase();if(K.armor){const v=S?.veh?.[k];return v?.[1]||({ifv:"Infantry fighting vehicle",tank:"Main battle tank"}[k]||k.toUpperCase())}const entry=hasUnit(S,k)?S[k]:hasUnit(SIDES.ua,k)?SIDES.ua[k]:SIDES.ua.rifle;return Array.isArray(entry)?(entry[0]||k.toUpperCase()):k.toUpperCase()};
 const unitDisplayName=(S,k)=>{k=normalizeUnitKey(k);const zh={rifle:"步槍班",mg:"重機槍組",eng:"戰鬥工兵組",rpg:"火箭筒組",atgm:"反坦克導彈組",at:"反坦克導彈組",drone:"無人機組",sniper:"偵察／狙擊組",ifv:"步兵戰車",tank:"主戰車"};return uiText(unitName(S,k),zh[k]||unitName(S,k))};
 const THEATRES={
  open:{name:"Open Battlefield",sub:"No historical theatre restriction",brief:"OPEN BATTLEFIELD — a neutral combined-arms setting. Choose any nation against any nation; the matchup is entirely player-created."},
@@ -206,16 +208,16 @@ function start(){const mode=pick.mode,me=0;
  const tx=G.covers.filter(c=>c.type==="trench");[0,1].forEach(p=>{if(mode==="defend"&&p!==me)return;const c=tx.find(c=>c.lane===1&&(p?c.x>LEN/2:c.x<LEN/2)),u=spawn(p,"rifle",1,true,c.x);dig(u,c);u.m.forEach(m=>{const q=slot(u,m,u.m.indexOf(m));m.x=q.x;m.y=q.y})});
  toast(mode==="defend"?"ENDLESS DEFENCE · WAVE 0":"FIGHT!");try{ac=ac||new AudioContext();ac.resume()}catch(e){}}
 function deck(p,el){el.innerHTML="";const P=G.P[p],list=[];
- (G.camp?G.M.units.concat(G.bmd?["ifv"]:[]):KEYS).forEach(k=>{list.push({k,name:unitDisplayName(P.D,k),cost:G.camp&&k==="ifv"?0:KINDS[k].cost})});
+ (G.camp?G.M.units.concat(G.bmd?["ifv"]:[]):KEYS).forEach(k=>{if(!hasUnit(P.D,normalizeUnitKey(k)))return;const key=normalizeUnitKey(k);list.push({k:key,name:unitDisplayName(P.D,key),cost:G.camp&&key==="ifv"?0:KINDS[key].cost})});
  P.D.fire.forEach((n,i)=>(!G.camp||G.M.fires.includes(i))&&list.push({k:"fire"+i,name:n,cost:i?350:220}));
  for(const c of list){const b=document.createElement("button");b.className="card";b.title=c.name;b.appendChild(icon(G.camp&&c.k==="ifv"?"ru":P.key,c.k,80,46));b.insertAdjacentHTML("beforeend","<span>"+c.name+"</span><em>"+c.cost+"</em><u></u>");
   b.onclick=()=>{G.armed[p]=G.armed[p]===c.k?null:c.k;if(G.armed[p])toast(c.k[0]==="f"?"TAP THE TARGET":"TAP A LANE",900)};el.appendChild(b);c.el=b}
  decks[p]=list}
-function spawn(p,k,lane,free,at){k=normalizeUnitKey(k);const P=G.P[p],K=KINDS[k];if(!free){if(P.sup<K.cost||P.cd[k]>0)return null;P.sup-=K.cost;P.cd[k]=K.cd}
+function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)return null;const K=KINDS[k];if(!K)return null;if(!free){if(P.sup<K.cost||P.cd[k]>0)return null;P.sup-=K.cost;P.cd[k]=K.cd}
  const x=at!==undefined?at:(P.dir>0?(G.camp&&G.spawnX!==undefined?G.spawnX:12):LEN-12),u={id:++G.uid,p,k,K,lane,x,m:[],order:"adv",cover:null,skip:new Set(),charge:false,botT:0,mines:k==="eng"?2:0};
  const add=(o)=>u.m.push(Object.assign({x:x-P.dir*R()*3,pin:0,y:LANES[lane]+(R()-.5)*3,cool:R()*2,flash:0,walk:R()*6,moving:false,hit:0,wcool:[R()*2,R()*2]},o));
  if(K.armor){const [spr,,main]=P.D.veh[k],hp=K.hp*(P.up.armor?1.3:1);add({veh:spr,hp,max:hp,w:[main,"coax"],y:LANES[lane]})}
- else (P.D[k]||SIDES.ua[k]||SIDES.ua.rifle)[1].forEach(m=>add({hp:42,max:42,w:[m.w],s:m.s,label:m.n}));
+ else {const entry=hasUnit(P.D,k)?P.D[k]:null;if(!entry)return null;entry[1].forEach(m=>add({hp:42,max:42,w:[m.w],s:m.s,label:m.n}))}
  if(G.camp&&p===G.me)enlist(u);G.U.push(u);if(G.camp&&p===0&&G.M.id===0&&G.deploy)fieldGuideEvent("deploy");return u}
 function dig(u,c){u.cover=c;u.x=c.x-G.P[u.p].dir*(c.type==="trench"?.1:1.7);u.botT=9+R()*9}
 function advance(u){cancelWork(u);u.retreatX=null;u.retreatCover=null;if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";panel();if(G?.camp&&u.p===0)fieldGuideEvent("advance")}
@@ -334,7 +336,7 @@ function bot(dt){const e=1-G.me,P=G.P[e];
   if(u.k==="eng"&&u.mines&&!u.lay&&!u.dig&&u.x>40&&u.x<LEN-40&&R()<dt*.08)startMines(u);
   else if(u.k==="eng"&&u.order==="hold"&&!u.lay&&!u.dig&&!u.cover&&!contact)advance(u)}
  for(const u of G.U){if(u.p!==e||!u.cover)continue;u.botT-=dt;if(u.botT<=0){const friends=G.U.filter(o=>o.p===e&&o.lane===u.lane).length;if(friends>1||R()<.55||(G.mode==="defend"&&!G.counter))advance(u);else u.botT=5}}
- const roll=(lane=1)=>{
+ const rawRoll=(lane=1)=>{
   const local=G.U.filter(u=>u.p===G.me&&u.lane===lane),armour=local.some(u=>u.K.armor);
   const infantry=local.reduce((n,u)=>n+(u.K.armor?0:u.m.length),0),r=R();
   // Counter the actual lane threat instead of reacting to armour elsewhere.
@@ -343,6 +345,7 @@ function bot(dt){const e=1-G.me,P=G.P[e];
   if(G.t>65&&r<.12)return "sniper";
   return r<.42?"rifle":r<.57?"mg":r<.65?"eng":r<.76?"atgm":r<.84?"drone":r<.91?"sniper":r<.97&&G.t>60?"ifv":G.t>110?"tank":"rifle"
  };
+ const roll=(lane=1)=>resolveUnitKey(P.D,rawRoll(lane))||"rifle";
  if(G.mode==="defend"){G.waveT-=dt;if(G.waveT<=0){G.wave++;G.waveT=Math.max(16,G.aiWave-Math.min(24,G.wave-1)*1.15);toast("INCOMING · WAVE "+G.wave,2400);
    const first=R()*3|0,count=Math.min(16,2+G.wave+Math.floor(G.aiLevel/2));
    for(let i=0;i<count;i++){let k=i<3?"rifle":roll((first+i)%3);if(G.wave>=3&&i===0)k=G.wave%5===0?"tank":"ifv";if(G.wave>=8&&i===1)k="tank";spawn(e,k,(first+i)%3,true,P.dir>0?55-(i/3|0)*9:LEN-55+(i/3|0)*9)}
@@ -603,7 +606,7 @@ function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5
  const L=renderQueue;L.length=0;for(const c of G.covers)L.push(...prop(c));for(const w of G.wire)L.push(...wire(w));
  for(const n of G.mines){if(n.p!==G.me&&G.mode!=="pvp")continue;const x=sx(n.x),y=sy(n.y);cx.fillStyle="#2b2e1c";cx.beginPath();cx.ellipse(x,y,U*.6,U*.28,0,0,TAU);cx.fill();cx.strokeStyle="#e3b94f99";cx.lineWidth=1;cx.stroke()}
  for(const c of G.cas){const x=sx(c.x);if(x<-60||x>W+60)continue;L.push({y:c.y,f:()=>{const y=sy(c.y);drawProne(c.fac,c.moving&&Math.floor(G.t*2.2+c.seed)%2?"crawl2":"down","",false,x,y+(c.moving?0:Math.sin(G.t*2+c.seed)*.6),c.dir)}})}
- for(const h of (G.helis||[])){if(!h.down){const hx=sx(h.px),hy=sy(LANES[h.lane]-8);if(hx>-130&&hx<W+130)L.push({y:LANES[h.lane]-8,f:()=>drawHelicopter(hx,hy,-1,Math.floor(G.t*8)%8,false)})}}
+ for(const h of (Array.isArray(G.helis)?G.helis:[])){if(!h.down){const hx=sx(h.px),hy=sy(LANES[h.lane]-8);if(hx>-130&&hx<W+130)L.push({y:LANES[h.lane]-8,f:()=>drawHelicopter(hx,hy,-1,Math.floor(G.t*8)%8,false)})}}
  for(const f of G.fx){if(f.type==="body")L.push({y:f.y-.3,f:()=>drawProne(f.fac,"dead","",false,sx(f.x),sy(f.y),f.dir,Math.min(1,f.t/8))});
   else if(f.type==="heliwreck")L.push({y:f.y,f:()=>{shadow(sx(f.x),sy(f.y),U*5);drawHelicopter(sx(f.x),sy(f.y),f.dir,0,true)}});
   else if(f.type==="wreck")L.push({y:f.y,f:()=>{shadow(sx(f.x),sy(f.y),VEH[f.veh].hull*.55*PPM*S);drawVehicle(f.veh,sx(f.x),sy(f.y),f.dir,0,false,true)}})}

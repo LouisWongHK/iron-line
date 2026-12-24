@@ -232,3 +232,26 @@ button{min-height:38px}
  .aarGrid>div{padding:7px}
  .aarGrid b{font-size:12px}
 }
+
+/* Custom Battle setup */
+.customBattlePage{max-width:760px!important;padding-bottom:18px}
+.customBattlePage .pageHead{margin-bottom:16px}
+.customBattlePage .pageHead p{color:var(--dim);max-width:620px;margin-top:8px}
+.customPanel{background:linear-gradient(145deg,#333829e8,#1d2118ed);border:1px solid #77745a66;box-shadow:0 5px 16px #0007;padding:12px;margin:12px 0;border-radius:3px}
+.customSectionHead{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.customSectionHead>span{font:900 24px Impact,sans-serif;color:var(--amber);border-right:1px solid #77745a;padding-right:10px}
+.customSectionHead h2{margin:0 0 4px}
+.customSectionHead p,.setupHint,.forceNote{font-size:11px;color:var(--dim);line-height:1.45}
+.customPanel h3{font-size:10px;letter-spacing:2px;color:#d8cfae;margin:12px 0 6px}
+.customPanel .row{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+.customPanel .row button{min-height:54px}
+.customPanel .row button b{font-size:14px}
+.customPanel .row button small{font-size:10px;line-height:1.25;margin-top:3px}
+.forceNote{padding:8px;background:#11150e;border-left:2px solid var(--amber);margin-top:10px}
+.forceOptions{display:flex;flex-wrap:wrap;gap:6px}
+.forceOptions span{font-size:9px;letter-spacing:1px;padding:6px 8px;background:#11150e;border:1px solid #66634b;color:#d8cfae}
+.setupHint{margin-top:8px}
+.customManual{margin:20px 0 10px;padding:10px;border-top:1px solid #77745a66}
+.customManual p{font-size:11px;color:var(--dim);line-height:1.6}
+#customBack{margin-top:12px}
+@media(max-width:480px){.customBattlePage .pageHead h1{font-size:36px}.customPanel{padding:9px;margin:9px 0}.customPanel .row{grid-template-columns:repeat(2,minmax(0,1fr))}.customSectionHead>span{font-size:20px}}

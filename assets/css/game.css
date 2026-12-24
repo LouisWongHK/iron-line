@@ -133,3 +133,5 @@ button{min-height:38px}
 @media(max-width:650px){.barracksPanel{grid-template-columns:1fr}.barracksTop{grid-template-columns:1fr}.barracksTop p{grid-column:1}.barracksUnit{padding:10px}}
 
 .unitDoctrine{margin:8px 0 0;padding:6px 8px;font-size:9px;font-weight:900;letter-spacing:.8px;border-left:3px solid #b7a15f;background:#302d20;color:#e5d49b}.unitDoctrine.veteran{border-color:#8da56c;background:#243025;color:#c2d6a5}.unitDoctrine.elite{border-color:#d7b65c;background:#3a3020;color:#f0d68b}
+
+.unitDoctrine{margin:8px 0 0;padding:6px 8px;font-size:9px;font-weight:900;letter-spacing:.8px;border-left:3px solid #b7a15f;background:#302d20;color:#e5d49b}.unitDoctrine.veteran{border-color:#8da56c;background:#243025;color:#c2d6a5}.unitDoctrine.elite{border-color:#d7b65c;background:#3a3020;color:#f0d68b}

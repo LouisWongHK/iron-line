@@ -1,6 +1,6 @@
 
 "use strict";
-const $=id=>document.getElementById(id),R=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2;
+const $=id=>document.getElementById(id),R=Math.random,uiText=(en,zh)=>((window.IRON_LINE_I18N?.getLanguage?.()||localStorage.getItem("ironLineLang")||"en")==="zh"?zh:en),clamp=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2;
 function mk(w,h){const c=document.createElement("canvas");c.width=Math.max(1,w|0);c.height=Math.max(1,h|0);return c}
 function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
 function poly(g,pts,fill,stroke=true){g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath();g.fillStyle=fill;g.fill();if(stroke)g.stroke()}
@@ -504,10 +504,14 @@ function pinArea(x,y,rad,v,by){for(const u of G.U){if(u.p===by)continue;for(cons
  for(const u of G.U){if(u.p===by)continue;for(const m of u.m)if(m.res&&Math.hypot(m.x-x,m.y-y)<rad)m.pin=Math.min(100,(m.pin||0)+v*.3)}}
 const squadPin=u=>u.m.reduce((a,m)=>a+(m.pin||0),0)/(u.m.length||1);
 /* ---------- voices ---------- */
-const LINES={hit:["呀——！","我中槍呀！","我隻腳！我隻腳呀！","好痛呀……！","流好多血……"],
- cry:["媽媽……","媽……我想返屋企","阿媽……救我","醫護兵！！","救命呀！","唔好掉低我！","有冇人呀……","好凍……好凍呀"],
- weak:["……媽……","……凍……","……唔好走……"],res:["撐住！我嚟緊！","唔好郁，我拖你走！","望住我！唔好瞓！","掩護我！有人受傷！"],ok:["止到血喇","你冇事嘅，撐住","送佢落去！"]};
-const pickLine=k=>LINES[k][R()*LINES[k].length|0];
+const LINES={
+ hit:{en:["I'm hit!","I've been hit!","My leg! I can't feel my leg!","That hurts…","I'm bleeding!"],zh:["我中槍了！","我中彈了！","我的腿！我的腿！","好痛……！","我流了很多血……"]},
+ cry:{en:["Mum…","Mum, I want to go home…","Mother, help me…","Medic!","Help!","Don't leave me!","Is anyone there?","I'm so cold…"],zh:["媽媽……","媽……我想回家","媽媽……救我","醫護兵！！","救命！","不要丟下我！","有人嗎……","好冷……好冷……"]},
+ weak:{en:["…Mum…","…cold…","…don't go…"],zh:["……媽……","……好冷……","……不要走……"]},
+ res:{en:["Hang on! I'm coming!","Don't move. I'll get you out!","Look at me! Stay awake!","Cover me! We've got a casualty!"],zh:["撐住！我來了！","不要動，我帶你走！","看著我！不要睡！","掩護我！有人受傷！"]},
+ ok:{en:["Bleeding stopped.","You're going to be okay. Hang on.","Get him evacuated!"],zh:["止血了。","你會沒事的，撐住。","把他送去後送點！"]}
+};
+const pickLine=k=>{const lang=window.IRON_LINE_I18N?.getLanguage?.()||localStorage.getItem("ironLineLang")||"en",list=LINES[k][lang==="zh"?"zh":"en"];return list[R()*list.length|0]};
 function say(o,text,t=2.4){o.say=text;o.sayT=t}
 const hearing=x=>clamp(1-Math.abs(x-cam.x)/(spanW()*.9),0,1);
 let lastCry=-9,lastTalk=-9;

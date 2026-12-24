@@ -1,0 +1,72 @@
+{
+  "field": [
+    {
+      "id": "supply",
+      "name": "Improved Logistics",
+      "description": "+25% supply income",
+      "cost": 1
+    },
+    {
+      "id": "rations",
+      "name": "Field Rations",
+      "description": "+15 morale",
+      "cost": 1
+    },
+    {
+      "id": "reserve",
+      "name": "Emergency Reserves",
+      "description": "+300 immediate supplies",
+      "cost": 1
+    },
+    {
+      "id": "cover",
+      "name": "Field Fortification",
+      "description": "25% less damage in cover",
+      "cost": 2
+    }
+  ],
+  "unit": [
+    {
+      "id": "rifleAccuracy",
+      "unit": "rifle",
+      "name": "Combat Marksmanship",
+      "description": "Rifle infantry accuracy +12%",
+      "cost": 1
+    },
+    {
+      "id": "rifleOptics",
+      "unit": "rifle",
+      "name": "Rifle Optics",
+      "description": "Rifle infantry range +15%",
+      "cost": 2
+    },
+    {
+      "id": "rifleSmoke",
+      "unit": "rifle",
+      "name": "Smoke Grenades",
+      "description": "Unlock tactical smoke order",
+      "cost": 2
+    },
+    {
+      "id": "mgBarrel",
+      "unit": "mg",
+      "name": "Sustained-Fire Kit",
+      "description": "Machine-gun team fire rate +12%",
+      "cost": 2
+    },
+    {
+      "id": "armor",
+      "unit": "armoured",
+      "name": "Armour Protection Kit",
+      "description": "New vehicles gain +30% health",
+      "cost": 2
+    },
+    {
+      "id": "optics",
+      "unit": "all",
+      "name": "Enhanced Optics",
+      "description": "All friendly units deal +18% damage",
+      "cost": 3
+    }
+  ]
+}

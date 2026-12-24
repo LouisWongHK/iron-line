@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IRON LINE Unit Definition",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "category",
+    "cost",
+    "cooldown"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "infantry",
+        "support",
+        "anti_tank",
+        "engineer",
+        "recon",
+        "vehicle"
+      ]
+    },
+    "cost": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cooldown": {
+      "type": "number",
+      "minimum": 0
+    },
+    "weapons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

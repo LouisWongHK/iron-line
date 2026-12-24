@@ -73,6 +73,20 @@ function icon(fac,k,w,h){const c=mk(w*2,h*2),g=c.getContext("2d");g.scale(2,2);c
  else{const list=S[k][1],s=h/82;const two=k==="rifle"?[list[2],list[0]]:[list[1],list[0]];two.forEach((m,i)=>g.drawImage(soldierSprite(fac,m.s,i?"k":"s",false,1),w*(i?.56:.3)-60*s,h+(i?3:8)-112*s,150*s,124*s))}
  return c}
 function chips(el,list,cur,set){if(!el)return;el.innerHTML="";for(const [k,t,s] of list){const b=document.createElement("button");b.innerHTML="<b>"+t+"</b><small>"+s+"</small>";b.className=k===cur?"on":"";b.onclick=()=>{set(k);menu()};el.appendChild(b)}}
+function factionChips(el,cur,set){
+ if(!el)return;el.innerHTML="";
+ for(const [key,side] of Object.entries(SIDES)){
+  const b=document.createElement("button");b.type="button";b.className="factionChoice"+(key===cur?" on":"");
+  const flag=document.createElement("canvas");flag.width=60;flag.height=40;flag.className="factionFlag";drawFlag(flag,key);
+  const copy=document.createElement("span"),name=document.createElement("b"),note=document.createElement("small");name.textContent=side.name;note.textContent=side.short+" · "+uiText("Available force","可用作戰部隊");copy.append(name,note);b.append(flag,copy);
+  b.onclick=()=>{set(key);menu()};el.appendChild(b);
+ }
+}
+function renderBattleSummary(){
+ const root=$("setupSummary");if(!root)return;
+ const mode=MODES[pick.mode],ai=AI_LEVELS[pick.ai],map=MAP_PRESETS[pick.map];
+ root.innerHTML='<small>'+uiText("MISSION CONFIGURATION","作戰設定")+'</small><div class="summaryForces"><b>'+SIDES[pick.player].name+'</b><span>VS</span><b>'+SIDES[pick.enemy].name+'</b></div><p>'+map.name+' · '+THEATRES[pick.theatre].name+'</p><p>'+mode[0]+' · '+(pick.mode==="pvp"?uiText("AI disabled","不使用 AI"):ai.name+" · "+ai.desc)+'</p>';
+}
 function renderMapChoices(){
  const root=$("mMap");if(!root)return;root.innerHTML="";
  for(const [key,map] of Object.entries(MAP_PRESETS)){
@@ -89,12 +103,12 @@ function renderMapChoices(){
 }
 function menu(){
  chips($("mTheatre"),Object.entries(THEATRES).map(([k,v])=>[k,v.name,v.sub]),pick.theatre,k=>pick.theatre=k);renderMapChoices();
- chips($("mPlayer"),Object.entries(SIDES).map(([k,v])=>[k,v.name,"Player-controlled force"]),pick.player,k=>pick.player=k);
- chips($("mEnemy"),Object.entries(SIDES).map(([k,v])=>[k,v.name,"Opposing force"]),pick.enemy,k=>pick.enemy=k);
+ factionChips($("mPlayer"),pick.player,k=>pick.player=k);
+ factionChips($("mEnemy"),pick.enemy,k=>pick.enemy=k);
  chips($("mMode"),Object.entries(MODES).map(([k,v])=>[k,v[0],v[1]]),pick.mode,k=>pick.mode=k);
  chips($("mAI"),Object.entries(AI_LEVELS).map(([k,v])=>[+k,v.name,v.desc]),pick.ai,k=>pick.ai=k);$("mAI").style.opacity=pick.mode==="pvp"?".35":"1";$("mAI").style.pointerEvents=pick.mode==="pvp"?"none":"auto";
  $("brief").textContent=THEATRES[pick.theatre].brief+"  ·  "+MAP_PRESETS[pick.map].name+" — "+MAP_PRESETS[pick.map].sub;
- $("forceNote").textContent=SIDES[pick.player].name+"  VS  "+SIDES[pick.enemy].name+" · All unit classes available · Supply and cooldowns limit deployment";
+ $("forceNote").textContent=SIDES[pick.player].name+"  VS  "+SIDES[pick.enemy].name+" · All unit classes available · Supply and cooldowns limit deployment";renderBattleSummary();
 }
 /* ---------- audio ---------- */
 let ac=null,mute=false,lastSnd=0;const noise={};
@@ -892,7 +906,7 @@ function campOverlay(){if(!G.camp)return;
 function combatReportHTML(game){
  const t=(en,zh)=>uiText(en,zh),stats=game.stats||[blankCombatStats(),blankCombatStats()],sides=game.P||[];
  const number=v=>Math.max(0,Math.round(v||0)),rows=stats.map((s,i)=>{
-  const kia=number(s.kia),wounded=number(s.wounded),committed=number(s.personnelCommitted),survivors=Math.max(0,committed-kia-wounded);
+  const kia=number(s.kia),wounded=Math.max(0,number(s.wounded)-kia),committed=number(s.personnelCommitted),survivors=Math.max(0,committed-kia-wounded);
   return {side:sides[i]?.D?.name||("SIDE "+(i+1)),committed,kia,wounded,evacuated:number(s.evacuated),returned:number(s.returned),survivors,vehiclesLost:number(s.vehiclesLost),vehiclesDestroyed:number(s.vehiclesDestroyed),artillery:number(s.artilleryCalls),squads:number(s.squadsDeployed),vehicles:number(s.vehiclesDeployed),damage:number(s.damageDealt)};
  });
  const table='<div class="aarTableWrap"><table class="aarTable"><thead><tr><th>'+t('FORCE','部隊')+'</th><th>'+t('DEPLOYED','投入')+'</th><th>'+t('KIA','陣亡')+'</th><th>'+t('WIA','受傷')+'</th><th>'+t('EVAC','後送')+'</th><th>'+t('SURVIVED','無傷生還')+'</th><th>'+t('AFV LOST','裝甲車損失')+'</th><th>'+t('ARTY','炮火')+'</th></tr></thead><tbody>'+rows.map(r=>'<tr><th>'+r.side+'</th><td>'+r.committed+'</td><td class="aarBad">'+r.kia+'</td><td class="aarWarn">'+r.wounded+'</td><td>'+r.evacuated+'</td><td>'+r.survivors+'</td><td>'+r.vehiclesLost+'</td><td>'+r.artillery+'</td></tr>').join('')+'</tbody></table></div>';
@@ -900,7 +914,7 @@ function combatReportHTML(game){
  const mvp=personnel.length?personnel.map((x,i)=>'<article class="mvpCard"><small>'+t('MVP #','MVP 第 ')+(i+1)+'</small><b>'+String(x.m.combatName||x.m.label||'Unknown').replace(/</g,'&lt;')+'</b><span>'+t('KILLS','擊殺')+' '+x.m.combatStats.kills+' · '+t('VEHICLES','裝甲車')+' '+x.m.combatStats.vehicleKills+' · '+t('DAMAGE','傷害')+' '+Math.round(x.m.combatStats.damage)+'</span></article>').join(''):'<p class="aarMuted">'+t('No individual confirmed kills recorded. Support, suppression and survival still matter.','未有可確認的個人擊殺紀錄；支援、壓制及生還同樣重要。')+'</p>';
  const duration=number(game.t),time=Math.floor(duration/60)+'m '+String(duration%60).padStart(2,'0')+'s';
  const meta='<div class="aarGrid"><div><small>'+t('BATTLE DURATION','作戰時間')+'</small><b>'+time+'</b></div><div><small>'+t('MAP','戰場')+'</small><b>'+((MAP_PRESETS[game.map]?.name)||t('Campaign theatre','戰役戰場'))+'</b></div><div><small>'+t('SQUADS DEPLOYED','投入分隊')+'</small><b>'+rows.reduce((n,r)=>n+r.squads,0)+'</b></div><div><small>'+t('VEHICLES DEPLOYED','投入裝甲車')+'</small><b>'+rows.reduce((n,r)=>n+r.vehicles,0)+'</b></div><div><small>'+t('VEHICLES DESTROYED','摧毀裝甲車')+'</small><b>'+rows.reduce((n,r)=>n+r.vehiclesDestroyed,0)+'</b></div><div><small>'+t('DAMAGE DEALT','造成傷害')+'</small><b>'+Math.round(rows.reduce((n,r)=>n+r.damage,0))+'</b></div></div>';
- return '<section class="combatAAR"><h3>'+t('BATTLEFIELD LOSSES & FORCE ACCOUNTING','戰場損失與兵力統計')+'</h3>'+meta+table+'<h3>'+t('DISTINGUISHED PERSONNEL · MVP','傑出人員 · MVP')+'</h3><div class="mvpGrid">'+mvp+'</div><p class="aarFootnote">'+t('WIA includes personnel wounded during the battle, including those later returned to duty. Evacuated is a subset of WIA. Vehicle losses are tracked separately from personnel casualties.','受傷（WIA）包括戰鬥期間曾經受傷的人員，亦包括其後重返崗位者；後送人數屬受傷人數的一部分。裝甲車損失與人員傷亡分開統計。')+'</p></section>';
+ return '<section class="combatAAR"><h3>'+t('BATTLEFIELD LOSSES & FORCE ACCOUNTING','戰場損失與兵力統計')+'</h3>'+meta+table+'<h3>'+t('DISTINGUISHED PERSONNEL · MVP','傑出人員 · MVP')+'</h3><div class="mvpGrid">'+mvp+'</div><p class="aarFootnote">'+t('WIA counts personnel who were wounded and survived; evacuated and returned-to-duty figures are subsets of WIA. KIA is reported separately. Vehicle losses are tracked separately from personnel casualties.','受傷（WIA）包括戰鬥期間曾經受傷的人員，亦包括其後重返崗位者；後送人數屬受傷人數的一部分。裝甲車損失與人員傷亡分開統計。')+'</p></section>';
 }
 /* ---- end ---- */
 function campFinish(w){if(G.over)return;G.over=true;const game=G,M=G.M,i=M.id,C=campSave(),win=w===0;

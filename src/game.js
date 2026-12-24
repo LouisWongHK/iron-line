@@ -614,11 +614,26 @@ function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5
  g=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,"#0000");g.addColorStop(1,"#0a0804aa");cx.fillStyle=g;cx.fillRect(0,0,W,H);
  const pat=cx.createPattern(grain,"repeat");cx.save();const gx=(G.t*640)%128;cx.translate(-gx,-gx);cx.fillStyle=pat;cx.fillRect(0,0,W+128,H+128);cx.restore()}
 const mini=$("mini"),mx=mini.getContext("2d");
+function updateBattleIntel(){
+ const friendly=G.U.filter(u=>u.p===G.me),enemy=G.U.filter(u=>u.p!==G.me&&!(G.camp&&G.M.night&&!u.seen));
+ const strength=friendly.reduce((n,u)=>n+u.m.filter(m=>m.hp>0).length,0);
+ const wia=G.cas.filter(c=>c.p===G.me).length;
+ const pinned=friendly.reduce((n,u)=>n+u.m.filter(m=>(m.pin||0)>=30).length,0);
+ const set=(id,value)=>{const e=$(id);if(e)e.textContent=value};
+ set("intelFriendly",friendly.length+" SQD · "+strength+" PERS");
+ set("intelContacts",enemy.length+" ENEMY");
+ set("intelWia",String(wia));
+ set("intelPinned",String(pinned));
+ const u=G.U.find(x=>x.id===G.sel&&x.p===G.me);
+ const order=u?(u.order==="adv"?"ADVANCING":u.order==="retreat"?"RETREATING":u.charge?"CHARGING":u.dig?"DIGGING":u.lay?"MINELAYING":u.cover?"IN COVER":"HOLDING"):"NO SQUAD SELECTED";
+ set("intelPosture",u?(unitName(G.P[u.p].D,u.k)+" · "+order+" · LANE "+(u.lane+1)):order);
+}
 function hud(){const P=G.P[G.me];$("m1").style.width=clamp(G.P[0].morale,0,100)+"%";$("m2").style.width=clamp(G.P[1].morale,0,100)+"%";
  $("sup").textContent=P.sup|0;$("inc").textContent="+"+(G.camp?G.M.inc:Math.round(15*(P.up.supply?1.25:1)))+"/s";$("upBtn").textContent="★ "+P.pts+" Upgrade";$("upBtn").classList.toggle("on",P.pts>0);
  $("stat").textContent=G.mode==="pvp"?"P1 "+(G.P[0].sup|0)+" · P2 "+(G.P[1].sup|0):G.mode==="defend"?(G.counter?"COUNTER-ATTACK":"Wave "+G.wave+"/5"+(G.wave<5?" · next "+Math.ceil(G.waveT)+"s":"")):"Skirmish";
  if(G.camp){const i=G.M.id;$("stat").textContent=G.deploy?"佈防中":i===0?"第 "+G.wave+"/4 波":i===1?"據點 "+G.flags.filter(f=>f.p>=1).length+"/3 · 縱隊 "+(G.limit/60|0)+":"+String((G.limit%60)|0).padStart(2,"0"):"殘敵 "+G.U.filter(u=>u.p===1).length+" 隊";const k=G.wave+"|"+G.helis.length+"|"+G.deploy;if(k!==G.ck){G.ck=k;cbar()}}
  if(G.cas.length){const n=G.cas.filter(c=>c.p===G.me).length;if(n&&G.mode!=="pvp")$("stat").textContent+=" · ✚ "+n+" down"}
+ updateBattleIntel();
  decks.forEach((d,p)=>{if(!d)return;for(const c of d){const cd=G.P[p].cd[c.k]||0,max=c.k[0]==="f"?(c.k==="fire1"?45:26):KINDS[c.k].cd;if(G.camp&&c.k==="ifv"&&!G.bmd)c.el.style.display="none";c.el.querySelector("u").style.height=cd>0?cd/max*100+"%":"0";c.el.style.filter=G.P[p].sup<c.cost?"grayscale(1) brightness(.65)":"";c.el.classList.toggle("on",G.armed[p]===c.k)}});
  const w=mini.clientWidth,h=mini.clientHeight;if(!w)return;if(mini.width!==w){mini.width=w;mini.height=h}mx.clearRect(0,0,w,h);const mapx=x=>x/LEN*w;
  mx.fillStyle="#7a6a44";for(const c of G.covers)mx.fillRect(mapx(c.x)-1,c.lane*h/3+1,2,h/3-2);

@@ -215,7 +215,7 @@ function spawn(p,k,lane,free,at){k=normalizeUnitKey(k);const P=G.P[p],K=KINDS[k]
  const x=at!==undefined?at:(P.dir>0?(G.camp&&G.spawnX!==undefined?G.spawnX:12):LEN-12),u={id:++G.uid,p,k,K,lane,x,m:[],order:"adv",cover:null,skip:new Set(),charge:false,botT:0,mines:k==="eng"?2:0};
  const add=(o)=>u.m.push(Object.assign({x:x-P.dir*R()*3,pin:0,y:LANES[lane]+(R()-.5)*3,cool:R()*2,flash:0,walk:R()*6,moving:false,hit:0,wcool:[R()*2,R()*2]},o));
  if(K.armor){const [spr,,main]=P.D.veh[k],hp=K.hp*(P.up.armor?1.3:1);add({veh:spr,hp,max:hp,w:[main,"coax"],y:LANES[lane]})}
- else P.D[k][1].forEach(m=>add({hp:42,max:42,w:[m.w],s:m.s,label:m.n}));
+ else (P.D[k]||SIDES.ua[k]||SIDES.ua.rifle)[1].forEach(m=>add({hp:42,max:42,w:[m.w],s:m.s,label:m.n}));
  if(G.camp&&p===G.me)enlist(u);G.U.push(u);if(G.camp&&p===0&&G.M.id===0&&G.deploy)fieldGuideEvent("deploy");return u}
 function dig(u,c){u.cover=c;u.x=c.x-G.P[u.p].dir*(c.type==="trench"?.1:1.7);u.botT=9+R()*9}
 function advance(u){cancelWork(u);u.retreatX=null;u.retreatCover=null;if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";panel();if(G?.camp&&u.p===0)fieldGuideEvent("advance")}
@@ -816,8 +816,8 @@ function campStep(dt){const M=G.M,me=G.P[0],i=M.id;G.P[1].morale=Math.max(G.P[1]
   if(!h.done){h.px=Math.max(tx,h.px-34*dt);if(h.px<=tx){h.hover+=dt;if(h.hover>2){h.squads.forEach((k,j)=>foe(k,(h.lane+j)%3,h.x+j*4,false,true));h.done=true}}}else h.px+=40*dt;
   if(R()<dt*2)snd(90,.12,.12)}
  G.helis=(G.helis||[]).filter(h=>h.down?h.t<.1:!(h.done&&h.px>LEN+50));
- if(i===0){const w=WAVES[G.wave];if(w){G.waveT+=dt;if(G.waveT>=w.t||(G.wave>0&&!foes.length&&!G.helis.some(h=>!h.done)&&w.t-G.waveT>6)){G.waveT=w.t;G.wave++;launch(w)}}
-  else if(!foes.length&&!G.helis.some(h=>!h.done))finish(0)}
+ if(i===0){const w=WAVES[G.wave];if(w){G.waveT+=dt;if(G.waveT>=w.t||(G.wave>0&&!foes.length&&!(G.helis||[]).some(h=>!h.done)&&w.t-G.waveT>6)){G.waveT=w.t;G.wave++;launch(w)}}
+  else if(!foes.length&&!(G.helis||[]).some(h=>!h.done))finish(0)}
  if(i===1){const f=G.flags.find(f=>f.p<1);G.limit-=dt;
   if(!f)finish(0);else{const near=(u,d)=>!u.K.armor&&u.m.some(m=>Math.abs(m.x-f.x)<d);const a=mine.some(u=>near(u,9)),b=foes.some(u=>u.m.some(m=>Math.abs(m.x-f.x)<14));
    if(a&&!b){f.p+=dt/5;if(f.p>=1){f.p=1;me.sup+=300;me.morale=Math.min(100,me.morale+15);G.spawnX=f.x-20;const n=G.flags.indexOf(f);toast(uiText("OBJECTIVE "+(n+1)+" RECAPTURED! REINFORCEMENT POINT ADVANCED","已奪回據點 "+(n+1)+"！增援部署點前移"),2600);
@@ -842,7 +842,7 @@ let dark=null;
 function campOverlay(){if(!G.camp)return;
  for(const f of G.flags){const x=sx(f.x),y=sy(3);limb(cx,[x,y+S*3,x,y-S*5],3,"#2a2a22");poly(cx,[x,y-S*5,x+S*4,y-S*4,x,y-S*2.8],f.p>=1?"#3f8fe8":"#e3b94f");cx.fillStyle="#0008";cx.fillRect(x-S*3,y+S*3.4,S*6,5);cx.fillStyle="#54a8ff";cx.fillRect(x-S*3,y+S*3.4,S*6*f.p,5);
   cx.strokeStyle="#e3b94f55";cx.setLineDash([4,8]);cx.beginPath();cx.moveTo(x,y+S*5);cx.lineTo(x,sy(DEPTH));cx.stroke();cx.setLineDash([])}
- for(const h of G.helis){if(h.down)continue;const x=sx(h.px),y=sy(LANES[h.lane])-U*(h.done?17:h.px>h.x?15:11),u=U*.9;if(x<-u*14||x>W+u*14)continue;cx.save();cx.translate(x,y+Math.sin(G.t*4+h.x)*2);cx.scale(h.done?-1:1,1);cx.strokeStyle="#15170f";cx.lineWidth=1.3;
+ for(const h of (G.helis||[])){if(h.down)continue;const x=sx(h.px),y=sy(LANES[h.lane])-U*(h.done?17:h.px>h.x?15:11),u=U*.9;if(x<-u*14||x>W+u*14)continue;cx.save();cx.translate(x,y+Math.sin(G.t*4+h.x)*2);cx.scale(h.done?-1:1,1);cx.strokeStyle="#15170f";cx.lineWidth=1.3;
   poly(cx,[-7*u,0,-5*u,-2.4*u,3*u,-2.4*u,5*u,-u,13*u,-1.4*u,14*u,-4*u,15*u,-4*u,14.6*u,0,4*u,1.6*u,-5*u,1.8*u],"#4a5236");disc(cx,-5*u,-.6*u,1.2*u,"#8fb0bc");cx.fillStyle="#c9231a";cx.fillRect(u,-1.2*u,1.4*u,1.4*u);
   cx.strokeStyle="#111c";cx.lineWidth=2;const s=Math.cos(G.t*38);cx.beginPath();cx.moveTo(-11*u*s,-3.2*u);cx.lineTo(11*u*s,-3.2*u);cx.moveTo(14.6*u-2.5*u*s,-4*u);cx.lineTo(14.6*u+2.5*u*s,-4*u);cx.stroke();cx.restore();
   if(!h.done&&h.px<=h.x+.1){cx.strokeStyle="#ddd8";cx.lineWidth=1;cx.beginPath();cx.moveTo(x,y+u);cx.lineTo(x,sy(LANES[h.lane]));cx.stroke()}}

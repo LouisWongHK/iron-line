@@ -7,6 +7,7 @@
 - `src/unit-development.js`: unit progression catalogue, separate from battle simulation.
 - `src/render-primitives.js`: dependency-free canvas and weapon drawing helpers shared by the renderer (`mk`, `rnd`, `poly`, `limb`, `disc`, `gun`, `spriteCache`, `proneSprite`, `soldierSprite`, `vehicleSprite`, `crater`, `trench`, `stain`). Loaded before `src/camp-renderer.js` and `src/game.js`.
 - `src/camp-renderer.js`: campaign background scene renderer (`paintCampScene`). Receives game state, viewport values and drawing helpers explicitly; returns the background canvas/context and grain tile.
+- `src/battlefield-renderer.js`: non-campaign battlefield background renderer (`paintBattlefieldScene`), including terrain, sky, ridge, vegetation, craters, trenches and grain tile. Receives dependencies explicitly and returns render surfaces.
 - `src/game.js`: battle simulation, live battlefield rendering, campaign state and interface.
 - `assets/css/game.css`: interface and responsive layout.
 - `data/upgrades.json`: balance data exposed as `window.IRON_LINE_DATA.upgrades`.

@@ -1,21 +1,31 @@
-# IRON LINE — Development Architecture
+# IRON LINE — Modding & Runtime Data
 
-This release begins the transition from the original single-file prototype to a maintainable web project.
+## Runtime layout
+- `index.html`: application shell and ordered script loading.
+- `src/i18n.js`: English / Hong Kong Traditional Chinese localisation.
+- `src/data-loader.js`: asynchronous JSON loading with safe fallbacks.
+- `src/unit-development.js`: unit progression catalogue, separate from battle simulation.
+- `src/game.js`: battle simulation, rendering, campaign and interface.
+- `assets/css/game.css`: interface and responsive layout.
+- `data/upgrades.json`: balance data exposed as `window.IRON_LINE_DATA.upgrades`.
+- `data/unit.schema.json`: unit schema exposed at runtime.
+- `data/mods/manifest.json`: optional mod manifest; entries are disabled unless explicitly enabled.
 
-## Current layout
-- `index.html`: application shell and screen markup.
-- `assets/css/game.css`: presentation styles.
-- `src/game.js`: game runtime. It is now a separate source file, but still contains several systems; the next engineering stage is to split it into core, units, combat, campaign, rendering and UI modules.
-- `data/upgrades.json`: reference definitions for upgrade content.
-- `data/unit.schema.json`: initial schema for future unit definitions.
-- `archive/index-before-amendments.html`: previous playable single-file build.
+## Runtime data
+The loader fetches JSON asynchronously. Missing or invalid files do not block the game; failures are recorded in `window.IRON_LINE_DATA.errors`. Listen for `ironline:dataready` to consume loaded data.
 
-## Modding direction
-The intended modding interface is data-first. New units, weapons, upgrades and missions should eventually be authored as validated JSON under `data/`, with the runtime loading those definitions. The current JSON files establish the initial content contract; they are not yet dynamically loaded by the game.
+## Unit development
+Edit `src/unit-development.js` to add or tune progression. Preserve the tuple format:
+`[id, name, description, requiredLevel, requisitionCost]`.
 
-## Local development
-Serve the repository root over HTTP (for example with VS Code Live Server). Do not open `index.html` as a file URL.
+## Terrain
+Cover definitions are in the `COVER` table in `src/game.js`. Add a drawing branch in `prop()` and place cover in `buildMap()` or `campMap()`.
 
-## Languages
+## Mod manifest
+The manifest is inert by default. The loader records enabled entries but does not execute remote code. Never load executable JavaScript from untrusted third-party URLs.
 
-The interface language layer lives in `src/i18n.js`. English is the canonical source language; Traditional Chinese (Hong Kong wording) is applied as a presentation layer. The floating `繁` / `EN` control switches languages and stores the choice in `localStorage` (`ironLineLang`). Add UI translations to the `D` dictionary. Keep game data identifiers, save keys, unit IDs, and simulation logic language-neutral. Canvas-rendered labels and text embedded in sprite art need a separate canvas localization pass; the current layer targets DOM-based interface text.
+## Compatibility
+- Develop on a branch, never directly on `main`.
+- Keep English canonical and add Hong Kong Traditional Chinese alongside it.
+- Preserve localStorage save keys and existing unit IDs.
+- Run syntax checks and test mobile touch controls, battle flow, orders, casualties and campaign persistence.

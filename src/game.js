@@ -753,7 +753,7 @@ function campStart(i){const base=MIS[i],C=campSave(),D=DIFFICULTIES[selectedDiff
  ua.veh.ifv=[SIDES.ru.veh.ifv[0],uiText("Captured BMD-2","繳獲 BMD-2"),SIDES.ru.veh.ifv[2]];
  const side=(k,D,dir,sup)=>({key:k,D,morale:100,sup,cd:{},up:{},xp:0,pts:0,dir});
  G={t:0,mode:"campaign",me:0,theatre:"donbas",camp:true,M,P:[side("ua",ua,1,M.sup),side("ru",vdv,-1,0)],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:0,counter:false,uid:0,ai:3,cas:[],mines:[],blood:[],saved:[0,0],
-  deploy:true,tutorial:i===0&&!localStorage.getItem("ironLineTutorialComplete")?{active:true,step:0}:null,difficulty:selectedDifficulty,enemyScale:D.enemy,used:new Set(),recs:[],evac:[],helis:[],flags:[],helidown:0,recon:M.recon,flare:0,spawnX:undefined,medic:C.perks.includes("medic"),bmd:i===2&&C.bmd,intel:0};
+  deploy:true,tutorial:i===0&&!localStorage.getItem("ironLineLiveTutorialComplete")?null:{active:true,step:0},difficulty:selectedDifficulty,enemyScale:D.enemy,used:new Set(),recs:[],evac:[],helis:[],flags:[],helidown:0,recon:M.recon,flare:0,spawnX:undefined,medic:C.perks.includes("medic"),bmd:i===2&&C.bmd,intel:0};
  for(const p of C.perks){if(p==="ammo")G.P[0].sup+=250;else if(p!=="medic")G.P[0].up[p]=1}
  buildMap();layout();cam.y=0;cam.x=clampCam(i===0?75:i===1?95:55);
  hideScreens();$("end").style.display="none";$("hud").style.display="block";$("upg").style.display="none";$("dock2").style.display="none";$("pause").textContent="Pause";$("cbar").style.display="flex";
@@ -941,7 +941,7 @@ function renderFieldGuide(){
  const title=document.createElement("h3");title.textContent=zh?d.zh:d.en;
  const body=document.createElement("p");body.textContent=zh?d.bodyZh:d.bodyEn;
  const progress=document.createElement("div");progress.className="fieldGuideProgress";const fill=document.createElement("i");fill.style.width=((t.step)/FIELD_GUIDE.length*100)+"%";progress.appendChild(fill);
- const skip=document.createElement("button");skip.className="fieldGuideSkip";skip.textContent=uiText("SKIP TUTORIAL","略過教學");skip.onclick=()=>{t.active=false;localStorage.setItem("ironLineTutorialComplete","1");renderFieldGuide()};
+ const skip=document.createElement("button");skip.className="fieldGuideSkip";skip.textContent=uiText("SKIP TUTORIAL","略過教學");skip.onclick=()=>{t.active=false;localStorage.setItem("ironLineLiveTutorialComplete","1");renderFieldGuide()};
  root.append(top,title,body,progress,skip);
 }
 function fieldGuideEvent(event){

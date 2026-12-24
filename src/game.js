@@ -598,7 +598,7 @@ function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5
     else{shadow(x,y,U*.8);drawSoldier(P.key,m.s,pose,fl,x-(m.flash>.1?dir:0),y,dir,1,m.kitTier||0)}
     if(m.hit>0)disc(cx,x,y-U*2,U*.35,"#b8321ecc")}})}}
  L.sort((a,b)=>a.y-b.y);for(const o of L)o.f();
- window.IRON_LINE_DYNAMIC_EFFECTS.draw({cx,G,sx,sy,U,TAU,arc,limb,puff});
+ window.IRON_LINE_DYNAMIC_EFFECTS.draw({cx,G,sx,sy,U,TAU,LANES,arc,limb,puff});
  // squad markers
  G.hot=[];for(const u of G.U){if(G.camp&&G.M.night&&u.p===1&&!u.seen)continue;const P=G.P[u.p],xs=u.m.map(m=>m.x),mid=xs.reduce((a,b)=>a+b)/xs.length,x=sx(mid),y=sy(Math.min(...u.m.map(m=>m.y)))-(u.K.armor?VEH[u.m[0].veh].top*PPM*S+8:U*5.2);if(x<-30||x>W+30)continue;
   const hp=u.m.reduce((a,m)=>a+m.hp,0)/(u.K.armor?u.m[0].max:42*P.D[u.k][1].length);

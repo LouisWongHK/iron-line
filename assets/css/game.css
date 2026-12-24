@@ -102,3 +102,81 @@ button{min-height:38px}
 #sel{background:linear-gradient(110deg,#25291d,#10130f);border-color:#8a7845}
 #supBox{background:linear-gradient(180deg,#24271b,#10120d)}
 @media(max-width:640px){#info{font-size:11px}#info button{padding:5px 8px;margin-left:2px}.card{flex-basis:62px}}
+
+/* v0.7 battlefield awareness strip */
+#battleIntel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:3px;padding:4px;background:linear-gradient(90deg,#171a12ed,#252719ed);border:1px solid #77745a;box-shadow:0 2px 7px #0009;pointer-events:none}
+#battleIntel .intelCell{min-width:0;text-align:center;border-right:1px solid #77745a55}
+#battleIntel .intelCell:last-of-type{border:0}
+#battleIntel small{display:block;color:#aaa58e;font-size:8px;letter-spacing:1px;white-space:nowrap}
+#battleIntel b{display:block;color:#eee7ce;font:800 13px/1.25 system-ui,sans-serif;white-space:nowrap}
+#intelContacts{color:#e5a17c!important}#intelWia{color:#e3b94f!important}#intelPinned{color:#d9a36c!important}
+#intelPosture{grid-column:1/-1;border-top:1px solid #77745a55;padding-top:3px;text-align:center;color:#d4c9a8;font-size:9px;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Voice acting placeholder — dialogue currently uses on-screen subtitles */
+#voicePlaceholder{display:inline-block;margin-left:4px;padding:4px 6px;border:1px dashed #8d805d;border-radius:3px;background:#25251c;color:#d7c89a;font:700 9px/1.2 Arial,sans-serif;letter-spacing:.7px;vertical-align:middle;white-space:nowrap;opacity:.82}
+
+/* Large rally callout; ordinary chatter stays in-world above the soldier. */
+#toast.assault{left:5%;right:5%;top:34%;padding:18px 14px;background:#111a;border:2px solid #d5b85e;box-shadow:0 5px 24px #000b;border-radius:4px;color:#f7e8b2;font:900 clamp(25px,6vw,42px)/1.15 Impact,sans-serif;letter-spacing:2px;text-align:center;text-shadow:0 2px 4px #000;white-space:pre-wrap;}
+
+/* v0.7.5 — persistent barracks and unit development */
+.barracksPanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 26px}
+.barracksTop{grid-column:1/-1;padding:14px;border:1px solid #9c8750;background:linear-gradient(120deg,#34382b,#171d18);display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+.barracksTop small{display:block;color:#d0b66b;font-size:10px;letter-spacing:2px}.barracksTop b{font:900 19px Impact,sans-serif;color:#f0d58a}.barracksTop p{grid-column:1/-1;margin:0;color:#bdb79d;font-size:12px;line-height:1.5}
+.barracksUnit{min-width:0;padding:12px;background:linear-gradient(145deg,#272d24,#141a16);border:1px solid #776e4d;box-shadow:0 6px 18px #0006}
+.barracksUnit header{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #ffffff20;padding-bottom:8px}
+.barracksUnit header small{font-size:9px;letter-spacing:1.5px;color:#a99a69}.barracksUnit h3{margin:3px 0 0;color:#f0e6c7;font:900 17px Impact,sans-serif;letter-spacing:.8px}.barracksUnit header strong{font:900 19px Impact,sans-serif;color:#e5c46d;white-space:nowrap}
+.unitXp{display:grid;grid-template-columns:1fr auto;gap:4px;margin:9px 0;color:#bcb59b;font-size:10px}.unitXp i{grid-column:1/-1;height:5px;background:#080b09;border:1px solid #55513b}.unitXp i b{display:block;height:100%;background:#c6a653}
+.barracksUpgrades{display:grid;gap:6px;margin-top:8px}.barracksUpgrade{display:grid;gap:3px;text-align:left;padding:8px;background:#30372c;border:1px solid #716b4c;color:#eee5c9;min-height:58px;touch-action:manipulation}
+.barracksUpgrade b{font-size:11px}.barracksUpgrade small{font-size:10px;color:#bcb69e;line-height:1.35}.barracksUpgrade em{font-style:normal;font-size:9px;color:#e3c46c;letter-spacing:.8px}
+.barracksUpgrade:disabled{opacity:.48}.barracksUpgrade.owned{border-color:#8da56c;background:#253425}.barracksUpgrade.owned em{color:#a9cf8b}
+.serviceArchive{margin:28px 0 16px;padding-top:16px;border-top:1px solid #a18c5266}.serviceArchive h2{font:900 17px Impact,sans-serif;letter-spacing:1.3px;color:#dfc16f}.serviceArchive .rosterPanel{padding:10px;background:#151a16;border:1px solid #ffffff1c}
+@media(max-width:650px){.barracksPanel{grid-template-columns:1fr}.barracksTop{grid-template-columns:1fr}.barracksTop p{grid-column:1}.barracksUnit{padding:10px}}
+
+.unitDoctrine{margin:8px 0 0;padding:6px 8px;font-size:9px;font-weight:900;letter-spacing:.8px;border-left:3px solid #b7a15f;background:#302d20;color:#e5d49b}.unitDoctrine.veteran{border-color:#8da56c;background:#243025;color:#c2d6a5}.unitDoctrine.elite{border-color:#d7b65c;background:#3a3020;color:#f0d68b}
+
+.unitDoctrine{margin:8px 0 0;padding:6px 8px;font-size:9px;font-weight:900;letter-spacing:.8px;border-left:3px solid #b7a15f;background:#302d20;color:#e5d49b}.unitDoctrine.veteran{border-color:#8da56c;background:#243025;color:#c2d6a5}.unitDoctrine.elite{border-color:#d7b65c;background:#3a3020;color:#f0d68b}
+
+/* v0.7.9 mobile HUD and squad panel repair */
+@media(max-width:640px){
+  #hud .top{left:5px;right:5px;top:calc(5px + env(safe-area-inset-top))}
+  .bars{gap:4px;padding:4px}
+  .side{font-size:9px;letter-spacing:1px;gap:4px}
+  .flag{width:25px;height:17px;flex:none}
+  #info{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}
+  #info>#stat{flex:1 0 100%;min-width:0;font-size:10px;line-height:1.35}
+  #info>span:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;width:100%}
+  #info button{min-height:34px;min-width:34px;margin:0;padding:5px 7px;font-size:11px}
+  #voicePlaceholder{display:none}
+  #battleIntel{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px}
+  #battleIntel small{font-size:7px;letter-spacing:.4px}
+  #battleIntel b{font-size:12px}
+  #intelPosture{font-size:8px}
+  #cbar{top:calc(144px + env(safe-area-inset-top));left:5px;right:5px;justify-content:center;flex-wrap:wrap;gap:4px;z-index:5}
+  #cbar button{min-height:38px;padding:7px 10px;font-size:11px}
+  .dock{padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .strip{gap:4px;align-items:stretch}
+  #supBox{width:58px;padding:3px 2px}
+  #supBox b{font-size:20px}
+  #sel{height:104px;min-height:104px;padding:5px;overflow:auto;overscroll-behavior:contain}
+  #sel .nm{white-space:normal;overflow:visible;font-size:11px;line-height:1.25}
+  #sel .wp{white-space:normal;overflow:visible;max-height:28px;line-height:1.25;font-size:9px}
+  #sel .acts{display:flex;flex-wrap:wrap;overflow:visible;gap:4px;margin-top:5px}
+  #sel .acts button{min-height:34px;padding:5px 7px;font-size:10px}
+  #side2{width:58px;gap:4px}
+  #side2 button{min-height:46px;font-size:10px;padding:4px 2px}
+  .cards{gap:4px}
+  .card{flex:0 0 58px;height:68px}
+  .card canvas{height:39px}
+}
+@media(max-width:390px){
+  #info>span:last-child{justify-content:space-between}
+  #cbar{top:calc(150px + env(safe-area-inset-top))}
+  #sel{height:112px;min-height:112px}
+  #side2{width:54px}
+}
+@media(max-width:640px){
+  body:has(#hud[style*="display: block"]) .languageToggle{
+    top:auto;bottom:calc(112px + env(safe-area-inset-bottom));right:8px;
+    min-width:40px;min-height:38px;padding:7px 9px;z-index:8;
+  }
+}

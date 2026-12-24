@@ -185,6 +185,7 @@ const KINDS={rifle:{cost:100,cd:5},mg:{cost:120,cd:8},eng:{cost:110,cd:10},at:{c
 const KEYS=Object.keys(KINDS);
 const COVER={trench:{n:"Trench",dmg:.3,acc:1.15},bags:{n:"Sandbags",dmg:.45,acc:1.12},wall:{n:"Ruined wall",dmg:.5,acc:1.08},ruin:{n:"Collapsed building",dmg:.48,acc:1.1},logs:{n:"Log barricade",dmg:.55,acc:1.08},crater:{n:"Shell crater",dmg:.65,acc:1},teeth:{n:"Concrete blocks",dmg:.55,acc:1.05}};
 const unitName=(S,k)=>KINDS[k].armor?S.veh[k][1]:S[k][0];
+const unitDisplayName=(S,k)=>{const zh={rifle:"步槍班",mg:"重機槍組",eng:"戰鬥工兵組",at:"反裝甲組",drone:"無人機組",sniper:"偵察／狙擊組",ifv:"步兵戰車",tank:"主戰車"};return uiText(unitName(S,k),zh[k]||unitName(S,k))};
 const THEATRES={
  donbas:{name:"Eastern Ukraine",sub:"Trenches, mud and a ruined village",sides:["ua","ru"],brief:"Russia launched its full-scale invasion of Ukraine on 24 February 2022. Drones, artillery, mines and trench lines now shape much of the front. This battle and map are fictional."},
  taiwan:{name:"Taiwan coast",sub:"Hypothetical beach landing",sides:["tw","cn"],brief:"HYPOTHETICAL. China has not invaded Taiwan. China claims the island; Taiwan governs itself. This imagines an amphibious landing against beach defences."}};
@@ -379,7 +380,7 @@ function start(){const T=THEATRES[pick.theatre],mode=pick.mode,me=mode==="pvp"?0
  toast(mode==="defend"?"MAN THE TRENCHES":"FIGHT!");
  try{ac=ac||new AudioContext();ac.resume()}catch(e){}}
 function deck(p,el){el.innerHTML="";const P=G.P[p],list=[];
- (G.camp?G.M.units.concat(G.bmd?["ifv"]:[]):KEYS).forEach(k=>{if(!G.camp&&KINDS[k].price&&!save.own.includes(k)&&G.mode!=="pvp")return;list.push({k,name:unitName(P.D,k),cost:G.camp&&k==="ifv"?0:KINDS[k].cost})});
+ (G.camp?G.M.units.concat(G.bmd?["ifv"]:[]):KEYS).forEach(k=>{if(!G.camp&&KINDS[k].price&&!save.own.includes(k)&&G.mode!=="pvp")return;list.push({k,name:unitDisplayName(P.D,k),cost:G.camp&&k==="ifv"?0:KINDS[k].cost})});
  P.D.fire.forEach((n,i)=>(!G.camp||G.M.fires.includes(i))&&list.push({k:"fire"+i,name:n,cost:i?350:220}));
  for(const c of list){const b=document.createElement("button");b.className="card";b.title=c.name;b.appendChild(icon(G.camp&&c.k==="ifv"?"ru":P.key,c.k,80,46));b.insertAdjacentHTML("beforeend","<span>"+c.name+"</span><em>"+c.cost+"</em><u></u>");
   b.onclick=()=>{G.armed[p]=G.armed[p]===c.k?null:c.k;if(G.armed[p])toast(c.k[0]==="f"?"TAP THE TARGET":"TAP A LANE",900)};el.appendChild(b);c.el=b}
@@ -598,30 +599,33 @@ const UNIT_UPGRADES={
 };
 function panel(){const el=$("sel");if(!G)return;const u=G.U.find(u=>u.id===G.sel);el.innerHTML="";
  const div=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;el.appendChild(d);return d};
- if(!u){div("nm","Select a squad");div("wp","Tap a squad to see its weapons and give orders.");return}
- const P=G.P[u.p];div("nm",unitName(P.D,u.k)+(u.cover?" · "+COVER[u.cover.type].n:u.dig?" · Digging":u.lay?" · Laying mines":""));
- div("wp",u.K.armor?"Main gun + coaxial machine gun":u.m.map(m=>m.label).join(" · "));
+ if(!u){div("nm",uiText("Select a squad","選擇部隊"));div("wp",uiText("Tap a squad to see its weapons and give orders.","點選部隊以查看裝備及下達命令"));return}
+ const P=G.P[u.p],names={rifle:["Infantry squad","步槍班"],mg:["Heavy gun team","重機槍組"],eng:["Sapper section","戰鬥工兵組"],at:["Javelin team","標槍反裝甲組"],drone:["FPV crew","FPV 無人機組"],sniper:["Sniper pair","狙擊手組"],ifv:["Infantry fighting vehicle","步兵戰車"],tank:["Main battle tank","主戰車"]},coverNames={trench:["Trench","戰壕"],bags:["Sandbags","沙包掩體"],wall:["Ruined wall","殘垣牆壁"],ruin:["Collapsed building","倒塌建築"],logs:["Log barricade","木材路障"],crater:["Shell crater","彈坑"],teeth:["Concrete blocks","混凝土障礙物"]};
+ const base=names[u.k]?uiText(...names[u.k]):unitName(P.D,u.k),cover=u.cover?(coverNames[u.cover.type]?uiText(...coverNames[u.cover.type]):COVER[u.cover.type].n):"";
+ div("nm",base+(cover?" · "+cover:u.dig?" · "+uiText("Digging","挖掘陣地中"):u.lay?" · "+uiText("Laying mines","佈設地雷中"):""));
+ div("wp",u.K.armor?uiText("Main gun + coaxial machine gun","主炮＋同軸機槍"):u.m.map(m=>m.label).join(" · "));
  const a=div("acts",""),btn=(t,f,on,off)=>{const b=document.createElement("button");b.textContent=t;if(on)b.className="on";if(off)b.disabled=true;b.onclick=f;a.appendChild(b)};
- btn("▶ Go",()=>advance(u),!u.cover&&u.order==="adv"&&!u.charge);
- btn("■ Hold",()=>{u.order="hold";u.retreatX=null;u.retreatCover=null;panel()},u.order==="hold"&&!u.dig&&!u.lay);
- if(!u.K.armor){btn("⛏ Dig",()=>{startDig(u);if(G.camp&&G.deploy)instantWork(u);panel()},!!u.dig,!!u.cover);
-  if(u.k==="eng")btn("✸ Mines "+u.mines,()=>{startMines(u);if(G.camp&&G.deploy)instantWork(u);panel()},!!u.lay,!u.mines);
-  btn("» Charge",()=>{u.charge=!u.charge;if(u.charge)advance(u);else panel()},u.charge);
-  if(u.k==="rifle"&&P.up.rifleSmoke){btn("▧ SMOKE",()=>{if((u.smokeCd||0)>0)return;u.smokeCd=45;const x=clamp(u.x+P.dir*5,4,LEN-4),y=LANES[u.lane];G.smokeZones=G.smokeZones||[];G.smokeZones.push({x,y,r:7,t:16});for(let n=0;n<18;n++)smoke(x+(R()-.5)*5,y+(R()-.5)*2,.2+R()*1.8,2+R()*2,4+R()*4,"#77766c",.6);toast("SMOKE DEPLOYED",1100);panel()},false,(u.smokeCd||0)>0)}
+ btn(uiText("▶ Go","▶ 前進"),()=>advance(u),!u.cover&&u.order==="adv"&&!u.charge);
+ btn(uiText("■ Hold","■ 堅守"),()=>{u.order="hold";u.retreatX=null;u.retreatCover=null;panel()},u.order==="hold"&&!u.dig&&!u.lay);
+ if(!u.K.armor){btn(uiText("⛏ Dig","⛏ 挖掘"),()=>{startDig(u);if(G.camp&&G.deploy)instantWork(u);panel()},!!u.dig,!!u.cover);
+  if(u.k==="eng")btn(uiText("✸ Mines ","✸ 地雷 ")+u.mines,()=>{startMines(u);if(G.camp&&G.deploy)instantWork(u);panel()},!!u.lay,!u.mines);
+  btn(uiText("» Charge","» 衝鋒"),()=>{u.charge=!u.charge;if(u.charge)advance(u);else panel()},u.charge);
+  if(u.k==="rifle"&&P.up.rifleSmoke){btn(uiText("▧ SMOKE","▧ 煙霧彈"),()=>{if((u.smokeCd||0)>0)return;u.smokeCd=45;const x=clamp(u.x+P.dir*5,4,LEN-4),y=LANES[u.lane];G.smokeZones=G.smokeZones||[];G.smokeZones.push({x,y,r:7,t:16});for(let n=0;n<18;n++)smoke(x+(R()-.5)*5,y+(R()-.5)*2,.2+R()*1.8,2+R()*2,4+R()*4,"#77766c",.6);toast(uiText("SMOKE DEPLOYED","已施放煙霧彈"),1100);panel()},false,(u.smokeCd||0)>0)}
  }
- btn("↙ RETREAT",()=>{cancelWork(u);const dir=P.dir;const lines=G.covers.filter(c=>c.lane===u.lane&&c.x*dir<u.x*dir-1).sort((a,b)=>(a.x-b.x)*dir);const line=lines[0]||null;u.cover=null;u.skip.clear();u.charge=false;u.retreatCover=line;u.retreatX=line?line.x-dir*(line.type==="trench"?.1:1.7):(dir>0?8:LEN-8);u.order="retreat";panel()},u.order==="retreat")}
+ btn(uiText("↙ RETREAT","↙ 撤退"),()=>{cancelWork(u);const dir=P.dir;const lines=G.covers.filter(c=>c.lane===u.lane&&c.x*dir<u.x*dir-1).sort((a,b)=>(a.x-b.x)*dir);const line=lines[0]||null;u.cover=null;u.skip.clear();u.charge=false;u.retreatCover=line;u.retreatX=line?line.x-dir*(line.type==="trench"?.1:1.7):(dir>0?8:LEN-8);u.order="retreat";panel()},u.order==="retreat");
+}
 function upgrades(){const el=$("upg"),P=G.P[G.me];el.innerHTML="";
- const head=document.createElement("div");head.className="upgradeHead";head.innerHTML='<b>FORCE DEVELOPMENT</b><span>AVAILABLE COMMAND POINTS: '+P.pts+'</span>';el.appendChild(head);
+ const head=document.createElement("div");head.className="upgradeHead";head.innerHTML='<b>'+uiText("FORCE DEVELOPMENT","部隊發展")+'</b><span>'+uiText("AVAILABLE COMMAND POINTS: ","可用指揮點數：")+P.pts+'</span>';el.appendChild(head);
  const grid=document.createElement("div");grid.className="upgradeGrid";el.appendChild(grid);
  const group=(title,sub)=>{const box=document.createElement("section");box.className="upgradeGroup";box.innerHTML='<h3>'+title+'</h3><p>'+sub+'</p>';grid.appendChild(box);return box};
- const field=group("FIELD UPGRADES","Force-wide logistics, morale and defensive capability");
- const units=group("UNIT UPGRADES","Specialist equipment and combat performance by unit type");
+ const field=group(uiText("FIELD UPGRADES","全軍升級"),uiText("Force-wide logistics, morale and defensive capability","改善全軍後勤、士氣及防禦能力"));
+ const units=group(uiText("UNIT UPGRADES","單位升級"),uiText("Specialist equipment and combat performance by unit type","按兵種強化專用裝備及作戰能力"));
  const add=(box,k,o,isField)=>{const b=document.createElement("button");b.className="upgradeCard"+(P.up[k]?" purchased":"");b.disabled=!P.pts||!!P.up[k]||P.pts<o.cost;
  b.innerHTML='<span class="upgradeName">'+o.name+'</span><span class="upgradeDesc">'+o.desc+'</span><span class="upgradeMeta">'+(isField?"FORCE-WIDE":o.unit)+' · COST '+o.cost+'</span><span class="upgradeState">'+(P.up[k]?"INSTALLED":"PURCHASE")+'</span>';
  b.onclick=()=>{if(P.pts<o.cost||P.up[k])return;P.pts-=o.cost;if(isField)o.apply(P);else P.up[k]=1;upgrades();hud()};box.appendChild(b)};
  Object.entries(FIELD_UPGRADES).forEach(([k,o])=>add(field,k,o,true));
  Object.entries(UNIT_UPGRADES).forEach(([k,o])=>add(units,k,o,false));
- const close=document.createElement("button");close.className="upgradeClose";close.textContent="RETURN TO BATTLE";close.onclick=()=>{el.style.display="none"};el.appendChild(close);
+ const close=document.createElement("button");close.className="upgradeClose";close.textContent=uiText("RETURN TO BATTLE","返回戰場");close.onclick=()=>{el.style.display="none"};el.appendChild(close);
  el.style.display="grid"}
 /* ---------- render ---------- */
 function arc(s,k){return s.z0*(1-k)+1.2*k+(s.k==="fpv"?Math.sin(k*3.14)*9:s.k==="gl"?Math.sin(k*3.14)*4:s.k==="missile"?Math.sin(k*3.14)*5:0)}
@@ -735,7 +739,7 @@ function updateBattleIntel(){
  set("intelPosture",u?(unitName(G.P[u.p].D,u.k)+" · "+order+" · LANE "+(u.lane+1)):order);
 }
 function hud(){const P=G.P[G.me];$("m1").style.width=clamp(G.P[0].morale,0,100)+"%";$("m2").style.width=clamp(G.P[1].morale,0,100)+"%";
- $("sup").textContent=P.sup|0;$("inc").textContent="+"+(G.camp?G.M.inc:Math.round(15*(P.up.supply?1.25:1)))+"/s";$("upBtn").textContent="★ "+P.pts+" Upgrade";$("upBtn").classList.toggle("on",P.pts>0);
+ $("sup").textContent=P.sup|0;$("inc").textContent="+"+(G.camp?G.M.inc:Math.round(15*(P.up.supply?1.25:1)))+"/s";$("upBtn").textContent="★ "+P.pts+" "+uiText("Upgrade","升級");$("upBtn").classList.toggle("on",P.pts>0);
  $("stat").textContent=G.mode==="pvp"?"P1 "+(G.P[0].sup|0)+" · P2 "+(G.P[1].sup|0):G.mode==="defend"?(G.counter?"COUNTER-ATTACK":"Wave "+G.wave+"/5"+(G.wave<5?" · next "+Math.ceil(G.waveT)+"s":"")):"Skirmish";
  if(G.camp){const i=G.M.id;$("stat").textContent=G.deploy?uiText("DEPLOYMENT","佈防中"):i===0?uiText("WAVE ","第 ")+G.wave+"/4":i===1?uiText("OBJECTIVES ","據點 ")+G.flags.filter(f=>f.p>=1).length+"/3 · "+uiText("COLUMN ","縱隊 ")+(G.limit/60|0)+":"+String((G.limit%60)|0).padStart(2,"0"):uiText("ENEMY UNITS ","殘敵 ")+G.U.filter(u=>u.p===1).length;const k=G.wave+"|"+G.helis.length+"|"+G.deploy;if(k!==G.ck){G.ck=k;cbar()}}
  if(G.cas.length){const n=G.cas.filter(c=>c.p===G.me).length;if(n&&G.mode!=="pvp")$("stat").textContent+=" · ✚ "+n+" down"}

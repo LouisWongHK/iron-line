@@ -253,7 +253,7 @@ function explode(x,y,r,big){cam.shake=Math.max(cam.shake,r*(big?2.4:.9));snd(big
  for(let i=0;i<r*2.4;i++)smoke(x+(R()-.5)*r,y,.5+R()*r*.6,r*(.4+R()*.5),1.6+R()*2.4,i%3?"#33302a":"#6b604a",1+R()*2);
  for(let i=0;i<r*8;i++)G.fx.push({type:"dirt",x,y:y+(R()-.5),z:.2,vx:(R()-.5)*r*5,vz:4+R()*r*4,t:.6+R()*.8,s:.1+R()*.25});
  G.fx.push({type:"flash",x,y,t:.14,max:.14,s:r*2.2});
- if(r>=2.4){const s={x,y,r:r*.62};G.scars.push(s);if(G.scars.length>60)G.scars.shift();if(bgx)crater(bgx,x,y,s.r)}}
+ if(r>=2.4){const s={x,y,r:r*.62};G.scars.push(s);if(G.scars.length>60)G.scars.shift();if(bgx)crater(bgx,x,y,s.r,S)}}
 function award(p,xp,sup){const P=G.P[p];P.xp+=xp;P.sup+=sup;while(P.xp>=45){P.xp-=45;P.pts++;if(p===G.me)toast("UPGRADE READY ★",1000)}}
 function hurt(u,m,d,by,kind){if(m.hp<=0)return;const armor=!!m.veh;if(!armor){if(u.cover)d*=COVER[u.cover.type].dmg*(G.P[u.p].up.cover?.75:1);else if((m.pin||0)>55&&!m.moving)d*=.75}
  const raw=d;m.hp-=d;m.hit=.12;if(m.hp>0)return;const P=G.P[u.p];award(by,armor?40:4,armor?80:7);if(m.res){const c=m.res;c.r=null;c.stage=null;m.res=null}
@@ -410,7 +410,7 @@ function talk(text,x){const S2=window.speechSynthesis;if(mute||!ac||!S2||!G||G.t
 /* ---------- casualties ---------- */
 const BLEED=[100,62,36];
 function fallBody(f,x,y,dir,t=150){G.fx.push({type:"body",fac:f,x,y,dir,t,fall:0});const b=G.fx.filter(q=>q.type==="body");if(b.length>90)b[0].t=0;blood(x,y,1)}
-function blood(x,y,s){if(!bgx)return;const r={x,y,s};G.blood.push(r);if(G.blood.length>260)G.blood.shift();stain(bgx,r)}
+function blood(x,y,s){if(!bgx)return;const r={x,y,s};G.blood.push(r);if(G.blood.length>260)G.blood.shift();stain(bgx,r,S)}
 function down(u,m){const P=G.P[u.p],wounds=(m.wounds||0)+1;m.res=null;
  const c={m:Object.assign(m,{hp:0,wounds,pin:0,moving:false}),p:u.p,uid:u.id,k:u.k,fac:P.key,dir:P.dir,x:m.x,y:m.y,bleed:BLEED[wounds-1],r:null,stage:null,t:0,age:0,cryT:2+R()*2,state:"down",seed:R()*9};
  G.cas.push(c);blood(c.x,c.y,.9);const l=pickLine("hit");say(c,l,1.8);cry(c.x,false,true)}

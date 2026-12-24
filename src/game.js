@@ -370,7 +370,7 @@ function bot(dt){const e=1-G.me,P=G.P[e];
   const local=G.U.filter(u=>u.p===G.me&&u.lane===lane),armour=local.some(u=>u.K.armor);
   const infantry=local.reduce((n,u)=>n+(u.K.armor?0:u.m.length),0),r=R();
   const enemyArmour=G.U.filter(u=>u.p===e&&u.K.armor).length;
-  if(G.t>28&&enemyArmour<(G.aiLevel>=2?2:1)&&r<tendency.armour)return r<R()*.62?"ifv":"tank";
+  if(G.t>28&&enemyArmour<(G.aiLevel>=2?2:1)&&r<tendency.armour)return R()<.62?"ifv":"tank";
   // Counter the actual lane threat instead of reacting to armour elsewhere.
   if(armour&&r<.48)return r<.34?"atgm":"drone";
   if(infantry>=10&&r<.28)return "mg";

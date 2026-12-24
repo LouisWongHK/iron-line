@@ -39,3 +39,10 @@ The manifest is inert by default. The loader records enabled entries but does no
 - `src/dynamic-effects-renderer.js` draws drones, projectiles, falling bombs, smoke puffs, dirt particles and muzzle/explosion flashes.
 - The game passes the canvas context and drawing helpers explicitly; the module does not update simulation state.
 - Simulation and particle lifetime updates remain in `src/game.js` so gameplay timing and balance are unchanged.
+
+
+### Dynamic effects viewport culling
+
+- The dynamic effects renderer skips off-screen drones, projectile trails, falling bombs, smoke puffs, dirt particles and flashes before issuing Canvas draw calls.
+- Projectile segments use viewport intersection checks so a trail crossing the screen is retained even when both endpoints lie outside the viewport.
+- Culling is visual-only: simulation state, timers, particle cleanup and combat resolution are unchanged.

@@ -117,3 +117,17 @@ button{min-height:38px}
 
 /* Large rally callout; ordinary chatter stays in-world above the soldier. */
 #toast.assault{left:5%;right:5%;top:34%;padding:18px 14px;background:#111a;border:2px solid #d5b85e;box-shadow:0 5px 24px #000b;border-radius:4px;color:#f7e8b2;font:900 clamp(25px,6vw,42px)/1.15 Impact,sans-serif;letter-spacing:2px;text-align:center;text-shadow:0 2px 4px #000;white-space:pre-wrap;}
+
+/* v0.7.5 — persistent barracks and unit development */
+.barracksPanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 26px}
+.barracksTop{grid-column:1/-1;padding:14px;border:1px solid #9c8750;background:linear-gradient(120deg,#34382b,#171d18);display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+.barracksTop small{display:block;color:#d0b66b;font-size:10px;letter-spacing:2px}.barracksTop b{font:900 19px Impact,sans-serif;color:#f0d58a}.barracksTop p{grid-column:1/-1;margin:0;color:#bdb79d;font-size:12px;line-height:1.5}
+.barracksUnit{min-width:0;padding:12px;background:linear-gradient(145deg,#272d24,#141a16);border:1px solid #776e4d;box-shadow:0 6px 18px #0006}
+.barracksUnit header{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #ffffff20;padding-bottom:8px}
+.barracksUnit header small{font-size:9px;letter-spacing:1.5px;color:#a99a69}.barracksUnit h3{margin:3px 0 0;color:#f0e6c7;font:900 17px Impact,sans-serif;letter-spacing:.8px}.barracksUnit header strong{font:900 19px Impact,sans-serif;color:#e5c46d;white-space:nowrap}
+.unitXp{display:grid;grid-template-columns:1fr auto;gap:4px;margin:9px 0;color:#bcb59b;font-size:10px}.unitXp i{grid-column:1/-1;height:5px;background:#080b09;border:1px solid #55513b}.unitXp i b{display:block;height:100%;background:#c6a653}
+.barracksUpgrades{display:grid;gap:6px;margin-top:8px}.barracksUpgrade{display:grid;gap:3px;text-align:left;padding:8px;background:#30372c;border:1px solid #716b4c;color:#eee5c9;min-height:58px;touch-action:manipulation}
+.barracksUpgrade b{font-size:11px}.barracksUpgrade small{font-size:10px;color:#bcb69e;line-height:1.35}.barracksUpgrade em{font-style:normal;font-size:9px;color:#e3c46c;letter-spacing:.8px}
+.barracksUpgrade:disabled{opacity:.48}.barracksUpgrade.owned{border-color:#8da56c;background:#253425}.barracksUpgrade.owned em{color:#a9cf8b}
+.serviceArchive{margin:28px 0 16px;padding-top:16px;border-top:1px solid #a18c5266}.serviceArchive h2{font:900 17px Impact,sans-serif;letter-spacing:1.3px;color:#dfc16f}.serviceArchive .rosterPanel{padding:10px;background:#151a16;border:1px solid #ffffff1c}
+@media(max-width:650px){.barracksPanel{grid-template-columns:1fr}.barracksTop{grid-template-columns:1fr}.barracksTop p{grid-column:1}.barracksUnit{padding:10px}}

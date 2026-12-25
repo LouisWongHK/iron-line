@@ -461,7 +461,7 @@ function down(u,m){const P=G.P[u.p],wounds=(m.wounds||0)+1;m.res=null;if(!m.woun
  G.cas.push(c);blood(c.x,c.y,.9);const l=pickLine("hit");say(c,l,1.8);cry(c.x,false,true)}
 function release(c){if(c.r){c.r.res=null;c.r=null}c.stage=null}
 function dies(c,quiet){release(c);c.gone=true;G.P[c.p].morale-=.55;if(!c.kiaLogged){c.kiaLogged=true;if(G.stats?.[c.p])G.stats[c.p].kia++;if(c.killer?.combatStats)c.killer.combatStats.kills++}fallBody(c.fac,c.x,c.y,c.dir);if(!quiet)cry(c.x,true)}
-const findRescuer=c=>{let best=null,bd=46;for(const u of G.U){if(u.p!==c.p||u.K.armor)continue;for(const m of u.m){if(m.hp<=0||m.res||(m.pin||0)>78||m.s==="remote")continue;const d=Math.hypot(m.x-c.x,m.y-c.y)+(u.id===c.uid?0:4)+(u.k==="eng"?2:0);if(d<bd){bd=d;best=m}}}return best};
+let findRescuer=c=>{let best=null,bd=46;for(const u of G.U){if(u.p!==c.p||u.K.armor)continue;for(const m of u.m){if(m.hp<=0||m.res||(m.pin||0)>78||m.s==="remote")continue;const d=Math.hypot(m.x-c.x,m.y-c.y)+(u.id===c.uid?0:4)+(u.k==="eng"?2:0);if(d<bd){bd=d;best=m}}}return best};
 function safeSpot(c){let best=null,bd=22;for(const cv2 of G.covers){const back=(c.x-cv2.x)*c.dir;if(back<-2)continue;const d=Math.hypot(cv2.x-c.x,(LANES[cv2.lane]-c.y)*.7);if(d<bd){bd=d;best=cv2}}
  return best?{x:best.x-c.dir*(best.type==="trench"?.1:1.7),y:c.y+clamp(LANES[best.lane]-c.y,-4,4),cover:best}:{x:c.x-c.dir*14,y:c.y,cover:null}}
 function stepTo(o,x,y,sp,dt){const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy);if(d<.01)return true;const k=Math.min(1,sp*dt/d);o.x+=dx*k;o.y+=dy*k;return d<.5}

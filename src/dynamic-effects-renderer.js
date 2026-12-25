@@ -13,6 +13,7 @@
    for(const f of G.fx){if(f.type==="puff"){const s=f.s*U*1.5,k=f.t/f.max,x=sx(f.x),y=sy(f.y)-f.z*U;if(!visible(x,y,s))continue;cx.globalAlpha=f.fire?Math.min(1,k*1.8):Math.min(.85,k*1.3);if(f.fire)cx.globalCompositeOperation="lighter";cx.drawImage(puff(f.col),x-s,y-s,s*2,s*2);cx.globalAlpha=1;cx.globalCompositeOperation="source-over"}
     else if(f.type==="dirt"){cx.fillStyle="#2a2114";const s=f.s*U,x=sx(f.x),y=sy(f.y)-f.z*U;if(visible(x,y,s))cx.fillRect(x,y,s,s)}
     else if(f.type==="flash"){const s=f.s*U,x=sx(f.x),y=sy(f.y)-U;if(!visible(x,y,s))continue;const g=cx.createRadialGradient(x,y,1,x,y,s);g.addColorStop(0,"#fff5c8");g.addColorStop(.4,"#ff9a2a88");g.addColorStop(1,"#ff6a0000");cx.globalAlpha=f.t/f.max;cx.globalCompositeOperation="lighter";cx.fillStyle=g;cx.fillRect(x-s,y-s,s*2,s*2);cx.globalAlpha=1;cx.globalCompositeOperation="source-over"}}
+  window.IRON_LINE_VFX?.draw({cx,sx,sy,U,W,H});
   
  }
  window.IRON_LINE_DYNAMIC_EFFECTS={draw};

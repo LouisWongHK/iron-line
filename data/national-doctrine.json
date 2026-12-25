@@ -138,7 +138,7 @@
         "cost": 220,
         "effect": "Periodic free light-infantry reinforcement"
       },
-      "support": "Small limited mortar pattern"
+      "support": "Limited mortar and short-range rocket patterns"
     },
     "ir": {
       "name": "Iran",

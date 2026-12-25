@@ -1002,8 +1002,8 @@ function tap(px,py){const wx=(px-W/2)/S+cam.x,wy=(py-TOP)/S+cam.y;$("upg").style
   if(k[0]==="f"){if(fireSupport(p,+k[4],clamp(wx,0,LEN),clamp(wy,2,DEPTH-1)))G.armed[p]=null;else toast("NOT READY",700)}
   else{const lane=LANES.reduce((b,y,i)=>Math.abs(y-wy)<Math.abs(LANES[b]-wy)?i:b,0);if(spawn(p,k,lane,false)){if(G.camp&&k==="ifv")G.bmd=false;G.armed[p]=null}else toast("NEED SUPPLY OR COOLDOWN",800)}
   return}
- const chev=(G.hot||[]).find(h=>Math.hypot(h.x-px,h.y-py)<18);if(chev){if(!G.pause)advance(chev.u);return}
- let hit=null,bd=30;for(const u of G.U){if(u.p!==G.me&&G.mode!=="pvp")continue;for(const m of u.m){const d=m.veh?Math.hypot(Math.max(0,Math.abs(sx(m.x)-px)-VEH[m.veh].hull*.5*PPM*S),sy(m.y)-1.4*PPM*S-py):Math.hypot(sx(m.x)-px,sy(m.y)-U*2-py);if(d<bd){bd=d;hit=u}}}
+ const chev=(G.hot||[]).find(h=>Math.hypot(h.x-px,h.y-py)<18&&!(G.mode==="duo"&&h.u?.aiControlled));if(chev){if(!G.pause)advance(chev.u);return}
+ let hit=null,bd=30;for(const u of G.U){if(u.p!==G.me&&G.mode!=="pvp")continue;if(G.mode==="duo"&&u.aiControlled)continue;for(const m of u.m){const d=m.veh?Math.hypot(Math.max(0,Math.abs(sx(m.x)-px)-VEH[m.veh].hull*.5*PPM*S),sy(m.y)-1.4*PPM*S-py):Math.hypot(sx(m.x)-px,sy(m.y)-U*2-py);if(d<bd){bd=d;hit=u}}}
  G.sel=hit?hit.id:null;panel();if(hit&&hit.p===0&&G.camp)fieldGuideEvent("select")}
 mini.onpointerdown=e=>{const r=mini.getBoundingClientRect();cam.x=clampCam((e.clientX-r.left)/r.width*LEN)};
 addEventListener("keydown",e=>{if(!G)return;if(e.key==="ArrowLeft")cam.x=clampCam(cam.x-4);if(e.key==="ArrowRight")cam.x=clampCam(cam.x+4);if(e.key==="+"||e.key==="=")setZoom(zoom*1.15);if(e.key==="-")setZoom(zoom/1.15)});
@@ -1011,7 +1011,7 @@ $("zIn").onclick=()=>setZoom(zoom*1.2);$("zOut").onclick=()=>setZoom(zoom/1.2);
 $("start").onclick=()=>{$("cbar").style.display="none";start()};$("pause").onclick=()=>{G.pause=!G.pause;$("pause").textContent=G.pause?"Resume":"Pause"};
 $("snd").onclick=()=>{mute=!mute;window.IRON_LINE_AUDIO?.setMuted(mute);$("snd").textContent=mute?"Muted":"Sound"};
 $("upBtn").onclick=()=>{$("upg").style.display==="flex"?$("upg").style.display="none":upgrades()};
-$("allBtn").onclick=()=>{for(const u of G.U)if(u.p===G.me){if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";cancelWork(u)}panel();voiceSay(G.me,"assault");};
+$("allBtn").onclick=()=>{for(const u of G.U)if(u.p===G.me&&!(G.mode==="duo"&&u.aiControlled)){if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";cancelWork(u)}panel();voiceSay(G.me,"assault");};
 $("quit").onclick=$("again").onclick=()=>{G=null;hideUnitTip();$("cbar").style.display="none";$("cend").innerHTML="";window.IRON_LINE_AUDIO?.setMuted(false);$("hud").style.display="none";$("end").style.display="none";showScreen("mainMenu")};
 let last=0,hudT=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;

@@ -108,7 +108,7 @@
         team:m.fireteam||"alpha", traits:m.traits||{}
       };
     });
-    const signature = JSON.stringify([u.id,u.stance,u.fire,roster,u.teamAI?.mode,u.rescueTask,members,collapsed]);
+    const signature = JSON.stringify([u.id,u.stance,u.fire,roster,u.teamAI?.mode,u.boundingAI,u.rescueTask,members,collapsed]);
     if (signature === lastSignature) return;
     lastSignature = signature;
     card.replaceChildren();
@@ -117,7 +117,7 @@
     const title = document.createElement("strong");
     title.textContent = "SQUAD STATUS";
     const strength = document.createElement("span");
-    strength.textContent = u.rescueTask ? L("RESCUE IN PROGRESS","救援行動中") : u.m.length+" / "+roster+" PERSONNEL";
+    strength.textContent = u.rescueTask ? L("RESCUE IN PROGRESS","救援行動中") : u.boundingAI ? u.boundingAI.coverTeam.toUpperCase()+" "+L("COVERING · ","掩護 · ")+u.boundingAI.moveTeam.toUpperCase()+" "+L("MOVING","推進") : u.m.length+" / "+roster+" PERSONNEL";
     const toggle = document.createElement("button");
     toggle.type = "button"; toggle.className = "squadCollapse";
     toggle.textContent = collapsed ? "+" : "−";
@@ -139,7 +139,7 @@
       fill.className=m.hp/m.max>.6?"healthy":m.hp/m.max>.3?"wounded":"critical";
       bar.appendChild(fill);
       const team = document.createElement("small"); team.className="squadMemberTeam";
-      team.textContent = (m.traits.experience>=2?"VETERAN":"INFANTRY");
+      team.textContent = u.boundingAI&&u.k==="rifle" ? m.team.toUpperCase()+" · "+(u.boundingAI.coverTeam===m.team?"COVERING":"MOVING")+" · "+(m.traits.experience>=2?"VETERAN":"INFANTRY") : (m.traits.experience>=2?"VETERAN":"INFANTRY");
       const detail = document.createElement("small");
       detail.textContent = m.pin>=55 ? "PINNED · "+m.pose.toUpperCase()
         : m.reload>0 ? "RELOADING · "+m.pose.toUpperCase()

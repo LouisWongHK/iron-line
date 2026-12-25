@@ -134,10 +134,10 @@ function helicopterSprite(frame=0,crashed=false,ppm=1){
 }
 /* vehicles, drawn in metres at true proportions. origin: ground centre, facing right */
 const VEH={leo:{col:"#66704a",hull:7.7,muzzle:[7.1,2.15],top:3.0},t90:{col:"#56603c",hull:6.86,muzzle:[6.15,1.85],top:2.95},
- abrams:{col:"#5f6a45",hull:7.9,muzzle:[5.85,2.05],top:2.95},ztd:{col:"#5b6e62",hull:9.5,muzzle:[5.0,2.35],top:3.1},
+ abrams:{col:"#5f6a45",hull:7.9,muzzle:[5.85,2.05],top:2.95},merkava:{col:"#66704a",hull:7.85,muzzle:[6.0,2.1],top:3.1},namer:{col:"#6d7651",hull:7.9,muzzle:[3.2,2.1],top:3.0},ztd:{col:"#5b6e62",hull:9.5,muzzle:[5.0,2.35],top:3.1},
  bradley:{col:"#69724b",hull:6.55,muzzle:[3.45,2.42],top:3.05},bmp:{col:"#57603f",hull:7.14,muzzle:[4.25,1.88],top:2.45},
  cm34:{col:"#576b42",hull:7.0,muzzle:[3.6,2.62],top:3.2},zbd:{col:"#5d7064",hull:9.5,muzzle:[3.5,2.4],top:3.0},tos:{col:"#5b6241",hull:7.2,muzzle:[5.4,3.1],top:3.25}};
-function vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage=0){const key="v"+type+frame+(flash?1:0)+(wreck?"x":"")+"d"+damage+"@"+ppm;if(spriteCache[key])return spriteCache[key];
+function vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage=0,kitTier=0){const key="v"+type+frame+(flash?1:0)+(wreck?"x":"")+"d"+damage+"k"+kitTier+"@"+ppm;if(spriteCache[key])return spriteCache[key];
  const V=VEH[type],c=mk(16*ppm,5*ppm),g=c.getContext("2d");g.scale(ppm,ppm);g.translate(7,4.8);g.lineJoin="round";g.strokeStyle="#15160e";g.lineWidth=.045;
  const base=V.col,dk="#3b422c",lt="#848a60",black="#1b1b15",P=(a,f)=>poly(g,a,f),box=(x,y,w,h,f)=>P([x,-y,x+w,-y,x+w,-y-h,x,-y-h],f);
  const ln=(x1,y1,x2,y2,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,-y1);g.lineTo(x2,-y2);g.stroke();g.strokeStyle="#15160e";g.lineWidth=.045};
@@ -170,28 +170,28 @@ function vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage=0){const key="v"+ty
   for(let i=0;i<3;i++)P([.25+i*.45,-1.52-i*.02,.66+i*.45,-1.58,.6+i*.42,-2.02+i*.13,.22+i*.42,-2.14+i*.13],i%2?dk:"#49522f");
   sight(-.2,2.24,.42,.34);hatchmg(-1.35,2.22);for(let i=0;i<4;i++)ln(-1.75+i*.18,1.9,-1.62+i*.18,2.12,.09,black);
   for(const x of[-1.75,-.9,.45])ln(x,2.15,x,2.86,.05,black);box(-1.95,2.86,2.75,.09,"#4a4d38");for(let x=-1.85;x<.8;x+=.22)ln(x,2.86,x,2.95,.03,black);ant(-1.85,2.2)}
- else if(type==="abrams"){tracks(-3.5,3.5,7,.33);
+ else if(type==="abrams"||type==="merkava"){tracks(-3.5,3.5,7,.33);
   P([-3.95,-.95,-3.95,-1.7,-2.2,-1.72,-1.9,-1.62,2.3,-1.62,3.95,-1.12,3.7,-.82,-3.8,-.82],base);
   for(let i=0;i<7;i++)box(-3.7+i*1.05,.6,1.02,.66,i%2?base:"#57623f");
   gun(1.7,2.06,5.85,.115);
   P([-3.15,-1.72,-3.2,-2.38,-1.4,-2.5,.55,-2.47,2.05,-2.1,2.15,-1.85,1.6,-1.65,-1.8,-1.65],base);
   P([.55,-2.47,2.05,-2.1,1.55,-1.95,.45,-2.2],lt);
   box(-3.75,1.82,.6,.5,"#4a4f36");for(let i=0;i<4;i++)ln(-3.75+i*.2,1.82,-3.75+i*.2,2.32,.035,black);ln(-3.75,2.32,-3.15,2.32,.05,black);
-  sight(.05,2.47,.55,.34);box(-1.45,2.5,.85,.2,dk);hatchmg(-1.3,2.7);box(-.45,2.5,.12,.5,black);for(let i=0;i<4;i++)ln(.95+i*.15,2.0,1.08+i*.15,2.18,.09,black);ant(-2.8,2.42)}
+  sight(.05,2.47,.55,.34);box(-1.45,2.5,.85,.2,dk);hatchmg(-1.3,2.7);box(-.45,2.5,.12,.5,black);for(let i=0;i<4;i++)ln(.95+i*.15,2.0,1.08+i*.15,2.18,.09,black);ant(-2.8,2.42);if(type==="merkava"){box(-3.85,1.55,1.25,.62,"#6f7750");box(-3.9,2.15,.82,.25,dk);box(1.7,2.25,.7,.4,"#535c3e")}}
  else if(type==="ztd"||type==="zbd"){tracks(-4.0,3.7,6,.33);
   P([-4.75,-.85,-4.75,-1.9,2.7,-1.9,4.3,-1.55,4.75,-1.0,3.8,-.7,-4.6,-.7],base);
   P([3.35,-1.8,4.85,-1.25,4.95,-1.05,4.2,-1.5],lt);for(let i=0;i<6;i++)box(-4.55+i*1.35,.95,1.25,.8,i%2?base:"#53665a");box(-4.7,1.9,1.3,.2,dk);
   if(type==="ztd"){gun(.9,2.35,5.0,.09);P([-1.55,-1.9,-1.75,-2.6,-.5,-2.82,.8,-2.74,1.45,-2.3,1.1,-1.9],base);box(-2.25,2.0,.55,.55,dk);sight(-.3,2.8,.4,.3);hatchmg(-1.2,2.75)}
   else{gun(.6,2.4,3.5,.05,false);P([-1.2,-1.9,-1.25,-2.62,.55,-2.68,1.0,-2.25,.8,-1.9],base);box(-.9,2.66,.95,.22,dk);sight(.1,2.66,.36,.34);box(-1.6,2.25,.6,.22,"#444a32")}
   for(let i=0;i<4;i++)ln(.25+i*.16,2.15,.4+i*.16,2.34,.09,black);ant(-1.3,2.6)}
- else if(type==="bradley"){tracks(-2.95,2.9,6,.3);
+ else if(type==="bradley"||type==="namer"){tracks(-2.95,2.9,6,.3);
   P([-3.27,-.8,-3.27,-2.05,1.25,-2.05,3.27,-1.38,3.2,-1.05,2.8,-.75,-3.15,-.7],base);
   for(let i=0;i<6;i++)box(-3.15+i*1.02,.72,.98,.6,i%2?base:"#5f6843");for(let i=0;i<4;i++)box(-3.0+i*.85,1.38,.8,.6,i%2?"#636d47":base);
   P([1.35,-2.01,3.2,-1.4,3.05,-1.34,1.25,-1.95],lt);box(-3.33,.95,.07,1.0,dk);
   gun(.9,2.42,3.45,.055,false);
   P([-.95,-2.05,-1.0,-2.68,.45,-2.74,1.15,-2.4,.95,-2.05],base);
   box(-1.55,2.25,1.2,.55,"#525a39");for(let i=1;i<3;i++)ln(-1.55,2.25+i*.18,-.35,2.25+i*.18,.035,black);
-  sight(.0,2.72,.4,.3);box(-.8,2.72,.5,.14,dk);ant(-2.9,2.05)}
+  sight(.0,2.72,.4,.3);box(-.8,2.72,.5,.14,dk);ant(-2.9,2.05);if(type==="namer"){box(-3.1,2.0,1.1,.4,"#777c56");box(.7,2.8,.8,.25,dk);sight(1.0,2.8,.35,.28)}}
  else if(type==="bmp"){tracks(-3.2,3.05,6,.32);
   P([-3.57,-.85,-3.5,-1.55,1.7,-1.55,3.6,-1.02,2.9,-.65,-3.4,-.7],base);
   for(let i=0;i<6;i++)box(-3.35+i*1.02,.82,.98,.42,i%2?base:"#4d5636");P([1.8,-1.53,3.45,-1.06,3.3,-1.02,1.7,-1.47],lt);
@@ -212,6 +212,7 @@ function vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage=0){const key="v"+ty
  if(wreck){g.fillStyle="#120d08cc";g.fillRect(-7,-4.8,16,5)}
  g.globalCompositeOperation="source-over";
  // Persistent battle damage follows the vehicle's actual remaining HP.
+ if(!wreck&&kitTier>0){g.save();g.fillStyle="#5e6547";box(-3.0,1.05,.9,.52,"#5e6547");box(-1.9,1.02,.7,.48,"#777653");box(2.55,1.0,.72,.5,"#535a40");ln(-2.8,1.6,-2.6,2.05,.045,"#20251a");if(kitTier>=2){sight(-.7,Math.max(1.8,V.top-.55),.58,.38);box(1.85,1.12,.55,.5,"#6d7150");ln(2.1,1.6,2.25,2.2,.04,"#22271c")}g.restore()}
  if(!wreck&&damage>0){
   g.save();g.globalAlpha=damage===1?.34:.58;g.fillStyle="#17130f";
   g.beginPath();g.ellipse(-1.8,-1.55,1.05,.58,-.28,0,(Math.PI*2));g.fill();

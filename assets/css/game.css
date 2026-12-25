@@ -430,3 +430,29 @@ button{min-height:38px}
 .campaignFaction.selected{border-color:#e2c16c;box-shadow:inset 0 0 0 1px #e2c16c;background:#3a3a27}
 .campaignFaction strong{font:30px/1.2 system-ui,sans-serif}.campaignFaction b{font:900 15px Impact,sans-serif;letter-spacing:.5px}.campaignFaction small{font-size:10px;line-height:1.4;color:#c3bea8}
 @media(max-width:520px){.campaignFactionGrid{grid-template-columns:1fr}.campaignFaction{min-height:90px}}
+
+/* v0.11.0 · Separate Barracks, Remembrance Hall and campaign map filters */
+.manualLink{display:block;margin:4px auto 0;padding:8px 12px;background:transparent;border:1px solid #5c604b;color:#bdb89f;font-size:10px;letter-spacing:1px}
+.barracksFooterNote{margin:0 0 14px;padding:10px 12px;background:#171d17;border-left:3px solid #a18c52;color:#bdb89f;font-size:11px;line-height:1.5}
+.mapFilters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
+.mapFilter{padding:7px 9px;background:#1d231b;border:1px solid #555943;color:#c8c1a5;font-size:9px;font-weight:900;letter-spacing:.8px}
+.mapFilter.on{border-color:var(--amber);background:#3a3523;color:#f0d58a}
+.campaignFactionRoster{display:block!important;margin-top:5px;padding-top:5px;border-top:1px solid #ffffff1a;color:#d4c28c!important;font-size:9px!important;line-height:1.4}
+.remembranceStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 22px}
+.remembranceStat{padding:12px;background:linear-gradient(145deg,#292f25,#151a15);border:1px solid #706747;display:grid;gap:5px}
+.remembranceStat b{font:900 25px Impact,sans-serif;color:#e3c56d}
+.remembranceStat small{font-size:9px;letter-spacing:1px;color:#b8b097}
+.remembranceSection{margin:22px 0;padding-top:14px;border-top:1px solid #a18c5266}
+.remembranceSection h2{margin:0 0 5px;font:900 18px Impact,sans-serif;letter-spacing:1.4px;color:#dfc16f}
+.remembranceSection>p{margin:0 0 12px;color:#aaa78e;font-size:11px;line-height:1.5}
+.remembranceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.remembranceCard{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;background:#171d17;border:1px solid #5c604b}
+.remembranceCard.fallen{border-color:#8b5948;background:linear-gradient(120deg,#2c211e,#171816)}
+.remembranceCard.mvp{border-color:#a18c52;background:linear-gradient(120deg,#34301f,#171816)}
+.remembrancePortrait{flex:none;width:82px;height:52px;object-fit:contain;background:#0c100d;border:1px solid #ffffff18}
+.remembranceCard>div{display:grid;gap:4px;min-width:0}
+.remembranceCard b{color:#e8d9ad;font-size:13px;overflow-wrap:anywhere}
+.remembranceCard small{color:#b8b097;font-size:9px;line-height:1.4}
+.remembranceCard p{margin:0;color:#d1c7a8;font-size:10px}
+.remembranceEmpty{padding:12px;background:#141914;border:1px dashed #5c604b;color:#aaa78e;font-size:11px}
+@media(max-width:650px){.remembranceStats{grid-template-columns:repeat(2,minmax(0,1fr))}.remembranceGrid{grid-template-columns:1fr}.remembranceCard{padding:8px}.remembrancePortrait{width:70px;height:48px}}

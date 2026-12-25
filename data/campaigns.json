@@ -1,6 +1,6 @@
 {
-  "version": "0.10.9",
-  "status": "content-foundation",
+  "version": "0.11.0",
+  "status": "demo-completion",
   "notes": "The Ukraine campaign is set during the 2022–2025 Russo-Ukrainian War and uses documented battles as historical context; the player-led tactical group, individual characters, dialogue and specific mission events are fictionalised. The separate Taiwan campaign is a hypothetical 2030 scenario, not a prediction.",
   "tutorial": {
     "id": "field-school",
@@ -113,25 +113,29 @@
           "title": "Hostomel: Contested Airfield",
           "focus": "Defend a critical airfield perimeter amid an airborne assault; teach deployment, reconnaissance and anti-air response.",
           "historicalNote": "Inspired by the fighting around Antonov Airport; the player-led tactical group and its characters are fictional.",
-          "casualtyStar": "No more than 12 KIA"
+          "casualtyStar": "No more than 12 KIA",
+          "mapId": "hostomel"
         },
         {
           "id": "irpin-line",
           "title": "The Irpin Line",
           "focus": "Secure three crossing approaches in sequence, rotate tired units, use engineers to prepare cover and survive counterattacks before the reinforcement column arrives.",
-          "historicalNote": "A fictional tactical scenario inspired by the defence of the north-western approaches to Kyiv, including the Irpin area. Objectives and unit placements are gameplay abstractions, not a reconstruction of a specific engagement."
+          "historicalNote": "A fictional tactical scenario inspired by the defence of the north-western approaches to Kyiv, including the Irpin area. Objectives and unit placements are gameplay abstractions, not a reconstruction of a specific engagement.",
+          "mapId": "irpin"
         },
         {
           "id": "hostomel-hangars",
           "title": "Hostomel: Hangar Clearance",
           "focus": "A fictionalised night action to clear remaining defenders from the hangar district; limited visibility and scarce supplies test squad coordination.",
-          "historicalNote": "Fictionalised follow-on scenario. It is not presented as a documented historical operation."
+          "historicalNote": "Fictionalised follow-on scenario. It is not presented as a documented historical operation.",
+          "mapId": "hangars"
         },
         {
           "id": "capital-approaches",
           "title": "The Capital Holds",
           "focus": "Protect a withdrawal route, preserve experienced personnel and complete an orderly defensive repositioning.",
-          "historicalNote": "Planned playable stage. A composite scenario reflecting the failed Russian drive on Kyiv and subsequent withdrawal from northern Ukraine."
+          "historicalNote": "Planned playable stage. A composite scenario reflecting the failed Russian drive on Kyiv and subsequent withdrawal from northern Ukraine.",
+          "mapId": "kyiv-outskirts"
         }
       ],
       "setting": "Historical Russo-Ukrainian War, 2022–2025",
@@ -151,19 +155,22 @@
           "id": "industrial-quarter",
           "title": "Sievierodonetsk: Industrial Quarter",
           "focus": "Urban and industrial defence with limited reserves and contested routes.",
-          "historicalNote": "Inspired by the battle for Sievierodonetsk; specific player actions are fictional."
+          "historicalNote": "Inspired by the battle for Sievierodonetsk; specific player actions are fictional.",
+          "mapId": "sievierodonetsk"
         },
         {
           "id": "last-crossings",
           "title": "Lysychansk: The Last Crossings",
           "focus": "Protect evacuation routes while balancing rearguard action and force preservation.",
-          "historicalNote": "A fictionalised scenario based on the final phase of the Ukrainian withdrawal from the Lysychansk area."
+          "historicalNote": "A fictionalised scenario based on the final phase of the Ukrainian withdrawal from the Lysychansk area.",
+          "mapId": "lysychansk-crossings"
         },
         {
           "id": "river-rearguard",
           "title": "Siverskyi Donets: Rearguard",
           "focus": "Conduct a fighting withdrawal and keep specialist teams from being isolated.",
-          "historicalNote": "Composite scenario; not a recreation of a single documented engagement."
+          "historicalNote": "Composite scenario; not a recreation of a single documented engagement.",
+          "mapId": "siverskyi-donets"
         }
       ],
       "setting": "Historical Russo-Ukrainian War, 2022–2025",
@@ -183,19 +190,22 @@
           "id": "kharkiv-breakthrough",
           "title": "Kharkiv: The Breakthrough",
           "focus": "Exploit a changing front, coordinate mobile elements and avoid outrunning supply.",
-          "historicalNote": "Inspired by Ukraine's September 2022 counteroffensive in Kharkiv Oblast."
+          "historicalNote": "Inspired by Ukraine's September 2022 counteroffensive in Kharkiv Oblast.",
+          "mapId": "kharkiv"
         },
         {
           "id": "izyum-road",
           "title": "The Izium Axis",
           "focus": "Secure road junctions and manage a fast-moving operation with incomplete intelligence.",
-          "historicalNote": "A fictional tactical scenario based on the liberation of areas around Izium."
+          "historicalNote": "A fictional tactical scenario based on the liberation of areas around Izium.",
+          "mapId": "izyum-forest-road"
         },
         {
           "id": "kherson-withdrawal",
           "title": "Kherson: Across the River",
           "focus": "Pressure a defensive line, protect crossing infrastructure and manage the risks of a river-bound opponent.",
-          "historicalNote": "Inspired by the Kherson campaign and Russian withdrawal from the city in November 2022."
+          "historicalNote": "Inspired by the Kherson campaign and Russian withdrawal from the city in November 2022.",
+          "mapId": "kherson-riverfront"
         }
       ],
       "setting": "Historical Russo-Ukrainian War, 2022–2025",
@@ -215,19 +225,22 @@
           "id": "bakhmut-approach",
           "title": "Bakhmut: The Approaches",
           "focus": "Defend successive positions, rotate depleted units and decide when to abandon exposed ground.",
-          "historicalNote": "Inspired by the prolonged battle for Bakhmut; the scenario does not depict real named soldiers."
+          "historicalNote": "Inspired by the prolonged battle for Bakhmut; the scenario does not depict real named soldiers.",
+          "mapId": "bakhmut"
         },
         {
           "id": "robotyne-belt",
           "title": "Robotyne: The Defensive Belt",
           "focus": "Navigate layered obstacles, reconnaissance pressure and limited engineering resources.",
-          "historicalNote": "Inspired by the 2023 counteroffensive in Zaporizhzhia Oblast."
+          "historicalNote": "Inspired by the 2023 counteroffensive in Zaporizhzhia Oblast.",
+          "mapId": "robotyne-belt"
         },
         {
           "id": "southern-axis",
           "title": "Orikhiv: The Southern Axis",
           "focus": "Coordinate infantry, engineers and armour against prepared positions; assess costly progress against mission objectives.",
-          "historicalNote": "Composite scenario inspired by the southern counteroffensive."
+          "historicalNote": "Composite scenario inspired by the southern counteroffensive.",
+          "mapId": "orikhiv-fields"
         }
       ],
       "setting": "Historical Russo-Ukrainian War, 2022–2025",
@@ -247,19 +260,22 @@
           "id": "avdiivka",
           "title": "Avdiivka: The Defensive Arc",
           "focus": "Manage a threatened urban salient, dwindling reserves and a controlled withdrawal decision.",
-          "historicalNote": "Inspired by the battle ending with Ukraine's withdrawal from Avdiivka in February 2024."
+          "historicalNote": "Inspired by the battle ending with Ukraine's withdrawal from Avdiivka in February 2024.",
+          "mapId": "avdiivka-urban"
         },
         {
           "id": "kursk-salient",
           "title": "Kursk: The Salient",
           "focus": "A fictionalised cross-border operation focused on reconnaissance, force protection and maintaining supply lines.",
-          "historicalNote": "Inspired by Ukraine's August 2024 incursion into Russia's Kursk region; the scenario compresses events and is not a literal reconstruction."
+          "historicalNote": "Inspired by Ukraine's August 2024 incursion into Russia's Kursk region; the scenario compresses events and is not a literal reconstruction.",
+          "mapId": "kursk-borderland"
         },
         {
           "id": "pokrovsk-line",
           "title": "Pokrovsk: Holding the Line",
           "focus": "Defend a threatened logistics hub with layered positions, drone-era reconnaissance and costly reinforcement choices.",
-          "historicalNote": "A composite 2025 eastern-front scenario drawing on fighting around Pokrovsk and Chasiv Yar; front-line details are simplified."
+          "historicalNote": "A composite 2025 eastern-front scenario drawing on fighting around Pokrovsk and Chasiv Yar; front-line details are simplified.",
+          "mapId": "pokrovsk-railhub"
         }
       ],
       "setting": "Historical Russo-Ukrainian War, 2022–2025",

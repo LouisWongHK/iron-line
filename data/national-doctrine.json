@@ -1,6 +1,6 @@
 {
-  "version": "0.11.8",
-  "note": "All squad sizes, specialist compositions, combat modifiers, facility limits and procurement multipliers are IRON LINE scenario and balance abstractions. They are not claims about universal real-world national establishments or inherent national superiority.",
+  "version": "0.12.0",
+  "note": "All squad sizes, specialist compositions, combat modifiers, facility limits and procurement multipliers are IRON LINE scenario and balance abstractions. They are not claims about universal real-world national establishments or inherent national superiority. Fog of war, faction reconnaissance multipliers and rear-built national facilities are gameplay systems.",
   "factions": {
     "ua": {
       "name": "Ukraine",
@@ -37,6 +37,10 @@
       "specialistTeams": {
         "drone": "5-person FPV section with two drone operators; lower deployment cost supports repeated UAV sorties.",
         "atgm": "Stugna-P is restricted to the dedicated anti-tank guided missile team, not the basic rifle squad."
+      },
+      "reconDoctrine": {
+        "visionMultiplier": 1.22,
+        "description": "Gameplay spotting-radius modifier; specialist teams also have individual vision ranges."
       }
     },
     "ru": {
@@ -75,6 +79,10 @@
       "specialistTeams": {
         "engineer": "6-person assault engineer section; individual soldiers have increased health and damage resistance.",
         "atgm": "Kornet is assigned to the dedicated ATGM team, not the basic motor-rifle squad."
+      },
+      "reconDoctrine": {
+        "visionMultiplier": 1,
+        "description": "Gameplay spotting-radius modifier; specialist teams also have individual vision ranges."
       }
     },
     "tw": {
@@ -113,6 +121,10 @@
       "specialistTeams": {
         "sniperRecon": "4-person elite reconnaissance team with two long-range precision rifles and two spotters.",
         "engineering": "Taiwanese fieldworks build faster and provide stronger cover protection."
+      },
+      "reconDoctrine": {
+        "visionMultiplier": 1.25,
+        "description": "Gameplay spotting-radius modifier; specialist teams also have individual vision ranges."
       }
     },
     "cn": {
@@ -152,6 +164,10 @@
       "specialistTeams": {
         "rpg": "5-person anti-tank rocket team with two PF-89 launchers and three support / security personnel.",
         "atgm": "5-person ATGM team with two HJ-12 launchers and three support / security personnel."
+      },
+      "reconDoctrine": {
+        "visionMultiplier": 1.08,
+        "description": "Gameplay spotting-radius modifier; specialist teams also have individual vision ranges."
       }
     },
     "il": {
@@ -191,6 +207,10 @@
       },
       "specialistTeams": {
         "precision": "Precision and observation bonuses are represented as game mechanics, not a claim of universal individual superiority."
+      },
+      "reconDoctrine": {
+        "visionMultiplier": 1.22,
+        "description": "Gameplay spotting-radius modifier; specialist teams also have individual vision ranges."
       }
     },
     "ps": {
@@ -230,6 +250,10 @@
       },
       "specialistTeams": {
         "lightInfantry": "Small low-cost groups trade range and some combat resilience for low deployment and procurement costs."
+      },
+      "reconDoctrine": {
+        "visionMultiplier": 0.94,
+        "description": "Gameplay spotting-radius modifier; specialist teams also have individual vision ranges."
       }
     },
     "ir": {
@@ -268,6 +292,10 @@
       },
       "specialistTeams": {
         "drone": "5-person unmanned systems team with two drone operators and dedicated support personnel."
+      },
+      "reconDoctrine": {
+        "visionMultiplier": 1.18,
+        "description": "Gameplay spotting-radius modifier; specialist teams also have individual vision ranges."
       }
     },
     "us": {
@@ -312,6 +340,10 @@
       "specialistTeams": {
         "machineGun": "6-person heavy machine-gun section with two M240 machine guns and four assistants / security personnel.",
         "armour": "Armoured vehicles receive increased durability and a procurement discount."
+      },
+      "reconDoctrine": {
+        "visionMultiplier": 1.12,
+        "description": "Gameplay spotting-radius modifier; specialist teams also have individual vision ranges."
       }
     }
   }

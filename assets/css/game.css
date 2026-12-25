@@ -257,12 +257,12 @@ button{min-height:38px}
 @media(max-width:480px){.customBattlePage .pageHead h1{font-size:36px}.customPanel{padding:9px;margin:9px 0}.customPanel .row{grid-template-columns:repeat(2,minmax(0,1fr))}.customSectionHead>span{font-size:20px}}
 
 /* v0.9.1 · campaign-derived map selection and shared after-action reporting */
-.mapChoiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.mapChoice{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;padding:8px;background:#1a2019;border:1px solid #555943;color:var(--ink)}
+.mapChoiceGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:7px}
+.mapChoice{display:flex;flex-direction:column;gap:4px;min-width:0;text-align:left;padding:6px;background:#1a2019;border:1px solid #555943;color:var(--ink)}
 .mapChoice.on{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber);background:#373524}
 .mapChoice b{font-size:13px;letter-spacing:.5px}
 .mapChoice small{font-size:10px;line-height:1.35;color:var(--dim)}
-.mapPreview{width:100%;height:auto;aspect-ratio:10/3;border:1px solid #77745a66;display:block}
+.mapPreview{width:100%;height:auto;aspect-ratio:10/2.2;border:1px solid #77745a66;display:block}
 .combatAAR{margin-top:20px;padding-top:14px;border-top:2px solid #9a8950;text-align:left}
 .combatAAR h3{margin:14px 0 8px;color:#d8bd75;font-size:12px;letter-spacing:2px}
 .aarTableWrap{overflow-x:auto;border:1px solid #69664e;background:#171b15}

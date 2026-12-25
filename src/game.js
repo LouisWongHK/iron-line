@@ -215,8 +215,10 @@ const LEN=260,LANES=[9,21,33],DEPTH=40,X0=-32,X1=LEN+32,PPM=2.05,FRONT=72;
 let G=null,cam={x:30,shake:0},W=0,H=0,DPR=1,S=10,U=10,TOP=0,SKY=0,bg=null,bgx=null,grain=null;
 const cv=$("c"),cx=cv.getContext("2d"),sx=x=>(x-cam.x)*S+W/2,sy=y=>TOP+(y-cam.y)*S;
 let zoom=1,BGS=1;cam.y=0;
+let dockSeen=0;const dockElement=document.querySelector(".dock");
+if(typeof ResizeObserver!=="undefined"&&dockElement){new ResizeObserver(entries=>{const h=entries[0]?.contentRect?.height||dockElement.offsetHeight;if(h&&h!==dockSeen){dockSeen=h;document.documentElement.style.setProperty("--dockH",h+"px");if(G)layout()}}).observe(dockElement)}
 function layout(){DPR=window.IRON_LINE_PERF?.getDpr?.()||Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
- const short=H<520,hud=short?54:(G&&G.mode==="pvp"?160:76),dock=short?84:168;SKY=G&&G.camp?(short?46:112):(short?26:58);TOP=hud+SKY;
+ const short=H<520,hud=short?54:(G&&G.mode==="pvp"?160:76),dockEl=document.querySelector(".dock"),dock=dockEl?.offsetHeight||(short?84:168);document.documentElement.style.setProperty("--dockH",dock+"px");SKY=G&&G.camp?(short?46:112):(short?26:58);TOP=hud+SKY;
  const fit=(H-TOP-dock)/DEPTH;S=Math.min(fit,W/(W>H?84:46))*zoom;const extra=H-TOP-dock-DEPTH*S;if(extra>0){const d=Math.min(90,extra*.5);SKY+=d;TOP+=d}U=S*.82;cam.dock=dock;clampY();if(G){paint();cam.x=clampCam(cam.x)}}
 const viewH=()=>(H-TOP-cam.dock)/S;
 function clampY(){cam.y=clamp(cam.y,0,Math.max(0,DEPTH-viewH()))}
@@ -369,15 +371,51 @@ function start(){const mode=pick.mode,me=0;
  G.P[1].sup=ai.supply;buildMap(pick.theatre);layout();cam.y=0;cam.x=clampCam(FRONT);
  hideScreens();$("end").style.display="none";$("hud").style.display="block";$("upg").style.display="none";$("dock2").style.display=mode==="pvp"?"block":"none";$("pause").textContent="Pause";
  $("n1").textContent=G.P[0].D.short;$("n2").textContent=G.P[1].D.short;drawFlag($("f1"),G.P[0].key);drawFlag($("f2"),G.P[1].key);
- decks=[null,null];deck(0,$("cards"));if(mode==="pvp")deck(1,$("cards2"));panel();
+ decks=[null,null];deck(0,$("cards"));if(mode==="pvp")deck(1,$("cards2"));panel();requestAnimationFrame(()=>layout());
  const tx=G.covers.filter(c=>c.type==="trench");[0,1].forEach(p=>{if(mode==="defend"&&p!==me)return;const c=tx.find(c=>c.lane===1&&(p?c.x>LEN/2:c.x<LEN/2)),startX=c?c.x:(p?LEN-22:22),u=spawn(p,"rifle",1,true,startX);if(c)dig(u,c);u.m.forEach(m=>{const q=slot(u,m,u.m.indexOf(m));m.x=q.x;m.y=q.y})});
  toast(mode==="defend"?"ENDLESS DEFENCE · WAVE 0":"FIGHT!");try{ac=ac||new AudioContext();ac.resume();window.IRON_LINE_AUDIO?.init()}catch(e){}}
-function deck(p,el){el.innerHTML="";const P=G.P[p],list=[];
+/* Warfare-inspired unit picker: portraits, role marks and concise tactical notes. */
+const UNIT_CARD_META={
+ rifle:["Rifle","步槍","Flexible line infantry","全能線列步兵","Heavy armour","重型裝甲","M4 8l8 5 8-5M4 14l8 5 8-5"],
+ assault:["Assault","突擊","Close and mid-range attacks","中近距離突擊","Long-range engagements","遠距離交戰","M4 4l16 16M16 4l4 4-4 4"],
+ recon:["Recon","偵察","Spotting and concealment","偵察與隱蔽","Sustained firefights","持久正面交火","M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"],
+ sf:["Special","特戰","High survivability and discipline","高生存力與戰鬥紀律","High requisition cost","徵召成本較高","M12 2l3 6 7 1-5 5 1 8-6-4-6 4 1-8-5-5 7-1z"],
+ mg:["MG","機槍","Suppressing exposed infantry","壓制暴露步兵","Armoured targets","裝甲目標","M6 4v16M12 4v16M18 4v16"],
+ eng:["Sapper","工兵","Trenches, mines and repairs","壕溝、地雷與維修","Direct firefights","正面火力交戰","M5 19L15 9M12 5l7 7"],
+ rpg:["RPG","火箭筒","Short-range anti-vehicle work","近距離反載具","Dispersed infantry","分散步兵","M3 12h13M16 8l6 4-6 4zM4 8v8"],
+ atgm:["ATGM","反坦克","Tanks at extended range","遠距離攻擊戰車","Massed infantry","大批步兵","M12 2v6M12 16v6M2 12h6M16 12h6M12 10v4"],
+ drone:["FPV","無人機","Precision strikes and scouting","精準打擊與偵察","Close combat","近距離交戰","M7 7l10 10M17 7L7 17M5 3v4H3M19 3v4h2M5 21v-4H3M19 21v-4h2"],
+ babayaga:["Bomber","重型無人機","Heavy strikes on dug-in troops","重型投彈打擊掩體步兵","Close-range threats","近距離威脅","M12 3v5M5 8h14M9 12h6l-3 9z"],
+ hkvol:["Volunteer","志願兵","Additional infantry presence","增加步兵兵力","Armoured threats","裝甲威脅","M12 3l3 6 6 1-5 4 2 7-6-4-6 4 2-7-5-4 6-1z"],
+ sniper:["Sniper","狙擊手","Long-range anti-infantry fire","遠距離反步兵","Armour and close assaults","裝甲與近距離突擊","M12 4a8 8 0 100 16 8 8 0 000-16M12 1v8M12 15v8M1 12h8M15 12h8"],
+ ifv:["IFV","步戰車","Protected infantry transport","具防護力的步兵支援","Dedicated anti-tank teams","專職反坦克小組","M3 9h18v6H3zM7 18h.1M12 18h.1M17 18h.1"],
+ tank:["Tank","戰車","Armour and frontline pressure","裝甲與正面壓力","ATGMs and drones","反坦克導彈與無人機","M4 13h16v5H4zM8 9h7v4H8zM15 11h7"],
+ tos:["TOS","溫壓火箭","Area effect against dug-in troops","大範圍攻擊掩體步兵","Long cooldown and anti-tank threats","冷卻時間長且懼怕反坦克火力","M4 16h16M6 12l12-7M8 15l12-7"],
+ fire0:["Artillery","炮火","Area suppression and damage","範圍壓制與傷害","Moving targets","移動目標","M6 4v7M12 9v11M18 4v7"],
+ fire1:["Strike","重擊","Heavy concentrated strike","集中重型打擊","Long cooldown","冷卻時間較長","M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4"],
+ facility:["Facility","設施","Faction-specific rear support","國家專屬後方支援","Must be built in the rear area","必須在後方區域建造","M3 21V8l9-5 9 5v13M8 21v-8h8v8"]
+};
+function unitCardMeta(k,name){return UNIT_CARD_META[k]||[name,name,"Specialist battlefield role","專職戰場角色","Limited tactical flexibility","戰術用途較專一","M4 12h16"];}
+function unitCardPortrait(fac,k){if(k!=="facility")return icon(fac,k,80,46);const c=mk(160,92),g=c.getContext("2d");g.fillStyle="#4b5140";g.fillRect(28,34,104,48);g.fillStyle="#24291f";g.fillRect(43,47,24,35);g.fillRect(91,47,24,35);g.fillStyle="#7d8064";g.fillRect(20,28,120,9);g.fillStyle="#c3ad6a";g.fillRect(75,10,10,18);return c}
+let tipEl=null,tipTimer=0;
+function hideUnitTip(){clearTimeout(tipTimer);if(tipEl)tipEl.style.display="none"}
+function showUnitTip(c,el,ms=0){const d=unitCardMeta(c.k,c.name);clearTimeout(tipTimer);if(!tipEl){tipEl=document.createElement("div");tipEl.id="unitTip";tipEl.setAttribute("role","tooltip");$("hud").appendChild(tipEl)}
+ tipEl.replaceChildren();const head=document.createElement("header"),name=document.createElement("b"),cost=document.createElement("em");name.textContent=c.name;cost.textContent=c.k==="facility"?c.cost+" SUP":c.cost+" SUP";head.append(name,cost);
+ const good=document.createElement("p"),weak=document.createElement("p");good.textContent=uiText("Good: ","擅長：")+uiText(d[2],d[3]);weak.textContent=uiText("Weak: ","弱點：")+uiText(d[4],d[5]);tipEl.append(head,good,weak);tipEl.style.display="block";
+ const r=el.getBoundingClientRect(),w=tipEl.offsetWidth,h=tipEl.offsetHeight;let left=clamp(r.left+r.width/2-w/2,6,innerWidth-w-6),top=r.top-h-8;if(top<6)top=Math.min(innerHeight-h-6,r.bottom+8);tipEl.style.left=left+"px";tipEl.style.top=top+"px";if(ms)tipTimer=setTimeout(hideUnitTip,ms)}
+function deck(p,el){el.innerHTML="";hideUnitTip();const P=G.P[p],list=[];
  (G.camp?((G.campaignKey==="israel-palestine"||G.campaignKey==="iran-usa")?KEYS:G.M.units.concat(G.bmd?["ifv"]:[])):KEYS).forEach(k=>{if(!hasUnit(P.D,normalizeUnitKey(k)))return;const key=normalizeUnitKey(k);if(!G.camp&&(!save.own.includes(key)||!loadoutFor(P.key).includes(key)))return;list.push({k:key,name:unitDisplayName(P.D,key),size:KINDS[key].armor?"1 vehicle":P.D[key][1].length+" personnel",cost:G.camp&&key==="ifv"?0:scaledSupplyCost(P,KINDS[key].cost,P.D.unitCostScale?.[key]||1)})});
  P.D.fire.forEach((n,i)=>(!G.camp||G.M.fires.includes(i))&&(G.camp||loadoutFor(P.key).includes("fire"+i))&&list.push({k:"fire"+i,name:n,cost:scaledSupplyCost(P,i?350:220)}));
  const nd=NATIONAL_DOCTRINE[P.key];if(nd){const built=G.structures?.filter(st=>st.p===p).length||0;list.push({k:"facility",name:nd.structureName+" · REAR",cost:scaledSupplyCost(P,nd.cost,1+built*.42),built,cap:nd.facilityLimit||1})}
- for(const c of list){const b=document.createElement("button");b.className="card"+(c.k==="facility"?" facilityCard":"");b.title=c.name+(c.size?" · "+c.size:"");if(c.k==="facility"){b.innerHTML="<span>▦ "+c.name+" · "+(c.built+1)+"/"+c.cap+"</span><em>"+(c.built>=c.cap?"LIMIT":c.cost+" SUP")+"</em><u></u>";b.disabled=c.built>=c.cap}else{b.appendChild(icon(G.camp&&c.k==="ifv"?"ru":P.key,c.k,80,46));b.insertAdjacentHTML("beforeend","<span>"+c.name+(c.size?" · "+c.size:"")+"</span><em>"+c.cost+"</em><u></u>")}
-  b.onclick=()=>{G.armed[p]=G.armed[p]===c.k?null:c.k;if(G.armed[p])toast(c.k==="facility"?"CLICK A REAR-AREA POSITION TO BUILD":"TAP THE TARGET OR LANE",1100)};el.appendChild(b);c.el=b}
+ el.style.setProperty("--cols",Math.ceil(list.length/2));
+ for(const c of list){const d=unitCardMeta(c.k,c.name),b=document.createElement("button");b.type="button";b.className="card"+(c.k[0]==="f"?" support":"")+(c.k==="facility"?" facilityCard":"");b.title=c.name+(c.size?" · "+c.size:"");b.setAttribute("aria-label",c.name+", "+c.cost+" supplies");b.setAttribute("aria-describedby","unitTip");
+  b.appendChild(unitCardPortrait(G.camp&&c.k==="ifv"?"ru":P.key,c.k));
+  const badge=document.createElement("i"),svg=document.createElementNS("http://www.w3.org/2000/svg","svg"),path=document.createElementNS("http://www.w3.org/2000/svg","path");svg.setAttribute("viewBox","0 0 24 24");path.setAttribute("d",d[6]);svg.appendChild(path);badge.appendChild(svg);
+  const label=document.createElement("span");label.textContent=uiText(d[0],d[1]);const price=document.createElement("em");price.textContent=c.k==="facility"?(c.built>=c.cap?"LIMIT":c.cost):String(c.cost);const shade=document.createElement("u");shade.dataset.s="";b.append(badge,label,price,shade);
+  if(c.k==="facility"&&c.built>=c.cap)b.disabled=true;
+  b.onclick=()=>{G.armed[p]=G.armed[p]===c.k?null:c.k;if(G.armed[p]){toast(c.k==="facility"?"CLICK A REAR-AREA POSITION TO BUILD":"TAP THE TARGET OR LANE",1100);showUnitTip(c,b,1800)}else hideUnitTip()};
+  b.onpointerenter=e=>{if(e.pointerType==="mouse")showUnitTip(c,b)};b.onpointerleave=e=>{if(e.pointerType==="mouse")hideUnitTip()};b.onfocus=()=>{if(b.matches(":focus-visible"))showUnitTip(c,b)};b.onblur=hideUnitTip;
+  el.appendChild(b);c.el=b}
  decks[p]=list}
 function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)return null;const K=KINDS[k];if(!K)return null;if(!free){const doctrine=P.assignment||{},cat=K.armor?"vehicle":(["rifle","assault","recon","sf","mg","eng","rpg","atgm","sniper"].includes(k)?"infantry":"support"),factor=cat==="vehicle"?(doctrine.vehicleCost||1):cat==="infantry"?(doctrine.infantryCost||1):(doctrine.supportCost||1),unitCost=scaledSupplyCost(P,K.cost,factor*(P.D.unitCostScale?.[k]||1));if(P.sup<unitCost||P.cd[k]>0)return null;P.sup-=unitCost;P.cd[k]=K.cd}
  const x=at!==undefined?at:(P.dir>0?(G.camp&&G.spawnX!==undefined?G.spawnX:12):LEN-12),u={id:++G.uid,p,k,K,lane,x,m:[],order:"adv",cover:null,skip:new Set(),charge:false,botT:0,mines:k==="eng"?2:0};
@@ -692,7 +730,7 @@ function panel(){const el=$("sel");if(!G)return;const u=G.U.find(u=>u.id===G.sel
   btn(uiText("⛏ Dig","⛏ 挖掘"),()=>{startDig(u);if(G.camp&&G.deploy)instantWork(u);panel()},!!u.dig,!!u.cover);
   if(u.k==="eng")btn(uiText("✸ Mines ","✸ 地雷 ")+u.mines,()=>{startMines(u);if(G.camp&&G.deploy)instantWork(u);panel()},!!u.lay,!u.mines);
   btn(uiText("» Charge","» 衝鋒"),()=>{u.charge=!u.charge;if(u.charge)advance(u);else panel()},u.charge);
-  if(u.k==="rpg"){const ammo=document.createElement("small"),thermo=P.key==="ru"||P.key==="cn";ammo.textContent=thermo?uiText("FIXED AMMO · THERMOBARIC · ANTI-INFANTRY","固定彈藥 · 溫壓彈 · 反步兵"):uiText("FIXED AMMO · ANTI-ARMOUR","固定彈藥 · 反裝甲");acts.appendChild(ammo)}
+  if(u.k==="rpg"){const ammo=document.createElement("small"),thermo=P.key==="ru"||P.key==="cn";ammo.textContent=thermo?uiText("FIXED AMMO · THERMOBARIC · ANTI-INFANTRY","固定彈藥 · 溫壓彈 · 反步兵"):uiText("FIXED AMMO · ANTI-ARMOUR","固定彈藥 · 反裝甲");a.appendChild(ammo)}
   const nearbyEnemy=G.U.some(o=>o.p!==u.p&&o.lane===u.lane&&o.m.some(m=>m.hp>0&&Math.abs(m.x-u.x)<=17));
   btn(uiText("✹ FRAG GRENADE","✹ 破片手榴彈"),()=>throwFrag(u),false,!nearbyEnemy||(u.fragCd||0)>0);
   btn(uiText("▧ SMOKE GRENADE","▧ 煙霧彈"),()=>throwSmoke(u),false,(u.smokeCd||0)>0);
@@ -881,7 +919,7 @@ function hud(){const P=G.P[G.me];$("m1").style.width=clamp(G.P[0].morale,0,100)+
  if(G.camp){const i=G.M.id;$("stat").textContent=G.deploy?uiText("DEPLOYMENT","佈防中"):i===0?uiText("WAVE ","第 ")+G.wave+"/4":i===1?uiText("OBJECTIVES ","據點 ")+G.flags.filter(f=>f.p>=1).length+"/3 · "+uiText("RELIEF COLUMN ","增援縱隊 ")+(G.limit/60|0)+":"+String((G.limit%60)|0).padStart(2,"0"):uiText("ENEMY UNITS ","殘敵 ")+G.U.filter(u=>u.p===1).length;const k=G.wave+"|"+G.helis.length+"|"+G.deploy;if(k!==G.ck){G.ck=k;cbar()}}
  if(G.cas.length){const n=G.cas.filter(c=>c.p===G.me).length;if(n&&G.mode!=="pvp")$("stat").textContent+=" · ✚ "+n+" down"}
  updateBattleIntel();
- decks.forEach((d,p)=>{if(!d)return;for(const c of d){const cd=G.P[p].cd[c.k]||0,max=c.k[0]==="f"?(c.k==="fire1"?45:26):KINDS[c.k].cd;if(G.camp&&c.k==="ifv"&&!G.bmd)c.el.style.display="none";c.el.querySelector("u").style.height=cd>0?cd/max*100+"%":"0";c.el.style.filter=G.P[p].sup<c.cost?"grayscale(1) brightness(.65)":"";c.el.classList.toggle("on",G.armed[p]===c.k)}});
+ decks.forEach((d,p)=>{if(!d)return;for(const c of d){const cd=G.P[p].cd[c.k]||0,max=c.k==="facility"?1:(c.k[0]==="f"?(c.k==="fire1"?45:26):(KINDS[c.k]?.cd||1));if(G.camp&&c.k==="ifv"&&!G.bmd)c.el.style.display="none";const shade=c.el.querySelector("u");shade.style.height=cd>0?cd/max*100+"%":"0";shade.dataset.s=cd>0?String(Math.ceil(cd)):"";c.el.style.filter=G.P[p].sup<c.cost?"grayscale(1) brightness(.65)":"";c.el.classList.toggle("on",G.armed[p]===c.k)}});
  const w=mini.clientWidth,h=mini.clientHeight;if(!w)return;if(mini.width!==w){mini.width=w;mini.height=h}mx.clearRect(0,0,w,h);const mapx=x=>x/LEN*w;
  mx.fillStyle="#7a6a44";for(const c of G.covers)mx.fillRect(mapx(c.x)-1,c.lane*h/3+1,2,h/3-2);
  for(const u of G.U){if(G.camp&&G.M.night&&u.p===1&&!u.seen)continue;mx.fillStyle=G.P[u.p].D.tag;const s=u.K.armor?7:4;mx.fillRect(mapx(u.x)-s/2,u.lane*h/3+h/6-s/2,s,s)}
@@ -917,7 +955,7 @@ $("start").onclick=()=>{$("cbar").style.display="none";start()};$("pause").oncli
 $("snd").onclick=()=>{mute=!mute;window.IRON_LINE_AUDIO?.setMuted(mute);$("snd").textContent=mute?"Muted":"Sound"};
 $("upBtn").onclick=()=>{$("upg").style.display==="flex"?$("upg").style.display="none":upgrades()};
 $("allBtn").onclick=()=>{for(const u of G.U)if(u.p===G.me){if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";cancelWork(u)}panel();voiceSay(G.me,"assault");};
-$("quit").onclick=$("again").onclick=()=>{G=null;$("cbar").style.display="none";$("cend").innerHTML="";window.IRON_LINE_AUDIO?.setMuted(false);$("hud").style.display="none";$("end").style.display="none";showScreen("mainMenu")};
+$("quit").onclick=$("again").onclick=()=>{G=null;hideUnitTip();$("cbar").style.display="none";$("cend").innerHTML="";window.IRON_LINE_AUDIO?.setMuted(false);$("hud").style.display="none";$("end").style.display="none";showScreen("mainMenu")};
 let last=0,hudT=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(G){if(!G.pause&&!G.over)step(dt);else if(G.over)effects(dt);cam.shake*=Math.pow(.02,dt);if(!window.IRON_LINE_PERF?.shouldRender||window.IRON_LINE_PERF.shouldRender(t))render();hudT-=dt;if(hudT<=0){hudT=.1;hud()}}
@@ -1409,7 +1447,7 @@ function updateNationalStructures(dt){
      for(let i=0;i<5;i++)G.bombs.push({x:x+(R()-.5)*9,y:y+(R()-.5)*4,t:2+i*.25,r:3.4,d:92,p:st.p,supportSound:"artillery",supportLead:i===0});
      toast("ROCKET BATTERY FIRING",1100);
     }
-    st.timer=d.interval;
+    st.timer=NATIONAL_DOCTRINE[P.key]?.interval||38;
    }
   }
  }

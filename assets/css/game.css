@@ -116,7 +116,7 @@ button{min-height:38px}
 #voicePlaceholder{display:inline-block;margin-left:4px;padding:4px 6px;border:1px dashed #8d805d;border-radius:3px;background:#25251c;color:#d7c89a;font:700 9px/1.2 Arial,sans-serif;letter-spacing:.7px;vertical-align:middle;white-space:nowrap;opacity:.82}
 
 /* Large rally callout; ordinary chatter stays in-world above the soldier. */
-#toast.assault{left:5%;right:5%;top:34%;padding:18px 14px;background:#111a;border:2px solid #d5b85e;box-shadow:0 5px 24px #000b;border-radius:4px;color:#f7e8b2;font:900 clamp(25px,6vw,42px)/1.15 Impact,sans-serif;letter-spacing:2px;text-align:center;text-shadow:0 2px 4px #000;white-space:pre-wrap;}
+#toast.assault{left:5%;right:5%;top:18%;padding:10px 12px;background:#111c;border:1px solid #d5b85e;box-shadow:0 4px 18px #0009;border-radius:4px;color:#f7e8b2;font:900 clamp(18px,4.2vw,29px)/1.12 Impact,sans-serif;letter-spacing:1.2px;text-align:center;text-shadow:0 2px 4px #000;white-space:pre-wrap;}
 
 /* v0.7.5 — persistent barracks and unit development */
 .barracksPanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 26px}
@@ -292,3 +292,25 @@ button{min-height:38px}
 .battleSummaryPanel p{margin:6px 0 0;color:#c5bea5;font-size:11px}
 .summaryForces{display:flex;align-items:center;gap:10px;margin-top:7px;flex-wrap:wrap}
 .summaryForces b{font-size:17px;color:#f0e5c4}.summaryForces span{font-size:10px;color:#d8bd75;letter-spacing:2px}
+
+
+/* v0.10.1 · Campaign opening sequences and tutorial-safe mobile layout */
+.opening{position:fixed;inset:0;z-index:1000;background:radial-gradient(ellipse at 50% 45%,#20261a 0%,#080a07 72%);color:#e8e2c8;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:clamp(14px,4vw,28px);text-align:center;overflow-y:auto}
+.opening>strong{font:900 clamp(15px,3vw,21px)/1.3 Impact,sans-serif;letter-spacing:1.8px;color:#e4cf91}
+.openingMap{width:min(520px,100%);border:1px solid #6d6a45;background:#14180f;box-shadow:0 8px 28px #0009}
+.openingMap svg{display:block;width:100%;height:auto}
+.openingLines{min-height:92px;max-width:560px;width:100%;font:clamp(13px,3vw,17px)/1.55 Georgia,serif;color:#e8e2c8}
+.openingLines p{margin:7px 0;animation:radioLine .35s ease-out}
+.openingSkip{min-height:42px;padding:9px 20px;border:1px solid #a38b51;background:#282a20;color:#e8d9ad;font-weight:900;letter-spacing:1.2px}
+.mapArrow{stroke:#d4553f;stroke-width:3;stroke-dasharray:10 7;animation:mapMarch 1s linear infinite;fill:none}
+.mapEnemy{fill:#d4553f;stroke:#f2a18d;stroke-width:1.5}
+.mapGoal{opacity:0;animation:mapGoalIn .6s forwards}
+.mapGoal circle{fill:#1c2117;fill-opacity:.5;stroke:#ffd96a;stroke-width:3}
+.mapGoal text{fill:#e8e2c8;font:900 10px system-ui,sans-serif;text-anchor:middle;letter-spacing:1px}
+.tutGlow{position:relative!important;z-index:41!important;outline:3px solid #ffd96a!important;outline-offset:2px;box-shadow:0 0 18px #ffd96a!important}
+.fieldGuide{max-height:190px;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto}
+@keyframes mapMarch{to{stroke-dashoffset:-17}}
+@keyframes mapGoalIn{to{opacity:1}}
+@keyframes radioLine{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:620px){.opening{gap:10px;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}.openingMap{max-width:100%}.openingLines{min-height:80px}.openingSkip{width:min(260px,100%)}.fieldGuide{width:calc(100vw - 16px);right:8px;left:8px;padding:10px 12px}.fieldGuide h3{font-size:17px}.fieldGuide p{font-size:11px;line-height:1.4}.tutGlow{z-index:41!important}}
+@media(max-width:390px){.opening>strong{font-size:14px}.openingLines{font-size:12px}.openingMap{max-height:31vh}.openingMap svg{max-height:31vh}}

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+printf "%s\n" "IRON LINE: running smoke tests before push..."
+node tests/smoke-test.mjs

@@ -4,11 +4,11 @@
   const L = (en,zh) => uiText(en,zh);
 
   const AMMO = {
-    rifle:[30,90,2.4], lmg:[100,300,3.2], pkm:[100,300,3.2], m2:[100,300,3.8],
-    gl:[1,4,4.2], rpg:[1,3,5.0], thermo:[1,2,5.0], atgm:[1,2,6.0],
-    fpv:[1,2,5.0], heavyDrone:[1,2,6.0], dmr:[10,30,2.8],
-    auto:[30,90,2.8], gun100:[8,24,4.0], coax:[100,300,3.2],
-    cannon:[8,24,4.5], tos:[1,3,6.0]
+    rifle:[30,120,2.4], lmg:[100,300,3.2], pkm:[100,300,3.2], m2:[100,300,3.8],
+    gl:[1,3,4.2], rpg:[1,2,5.0], thermo:[1,1,5.0], atgm:[1,1,6.0],
+    fpv:[1,1,5.0], heavyDrone:[1,1,6.0], dmr:[10,40,2.8],
+    auto:[30,120,2.8], gun100:[8,24,4.0], coax:[100,300,3.2],
+    cannon:[8,24,4.5], tos:[1,2,6.0]
   };
   const profiles = (weapon) => AMMO[weapon] || [30,90,3];
   const isInfantry = (u) => !!(G && u && !u.K?.armor);
@@ -17,7 +17,8 @@
   function ensureAmmo(m, weapon) {
     if (!m.ammoState || m.ammoState.weapon !== weapon) {
       const [mag] = profiles(weapon);
-      m.ammoState = { weapon, loaded:mag, reserve:Infinity, reload:0, capacity:mag };
+      const [,reserve] = profiles(weapon);
+      m.ammoState = { weapon, loaded:mag, reserve, reload:0, capacity:mag };
     }
     return m.ammoState;
   }
@@ -39,7 +40,7 @@
     const state = ensureAmmo(m,wname);
     if (state.reload > 0) return false;
     if (state.loaded <= 0) {
-
+      if (state.reserve <= 0) { m.ammoEmpty = true; return false; }
       state.reload = profiles(wname)[2] * (u.cover ? 0.85 : 1.25);
       return false;
     }
@@ -60,7 +61,7 @@
       const state = m.ammoState;
       if (state?.reload > 0) {
         state.reload = Math.max(0,state.reload-dt);
-        if (state.reload === 0) state.loaded = state.capacity;
+        if (state.reload === 0) { const rounds=Math.min(state.capacity,state.reserve); state.loaded=rounds; state.reserve-=rounds; m.ammoEmpty=state.loaded<=0; }
       }
     }
     return result;
@@ -147,7 +148,7 @@
       const detail = document.createElement("small");
       detail.textContent = m.pin>=55 ? "PINNED · "+m.pose.toUpperCase()+" · "+m.weapon.toUpperCase()
         : m.reload>0 ? "RELOADING · "+m.pose.toUpperCase()+" · "+m.weapon.toUpperCase()
-        : m.weapon.toUpperCase()+" · "+m.pose.toUpperCase()+" · MAG "+m.loaded+" / "+profiles(m.weapon)[0]+" · DMG "+Math.round(WP[m.weapon]?.s||0)+" · ARM "+Math.round(m.armour*100)+"%";
+        : m.weapon.toUpperCase()+" · "+m.pose.toUpperCase()+" · MAG "+m.loaded+" / "+profiles(m.weapon)[0]+" · RES "+m.reserve+" · DMG "+Math.round(WP[m.weapon]?.s||0)+" · ARM "+Math.round(m.armour*100)+"%";
       const trait = document.createElement("small"); trait.className="squadTraits";
       trait.textContent = L("REACTION ","反應 ")+Math.round((m.traits.reaction||1)*100)+" · "+L("DISCIPLINE ","紀律 ")+Math.round((m.traits.discipline||1)*100)+" · "+L("MORALE ","士氣 ")+Math.round((m.traits.morale||1)*100);
       item.append(top,team,detail,trait); men.appendChild(item);

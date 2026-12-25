@@ -20,5 +20,6 @@
         "editor.formatOnSave": false
       }
     }
-  }
+  },
+  "postCreateCommand": "sh .devcontainer/install-hooks.sh"
 }

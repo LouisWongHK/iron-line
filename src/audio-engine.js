@@ -79,6 +79,7 @@
     else if(type==="vehicle"||type==="tracks"){makeNoise(.42,"lowpass",115,.5,.3);makeNoise(.28,"bandpass",420,.7,.22);tone(48,42,.4,"sawtooth",.16)}
     else if(type==="armourHit"){makeNoise(.22,"bandpass",520,.9,.55);tone(115,48,.3,"triangle",.22)}
     else if(type==="whizz"){makeNoise(.22,"highpass",2100,1.1,.3);tone(1200,450,.2,"sine",.12)}
+    else if(type==="suppression"){makeNoise(.72,"lowpass",285,.55,.48);makeNoise(.2,"highpass",1850,.8,.2,.035);tone(96,42,.68,"sine",.22)}
     else if(type==="casing"){makeNoise(.055,"highpass",3800,1.2,.16);tone(1700,900,.06,"triangle",.12)}
     else if(type==="mortar"){makeNoise(.38,"lowpass",360,.65,.72);tone(88,34,.44,"sine",.32)}
     else if(type==="fire"){makeNoise(.32,"bandpass",700,.5,.12)}

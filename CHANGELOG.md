@@ -1,3 +1,26 @@
+## v0.16.0 — Tactical Warfare & Intelligent AI
+
+## v0.17.0 — Conquest, AI economy and smoke tests
+- Added an independent Guardian AI supply and cooldown pool with separate regeneration.
+- Corrected squad health-bar scaling for non-standard member HP and added blue AI-owned bars.
+- Added Conquest End Turn, fixed Again navigation, removed duplicate coin awards, corrected the Conquest HUD label and made the map responsive at desktop widths.
+- Prevented duplicate campaign unit cards and compacted the Armory for landscape phones.
+- Added a Node.js smoke-test suite and GitHub Actions workflow.
+
+
+## v0.16.1 — 2v2 AI & fieldwork fixes
+- AI commander squads are now explicitly owned by Guardian, Aggressor or Flanker and cannot be selected or ordered by the player.
+- Separated the new commander logic from the legacy enemy bot so AI orders are not continuously overwritten.
+- Improved support positioning, lane selection, specialist selection, cover use and contact responses.
+- Trenches are permanent defensive terrain and ignore ordinary fieldwork blast damage; other constructed cover remains destructible.
+
+- Restores the merged v0.15.0 Conquest interface and module while retaining the later Armory additions from main.
+- Replaces Local Versus with 2 vs 2: one player and an AI teammate against two independent AI commanders.
+- Adds commander personalities, lane assessment, threat-responsive reinforcement and autonomous squad orders; AI teammate squads cannot be directly selected or commanded by the player.
+- Adds destructible walls, ruins, sandbags, logs and anti-vehicle obstacles. Trenches withstand ordinary blast damage and may show surface wear without being removed. Persistent rubble/crater damage, artillery impact feedback and vehicle damage smoke.
+- Adds finite specialist ammunition and mission-cycle wounded recovery.
+- Adds mission-specific campaign terrain profiles and tactical suppression reactions.
+
 ## v0.13.0 — Individual infantry combat doctrine and national equipment
 - Rebuilt standard, assault and special-forces infantry loadouts across all eight factions, with nation-specific rifles and different LMG, grenade-launcher, RPG / anti-armour and medic roles.
 - Added distinct individual weapon profiles for UAR-15, HK416, M27 and national service rifles. Every soldier's damage continues to derive from that soldier's own weapon profile rather than a squad-wide attack statistic.

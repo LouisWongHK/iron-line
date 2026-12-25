@@ -159,7 +159,7 @@ function mapThemeFor(key){
  if(/iran-last-channel/.test(key))return "urban";
  return "rural";
 }
-const MODES={defend:["Endless Defence","Survive unlimited enemy waves. The pressure escalates every wave."],skirmish:["1 vs 1 · AI","Fight an adaptive AI opponent in a one-on-one national matchup."],pvp:["Local Versus","Two players command opposing forces on the same device."]};
+const MODES={defend:["Endless Defence","Survive unlimited enemy waves. The pressure escalates every wave."],skirmish:["1 vs 1 · AI","Fight one adaptive AI opponent in a national matchup."],duo:["2 vs 2 · AI TEAMMATE","Lead your force alongside an AI commander against two independent AI commanders."]};
 let save={coins:1000,own:["rifle","mg","eng","rpg"],customPersonnel:[],customMvpRecords:[],customPersonnelNextId:1};
 try{const s=JSON.parse(localStorage.getItem("ironline"));if(s&&Array.isArray(s.own))save=s}catch(e){}
 save.coins=Number.isFinite(save.coins)?save.coins:1000;save.own=Array.isArray(save.own)?save.own:["rifle","mg","eng","rpg"];if(!save.own.length)save.own=["rifle","mg","eng","rpg"];for(const k of ["atgm","drone","sniper","assault","recon","sf"])if(!save.own.includes(k))save.own.push(k);save.loadouts=save.loadouts&&typeof save.loadouts==="object"?save.loadouts:{};save.assignments=save.assignments&&typeof save.assignments==="object"?save.assignments:{};save.customPersonnel=Array.isArray(save.customPersonnel)?save.customPersonnel:[];save.customMvpRecords=Array.isArray(save.customMvpRecords)?save.customMvpRecords:[];save.customPersonnelNextId=Number.isFinite(save.customPersonnelNextId)?save.customPersonnelNextId:save.customPersonnel.length+1;
@@ -201,7 +201,7 @@ function factionChips(el,cur,set){
   b.onclick=()=>{set(key);menu()};el.appendChild(b);
  }
 }
-function renderBattleSummary(){const root=$("setupSummary");if(!root)return;const mode=MODES[pick.mode],ai=AI_LEVELS[pick.ai],map=MAP_PRESETS[pick.map],a=(ASSIGNMENTS[pick.player]||[]).find(x=>x[0]===pick.assignment);root.innerHTML='<small>'+uiText("MISSION CONFIGURATION","作戰設定")+'</small><div class="summaryForces"><b>'+SIDES[pick.player].name+'</b><span>VS</span><b>'+SIDES[pick.enemy].name+'</b></div><p>'+map.name+' · '+THEATRES[pick.theatre].name+'</p><p>'+mode[0]+' · '+(pick.mode==="pvp"?uiText("AI disabled","不使用 AI"):ai.name+" · "+ai.desc)+'</p><p>FORMATION · '+(a?.[1]||"Standard")+'</p><p>LOADOUT · '+loadoutFor(pick.player).length+' / 10</p>'}
+function renderBattleSummary(){const root=$("setupSummary");if(!root)return;const mode=MODES[pick.mode],ai=AI_LEVELS[pick.ai],map=MAP_PRESETS[pick.map],a=(ASSIGNMENTS[pick.player]||[]).find(x=>x[0]===pick.assignment);root.innerHTML='<small>'+uiText("MISSION CONFIGURATION","作戰設定")+'</small><div class="summaryForces"><b>'+SIDES[pick.player].name+'</b><span>VS</span><b>'+SIDES[pick.enemy].name+'</b></div><p>'+map.name+' · '+THEATRES[pick.theatre].name+'</p><p>'+mode[0]+' · '+(pick.mode==="duo"?uiText("AI TEAMMATE + TWO AI COMMANDERS","AI隊友 + 兩名AI指揮官"):ai.name+" · "+ai.desc)+'</p><p>FORMATION · '+(a?.[1]||"Standard")+'</p><p>LOADOUT · '+loadoutFor(pick.player).length+' / 10</p>'}
 function renderMapChoices(){
  const root=$("mMap"),filters=$("mapFilters");if(!root)return;root.innerHTML="";
  const categories=[["all","ALL MAPS"],["airfield","AIRFIELD"],["urban","URBAN"],["industrial","INDUSTRIAL"],["rural","COUNTRYSIDE"],["coastal","COASTAL / RIVER"],["desert","DESERT"]];
@@ -455,7 +455,7 @@ function showUnitTip(c,el,ms=0){const d=unitCardMeta(c.k,c.name);clearTimeout(ti
  const good=document.createElement("p"),weak=document.createElement("p");good.textContent=uiText("Good: ","擅長：")+uiText(d[2],d[3]);weak.textContent=uiText("Weak: ","弱點：")+uiText(d[4],d[5]);tipEl.append(head,good,weak);tipEl.style.display="block";
  const r=el.getBoundingClientRect(),w=tipEl.offsetWidth,h=tipEl.offsetHeight;let left=clamp(r.left+r.width/2-w/2,6,innerWidth-w-6),top=r.top-h-8;if(top<6)top=Math.min(innerHeight-h-6,r.bottom+8);tipEl.style.left=left+"px";tipEl.style.top=top+"px";if(ms)tipTimer=setTimeout(hideUnitTip,ms)}
 function deck(p,el){el.innerHTML="";hideUnitTip();const P=G.P[p],list=[];
- const campaignUnits=!G.camp?KEYS:(G.M.units||[]).concat(G.bmd?["ifv"]:[]);
+ const campaignUnits=!G.camp?KEYS:[...new Set((G.M.units||[]).concat(G.bmd?["ifv"]:[]))];
  const campaignUnlocks=[];
  (G.camp?campaignUnits.concat(campaignUnlocks):KEYS).forEach(k=>{if(!hasUnit(P.D,normalizeUnitKey(k)))return;const key=normalizeUnitKey(k);if(!G.camp&&(!save.own.includes(key)||!loadoutFor(P.key).includes(key)))return;list.push({k:key,name:unitDisplayName(P.D,key),size:KINDS[key].armor?"1 vehicle":P.D[key][1].length+" personnel",cost:unitSupplyCost(P,key)})});
  P.D.fire.forEach((n,i)=>(!G.camp||(G.M.fires||[]).includes(i))&&(G.camp||loadoutFor(P.key).includes("fire"+i))&&list.push({k:"fire"+i,name:n,cost:fireSupportCost(P,i)}));
@@ -499,7 +499,7 @@ function explode(x,y,r,big){cam.shake=Math.max(cam.shake,r*(big?2.4:.9));snd(big
  for(let i=0;i<r*2.4;i++)smoke(x+(R()-.5)*r,y,.5+R()*r*.6,r*(.4+R()*.5),1.6+R()*2.4,i%3?"#33302a":"#6b604a",1+R()*2);
  for(let i=0;i<r*8;i++)G.fx.push({type:"dirt",x,y:y+(R()-.5),z:.2,vx:(R()-.5)*r*5,vz:4+R()*r*4,t:.6+R()*.8,s:.1+R()*.25});
  G.fx.push({type:"flash",x,y,t:.14,max:.14,s:r*2.2});
- if(r>=2.4){const s={x,y,r:r*.62};G.scars.push(s);if(G.scars.length>60)G.scars.shift();if(bgx)crater(bgx,x,y,s.r,S)}}
+ if(r>=2.4){const s={x,y,r:r*.62};G.scars.push(s);if(G.scars.length>120)G.scars.shift();if(bgx)crater(bgx,x,y,s.r,S)}}
 function award(p,xp,sup){const P=G.P[p];P.xp+=xp;P.sup+=sup;while(P.xp>=45){P.xp-=45;if(!G.camp){P.pts++;if(p===G.me)toast("FIELD REQUISITION READY ★",1000)}}}
 function hurt(u,m,d,by,kind){if(m.hp<=0)return;const armor=!!m.veh;if(!armor){if(u.cover)d*=COVER[u.cover.type].dmg*(G.P[u.p].up.cover?.75:1);else if((m.pin||0)>55&&!m.moving)d*=.75}
  if(u.cover&&m.coverDamageReduction)d*=1-m.coverDamageReduction;if(m.damageReduction)d*=1-m.damageReduction;
@@ -594,7 +594,7 @@ function effects(dt){
  G.fx=G.fx.filter(f=>f.t>0);if(G.fx.length>900){let n=G.fx.length-900;G.fx=G.fx.filter(f=>f.type==='body'||f.type==='wreck'||n--<=0)}}
 function bot(dt){const e=1-G.me,P=G.P[e];
  
- for(const u of G.U){if(u.p!==e||u.K.armor)continue;
+ for(const u of G.U){if(u.p!==e||u.K.armor||u.aiCommander)continue;
   const pin=squadPin(u),contact=G.U.some(o=>o.p!==e&&o.lane===u.lane&&Math.abs(o.x-u.x)<34);
   if(!u.cover&&!u.dig&&(pin>34||contact&&u.k==="mg")){
    // Score usable cover by distance, protection and tactical direction.
@@ -604,7 +604,7 @@ function bot(dt){const e=1-G.me,P=G.P[e];
   }
   if(u.k==="eng"&&u.mines&&!u.lay&&!u.dig&&!u.repairTarget&&u.x>40&&u.x<LEN-40&&R()<dt*.08)startMines(u);
   else if(u.k==="eng"&&u.order==="hold"&&!u.lay&&!u.dig&&!u.cover&&!contact)advance(u)}
- for(const u of G.U){if(u.p!==e||!u.cover)continue;u.botT-=dt;if(u.botT<=0){const friends=G.U.filter(o=>o.p===e&&o.lane===u.lane).length;if(friends>1||R()<.55||(G.mode==="defend"&&!G.counter))advance(u);else u.botT=5}}
+ for(const u of G.U){if(u.p!==e||!u.cover||u.aiCommander)continue;u.botT-=dt;if(u.botT<=0){const friends=G.U.filter(o=>o.p===e&&o.lane===u.lane).length;if(friends>1||R()<.55||(G.mode==="defend"&&!G.counter))advance(u);else u.botT=5}}
  const tendency=G.aiTendency||AI_LEVELS[G.aiLevel]||AI_LEVELS[1];
  const rawRoll=(lane=1)=>{
   if(P.key==="ru"&&G.t>48&&R()<.055)return "tos";
@@ -644,10 +644,10 @@ function bot(dt){const e=1-G.me,P=G.P[e];
  const spawnX=(P.dir>0?12:LEN-12)+P.dir*Math.min(8,laneCount*2.6);
  const preferred=roll(lane),armourCount=G.U.filter(u=>u.p===e&&u.K.armor).length;let chosen=preferred;if(KINDS[preferred]?.armor&&armourCount>=(G.aiLevel>=2?2:1))chosen="rifle";if(!spawn(e,chosen,lane,false,spawnX))spawn(e,"rifle",lane,false,spawnX);
  if(P.pts){const k=["supply","optics","cover","armor","rations"].find(k=>!P.up[k]||k==="rations");P.pts--;P.up[k]=1;if(k==="rations")P.morale+=15}}
-function finish(w){if(G.camp)return campFinish(w);if(G.over)return;G.over=true;const win=w===G.me,pvp=G.mode==="pvp",game=G;if(game.conquestBattle)window.IRON_LINE_CONQUEST?.onBattleEnd?.({win,sectorId:game.conquestSectorId,kia:game.stats?.[0]?.kia||0,wounded:game.stats?.[0]?.wounded||0,stats:game.stats?.[0],time:Math.round(game.t)});save.coins+=win?100:35;saveCustomBattleRecords(game,w);persist();
+function finish(w){if(G.camp)return campFinish(w);if(G.over)return;G.over=true;const win=w===G.me,pvp=G.mode==="pvp",game=G;if(game.conquestBattle)window.IRON_LINE_CONQUEST?.onBattleEnd?.({win,sectorId:game.conquestSectorId,kia:game.stats?.[0]?.kia||0,wounded:game.stats?.[0]?.wounded||0,stats:game.stats?.[0],time:Math.round(game.t)});else{save.coins+=win?100:35;saveCustomBattleRecords(game,w)}persist();
  setTimeout(()=>{if(G!==game)return;$("hud").style.display="none";$("end").style.display="block";$("eTitle").textContent=pvp?G.P[w].D.name+" wins":win?"VICTORY":"DEFEAT";
   const result=pvp?G.P[w].D.name+" "+uiText("WINS","獲勝"):win?uiText("VICTORY","勝利"):uiText("DEFEAT","戰敗");
-  const modeName=G.conquestBattle?uiText("CONQUEST · SECTOR BATTLE","征服模式 · 區域戰鬥"):G.mode==="defend"?uiText("ENDLESS DEFENCE","無盡防守"):G.mode==="pvp"?uiText("LOCAL VERSUS","本機對戰"):uiText("FREE BATTLE","自由戰鬥");
+  const modeName=G.conquestBattle?uiText("CONQUEST · SECTOR BATTLE","征服模式 · 區域戰鬥"):G.mode==="defend"?uiText("ENDLESS DEFENCE","無盡防守"):G.mode==="duo"?uiText("2 VS 2 · AI TEAMMATE","2對2 · AI隊友"):uiText("FREE BATTLE","自由戰鬥");
   $("eText").innerHTML='<div class="aarLead"><small>'+modeName+' · '+result+'</small><p>'+uiText("After-action report · Both forces accounted for","戰後報告 · 雙方兵力統計")+'</p>'+(G.mode==="defend"?'<b>'+uiText("Highest wave reached: ","最高抵達波次：")+G.wave+'</b>':'')+'</div>'+combatReportHTML(game);
  },1500)}
 /* ---------- suppression ---------- */
@@ -771,7 +771,8 @@ function escapeUpgradeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({
 function applyUnitUpgrade(P,id){if(!UNIT_UPGRADE_IDS.has(id))return false;P.up[id]=1;return true}
 function throwFrag(u){if(!u||u.K.armor||(u.fragCd||0)>0)return false;const foes=G.U.filter(o=>o.p!==u.p&&!o.K.armor&&o.lane===u.lane).flatMap(o=>o.m.filter(m=>m.hp>0).map(m=>({m,d:Math.abs(m.x-u.x)}))).filter(x=>x.d<=17).sort((a,b)=>a.d-b.d);if(!foes.length)return false;const target=foes[0].m;G.bombs.push({x:target.x,y:target.y,t:.82,r:3.2,d:68,p:u.p,grenade:true});u.fragCd=G.P[u.p].up.grenadeTraining?16:20;toast(uiText("FRAGMENTATION GRENADE!","投擲破片手榴彈！"),850);panel();return true}
 function throwSmoke(u){if(!u||u.K.armor||(u.smokeCd||0)>0)return false;const x=clamp(u.x+G.P[u.p].dir*2,4,LEN-4),y=LANES[u.lane],radius=G.P[u.p].up.smokeTraining?10.5:9;G.smokeZones=G.smokeZones||[];G.smokeZones.push({x,y,r:radius,t:18});for(let n=0;n<24;n++)smoke(x+(R()-.5)*6,y+(R()-.5)*2,.2+R()*1.8,2+R()*2,4+R()*4,"#77766c",.6);u.smokeCd=G.P[u.p].up.smokeTraining?25:30;toast(uiText("SMOKE SCREEN DEPLOYED","已施放煙幕"),1000);panel();return true}
-function panel(){const el=$("sel");if(!G)return;const u=G.U.find(u=>u.id===G.sel);el.innerHTML="";
+function playerCanCommand(u){return !!(u&&G&&u.p===G.me&&!(G.mode==="duo"&&u.aiControlled))}
+function panel(){const el=$("sel");if(!G)return;let u=G.U.find(u=>u.id===G.sel);el.innerHTML="";if(u&&!playerCanCommand(u)){G.sel=null;u=null}
  const div=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;el.appendChild(d);return d};
  if(!u){div("nm",uiText("Select a squad","選擇部隊"));div("wp",uiText("Tap a squad to see its weapons and give orders.","點選部隊以查看裝備及下達命令"));return}
  const P=G.P[u.p],names={rifle:["Infantry squad","步槍班"],mg:["Heavy gun team","重機槍組"],eng:["Sapper section","戰鬥工兵組"],at:["Javelin team","標槍反裝甲組"],drone:["FPV crew","FPV 無人機組"],sniper:["Sniper pair","狙擊手組"],ifv:["Infantry fighting vehicle","步兵戰車"],tank:["Main battle tank","主戰車"]},coverNames={trench:["Trench","戰壕"],bags:["Sandbags","沙包掩體"],wall:["Ruined wall","殘垣牆壁"],ruin:["Collapsed building","倒塌建築"],logs:["Log barricade","木材路障"],crater:["Shell crater","彈坑"],teeth:["Concrete blocks","混凝土障礙物"]};
@@ -920,8 +921,8 @@ function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5
  window.IRON_LINE_DYNAMIC_EFFECTS.draw({cx,G,sx,sy,U,W,H,TAU,LANES,arc,limb,puff});
  // squad markers
  G.hot=[];for(const u of G.U){if(G.fowEnabled&&u.p!==G.me&&!isUnitSpotted(G.me,u))continue;const P=G.P[u.p],xs=u.m.map(m=>m.x),mid=xs.reduce((a,b)=>a+b)/xs.length,x=sx(mid),y=sy(Math.min(...u.m.map(m=>m.y)))-(u.K.armor?VEH[u.m[0].veh].top*PPM*S+8:U*5.2);if(x<-30||x>W+30)continue;
-  const hp=u.m.reduce((a,m)=>a+m.hp,0)/(u.K.armor?u.m[0].max:42*P.D[u.k][1].length);
-  cx.fillStyle="#100e08cc";cx.fillRect(x-17,y,34,5);cx.fillStyle=P.D.tag;cx.fillRect(x-16,y+1,32*clamp(hp,0,1),3);
+  const squadMaxHp=u.m.reduce((a,m)=>a+Math.max(1,m.max||42),0),hp=u.m.reduce((a,m)=>a+Math.max(0,m.hp),0)/squadMaxHp;
+  cx.fillStyle="#100e08cc";cx.fillRect(x-17,y,34,5);const aiAlly=u.aiControlled&&u.p===G.me;cx.fillStyle=aiAlly?"#58aaff":P.D.tag;cx.fillRect(x-16,y+1,32*clamp(hp,0,1),3);if(aiAlly){cx.strokeStyle="#9bd1ff";cx.lineWidth=.8;cx.strokeRect(x-17.5,y-.5,35,6)}
   drawRoleBadge(u,x,y);
   const pin=u.K.armor?0:squadPin(u);if(pin>8){cx.fillStyle="#100e08cc";cx.fillRect(x-17,y+6,34,4);cx.fillStyle=pin>55?"#ff9a2a":"#e8d27a";cx.fillRect(x-16,y+7,32*pin/100,2);if(pin>55){cx.fillStyle="#ffb347";cx.font="bold 10px sans-serif";cx.textAlign="center";cx.textBaseline="bottom";cx.fillText("PINNED",x,y-1)}}
   const job=u.dig||u.lay;if(job){cx.fillStyle="#100e08cc";cx.fillRect(x-20,y+11,40,6);cx.fillStyle="#9fd46a";cx.fillRect(x-19,y+12,38*clamp(job.t/job.need,0,1),4)}
@@ -972,7 +973,7 @@ function updateBattleIntel(){
 }
 function hud(){const P=G.P[G.me];$("m1").style.width=clamp(G.P[0].morale,0,100)+"%";$("m2").style.width=clamp(G.P[1].morale,0,100)+"%";
  $("sup").textContent=P.sup|0;$("inc").textContent="+"+(G.camp?G.M.inc:Math.round(15*(P.up.supply?1.25:1)))+"/s";$("upBtn").textContent="★ "+P.pts+" "+uiText("Upgrade","升級");$("upBtn").classList.toggle("on",P.pts>0);$("upBtn").style.display=G.camp?"none":"";
- $("stat").textContent=G.mode==="pvp"?"P1 "+(G.P[0].sup|0)+" · P2 "+(G.P[1].sup|0):G.mode==="defend"?"ENDLESS · WAVE "+G.wave+" · NEXT "+Math.ceil(G.waveT)+"s":"FREE BATTLE";
+ $("stat").textContent=G.conquestBattle?"CONQUEST · SECTOR BATTLE":G.mode==="pvp"?"P1 "+(G.P[0].sup|0)+" · P2 "+(G.P[1].sup|0):G.mode==="defend"?"ENDLESS · WAVE "+G.wave+" · NEXT "+Math.ceil(G.waveT)+"s":"FREE BATTLE";
  if(G.camp){const i=G.M.id;$("stat").textContent=G.deploy?uiText("DEPLOYMENT","佈防中"):i===0?uiText("WAVE ","第 ")+G.wave+"/4":i===1?uiText("OBJECTIVES ","據點 ")+G.flags.filter(f=>f.p>=1).length+"/3 · "+uiText("RELIEF COLUMN ","增援縱隊 ")+(G.limit/60|0)+":"+String((G.limit%60)|0).padStart(2,"0"):uiText("ENEMY UNITS ","殘敵 ")+G.U.filter(u=>u.p===1).length;const k=G.wave+"|"+G.helis.length+"|"+G.deploy;if(k!==G.ck){G.ck=k;cbar()}}
  if(G.cas.length){const n=G.cas.filter(c=>c.p===G.me).length;if(n&&G.mode!=="pvp")$("stat").textContent+=" · ✚ "+n+" down"}
  updateBattleIntel();
@@ -1002,8 +1003,8 @@ function tap(px,py){const wx=(px-W/2)/S+cam.x,wy=(py-TOP)/S+cam.y;$("upg").style
   if(k[0]==="f"){if(fireSupport(p,+k[4],clamp(wx,0,LEN),clamp(wy,2,DEPTH-1)))G.armed[p]=null;else toast("NOT READY",700)}
   else{const lane=LANES.reduce((b,y,i)=>Math.abs(y-wy)<Math.abs(LANES[b]-wy)?i:b,0);if(spawn(p,k,lane,false)){if(G.camp&&k==="ifv")G.bmd=false;G.armed[p]=null}else toast("NEED SUPPLY OR COOLDOWN",800)}
   return}
- const chev=(G.hot||[]).find(h=>Math.hypot(h.x-px,h.y-py)<18);if(chev){if(!G.pause)advance(chev.u);return}
- let hit=null,bd=30;for(const u of G.U){if(u.p!==G.me&&G.mode!=="pvp")continue;for(const m of u.m){const d=m.veh?Math.hypot(Math.max(0,Math.abs(sx(m.x)-px)-VEH[m.veh].hull*.5*PPM*S),sy(m.y)-1.4*PPM*S-py):Math.hypot(sx(m.x)-px,sy(m.y)-U*2-py);if(d<bd){bd=d;hit=u}}}
+ const chev=(G.hot||[]).find(h=>Math.hypot(h.x-px,h.y-py)<18&&!(G.mode==="duo"&&h.u?.aiControlled));if(chev){if(!G.pause)advance(chev.u);return}
+ let hit=null,bd=30;for(const u of G.U){if(u.p!==G.me&&G.mode!=="pvp")continue;if(G.mode==="duo"&&u.aiControlled)continue;for(const m of u.m){const d=m.veh?Math.hypot(Math.max(0,Math.abs(sx(m.x)-px)-VEH[m.veh].hull*.5*PPM*S),sy(m.y)-1.4*PPM*S-py):Math.hypot(sx(m.x)-px,sy(m.y)-U*2-py);if(d<bd){bd=d;hit=u}}}
  G.sel=hit?hit.id:null;panel();if(hit&&hit.p===0&&G.camp)fieldGuideEvent("select")}
 mini.onpointerdown=e=>{const r=mini.getBoundingClientRect();cam.x=clampCam((e.clientX-r.left)/r.width*LEN)};
 addEventListener("keydown",e=>{if(!G)return;if(e.key==="ArrowLeft")cam.x=clampCam(cam.x-4);if(e.key==="ArrowRight")cam.x=clampCam(cam.x+4);if(e.key==="+"||e.key==="=")setZoom(zoom*1.15);if(e.key==="-")setZoom(zoom/1.15)});
@@ -1011,8 +1012,8 @@ $("zIn").onclick=()=>setZoom(zoom*1.2);$("zOut").onclick=()=>setZoom(zoom/1.2);
 $("start").onclick=()=>{$("cbar").style.display="none";start()};$("pause").onclick=()=>{G.pause=!G.pause;$("pause").textContent=G.pause?"Resume":"Pause"};
 $("snd").onclick=()=>{mute=!mute;window.IRON_LINE_AUDIO?.setMuted(mute);$("snd").textContent=mute?"Muted":"Sound"};
 $("upBtn").onclick=()=>{$("upg").style.display==="flex"?$("upg").style.display="none":upgrades()};
-$("allBtn").onclick=()=>{for(const u of G.U)if(u.p===G.me){if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";cancelWork(u)}panel();voiceSay(G.me,"assault");};
-$("quit").onclick=$("again").onclick=()=>{G=null;hideUnitTip();$("cbar").style.display="none";$("cend").innerHTML="";window.IRON_LINE_AUDIO?.setMuted(false);$("hud").style.display="none";$("end").style.display="none";showScreen("mainMenu")};
+$("allBtn").onclick=()=>{for(const u of G.U)if(u.p===G.me&&!(G.mode==="duo"&&u.aiControlled)){if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";cancelWork(u)}panel();voiceSay(G.me,"assault");};
+$("quit").onclick=()=>{if(G?.conquestBattle&&!confirm(uiText("Leave this sector battle? The committed squad and 180 supply will be lost.","離開這場區域戰鬥？已投入的小隊及 180 補給將會損失。")))return;G=null;hideUnitTip();$("cbar").style.display="none";$("cend").innerHTML="";window.IRON_LINE_AUDIO?.setMuted(false);$("hud").style.display="none";$("end").style.display="none";showScreen("mainMenu")};$("again").onclick=()=>{const returnToConquest=!!window.__IRON_LINE_CONQUEST_RETURN;window.__IRON_LINE_CONQUEST_RETURN=false;G=null;hideUnitTip();$("cbar").style.display="none";$("cend").innerHTML="";window.IRON_LINE_AUDIO?.setMuted(false);$("hud").style.display="none";$("end").style.display="none";showScreen(returnToConquest?"conquestScreen":"mainMenu")};
 let last=0,hudT=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(G){if(!G.pause&&!G.over)step(dt);else if(G.over)effects(dt);cam.shake*=Math.pow(.02,dt);if(!window.IRON_LINE_PERF?.shouldRender||window.IRON_LINE_PERF.shouldRender(t))render();hudT-=dt;if(hudT<=0){hudT=.1;hud()}}
@@ -1264,9 +1265,9 @@ function campFinish(w){if(G.over)return;G.over=true;const game=G,M=G.M,i=G.campa
  const taiwan=G.campaignKey==="taiwan",isKyiv=G.campaignId==="kyiv-2022",stageCount=selectedCampaignData()?.stages?.length||3;const got=!win?[false,false,false]:taiwan?(i===0?[true,dead.length<=12,G.t<=360]:i===1?[true,G.t<=360,dead.length<=6]:[true,dead.length<=6,!vets.some(r=>dead.includes(r))]):isKyiv?[true,[dead.length<=12,G.t<=360,dead.length<=3][Math.min(i,2)],[G.helidown>=1,dead.length<=4,!vets.some(r=>dead.includes(r))][Math.min(i,2)]]:[true,dead.length<=(i===0?12:6),G.t<=480];
  const n=got.filter(Boolean).length;
  // Persist personnel outcomes even after a failed attempt: the battlefield has consequences.
- for(const r of C.roster)if(r.rest)r.rest=0;
+ for(const r of C.roster)if(r.rest)r.rest=Math.max(0,(r.rest|0)-1);
  const merged=new Map();for(const r of all)merged.set(r.id,r);C.roster=[...merged.values()];
- for(const r of used){ensureSoldierRecord(r);const mem=r.memory;mem.deployments++;mem.lastMission=i;mem.comradesLost+=dead.length;if(dead.includes(r)){r.dead=true;r.rest=0;mem.kia++;mem.lastOutcome="KIA";assignLastWords(r)}else if(ev.includes(r)){r.rest=1;mem.wounds++;mem.lastOutcome="WIA / EVACUATED"}else{r.xp++;r.rest=0;mem.survived++;mem.lastOutcome="SURVIVED";if(r.xp>=2)r.veteran=true}}
+ for(const r of used){ensureSoldierRecord(r);const mem=r.memory;mem.deployments++;mem.lastMission=i;mem.comradesLost+=dead.length;if(dead.includes(r)){r.dead=true;r.rest=0;mem.kia++;mem.lastOutcome="KIA";assignLastWords(r)}else if(ev.includes(r)){r.rest=1;r.recoveryMissions=1;mem.wounds++;mem.lastOutcome="WIA / EVACUATED"}else{r.xp++;r.rest=0;mem.survived++;mem.lastOutcome="SURVIVED";if(r.xp>=2)r.veteran=true}}
  const deployedKinds=[...new Set(G.U.filter(u=>u.p===0&&(u.K.armor||(G.used.size&&u.m.some(m=>m.rid&&G.used.has(m.rid))))).map(u=>u.k).filter(k=>UNIT_DEVELOPMENT[k]))];
  for(const k of deployedKinds){const ur=unitRecord(C,k);ur.xp+=(win?2:1);const thresholds=[0,0,3,7,12,18];while(ur.level<5&&ur.xp>=thresholds[ur.level+1]){ur.level++;toast(UNIT_DEVELOPMENT[k].name+" PROMOTED · LEVEL "+ur.level,1800)}}
  C.requisition=(C.requisition??3)+(win?2:1)+n+(win&&dead.length===0?2:dead.length<=3?1:0);

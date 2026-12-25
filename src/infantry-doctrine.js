@@ -180,7 +180,6 @@
     if (!role) return u;
     u.moveFactor = role.speed;
     for (const m of u.m) {
-      const source = m.hp;
       const base = role.hp;
       m.hp = base;
       m.max = base;
@@ -195,7 +194,6 @@
         m.medic = true;
         m.visualKit = role.kit+4;
       }
-      if (source && source < base) m.hp = Math.min(base,source);
     }
     return u;
   };
@@ -232,15 +230,6 @@
       if (c.stage==="treat"&&c.r?.medic) c.t=Math.max(0,(c.t||0)-dt*.65);
     }
     return originalCasualties(dt);
-  };
-
-  // Individual movement speed also applies while soldiers form up behind the squad.
-  const originalStep = step;
-  step = function(dt) {
-    if (G?.U) for (const u of G.U) for (const m of u.m) {
-      if (!m.veh && m.moveFactor) m._doctrineMoveFactor=m.moveFactor;
-    }
-    return originalStep(dt);
   };
 
   // Give the combat medic a visible armband and special-operations troops a distinct kit.

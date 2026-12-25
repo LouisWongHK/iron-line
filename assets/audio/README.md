@@ -22,6 +22,18 @@ Download each clip using its Pixabay page's **Free download** control, then plac
 
 Rifle, machine-gun and cannon shots have separate procedural sound profiles, transient attack, low-frequency body and short battlefield echo. They remain available even when the optional ambience recordings are absent.
 
+## Optional recorded weapon samples
+
+The audio engine also loads these local one-shot samples when present. They are layered with the procedural profiles, with distance attenuation and stereo positioning:
+
+| Role | Pixabay sound | Local filename |
+|---|---|---|
+| Rifle | [Rifle Gunshot — Mozfoo](https://pixabay.com/sound-effects/film-special-effects-rifle-gunshot-99749/) | `rifle-gunshot-99749.mp3` |
+| Machine gun | [Automatic Gunfire — Universfield](https://pixabay.com/sound-effects/film-special-effects-automatic-gunfire-191976/) | `automatic-gunfire-191976.mp3` |
+| Tank cannon | [Tanks Shooting — qubodup](https://pixabay.com/sound-effects/film-special-effects-tanks-shooting-33651/) | `tank-shooting-33651.mp3` |
+
+Each Pixabay page currently labels its clip free under the Pixabay Content License. Re-check each individual page before use. These MP3 binaries are not yet in the repository; place downloaded files here with the exact names above. If a file is absent, the procedural rifle / MG / cannon sound remains active.
+
 ## Particle engine
 
 The game vendors Proton v7.1.5 for particle simulation:

@@ -13,7 +13,7 @@ assert.match(tactical, /G\.aiAllySupply=Math\.min\(900,/,
   "Guardian must have a replenishing independent supply reserve");
 assert.match(tactical, /if\(ally\)P\.sup=G\.aiAllySupply/,
   "Guardian deployment must temporarily spend from its own pool");
-assert.match(tactical, /SUP \\+Math\\.floor\\(G\\.aiAllySupply\\|\\|0\\)/,
+assert.ok(tactical.includes('+" · SUP "+Math.floor(G.aiAllySupply||0)'),
   "Guardian reserve must be visible in the commander panel");
 assert.match(game, /m\.max\|\|42/,
   "Squad health must use each member's actual maximum HP");

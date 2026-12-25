@@ -922,7 +922,7 @@ function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5
  // squad markers
  G.hot=[];for(const u of G.U){if(G.fowEnabled&&u.p!==G.me&&!isUnitSpotted(G.me,u))continue;const P=G.P[u.p],xs=u.m.map(m=>m.x),mid=xs.reduce((a,b)=>a+b)/xs.length,x=sx(mid),y=sy(Math.min(...u.m.map(m=>m.y)))-(u.K.armor?VEH[u.m[0].veh].top*PPM*S+8:U*5.2);if(x<-30||x>W+30)continue;
   const squadMaxHp=u.m.reduce((a,m)=>a+Math.max(1,m.max||42),0),hp=u.m.reduce((a,m)=>a+Math.max(0,m.hp),0)/squadMaxHp;
-  cx.fillStyle="#100e08cc";cx.fillRect(x-17,y,34,5);cx.fillStyle=u.aiControlled?"#58aaff":P.D.tag;cx.fillRect(x-16,y+1,32*clamp(hp,0,1),3);if(u.aiControlled){cx.strokeStyle="#9bd1ff";cx.lineWidth=.8;cx.strokeRect(x-17.5,y-.5,35,6)}
+  cx.fillStyle="#100e08cc";cx.fillRect(x-17,y,34,5);const aiAlly=u.aiControlled&&u.p===G.me;cx.fillStyle=aiAlly?"#58aaff":P.D.tag;cx.fillRect(x-16,y+1,32*clamp(hp,0,1),3);if(aiAlly){cx.strokeStyle="#9bd1ff";cx.lineWidth=.8;cx.strokeRect(x-17.5,y-.5,35,6)}
   drawRoleBadge(u,x,y);
   const pin=u.K.armor?0:squadPin(u);if(pin>8){cx.fillStyle="#100e08cc";cx.fillRect(x-17,y+6,34,4);cx.fillStyle=pin>55?"#ff9a2a":"#e8d27a";cx.fillRect(x-16,y+7,32*pin/100,2);if(pin>55){cx.fillStyle="#ffb347";cx.font="bold 10px sans-serif";cx.textAlign="center";cx.textBaseline="bottom";cx.fillText("PINNED",x,y-1)}}
   const job=u.dig||u.lay;if(job){cx.fillStyle="#100e08cc";cx.fillRect(x-20,y+11,40,6);cx.fillStyle="#9fd46a";cx.fillRect(x-19,y+12,38*clamp(job.t/job.need,0,1),4)}

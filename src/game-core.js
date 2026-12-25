@@ -1,0 +1,14 @@
+/* IRON LINE v0.18.3 — shared runtime primitives. Classic script; shares the ordered game runtime scope. */
+"use strict";
+
+"use strict";
+const $=id=>document.getElementById(id),R=Math.random,uiText=(en,zh)=>((window.IRON_LINE_I18N?.getLanguage?.()||localStorage.getItem("ironLineLang")||"en")==="zh"?zh:en),clamp=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2;
+const {mk,rnd,poly,limb,disc,gun,spriteCache,proneSprite,soldierSprite,vehicleSprite,helicopterSprite,VEH,crater,trench,stain}=window.IRON_LINE_RENDER_PRIMITIVES;
+function drawFlag(cv,key){const g=cv.getContext("2d"),f=(c,y,h)=>{g.fillStyle=c;g.fillRect(0,y,60,h)};
+ if(key==="il"){f("#fff",0,40);f("#1767a8",6,7);f("#1767a8",27,7);g.strokeStyle="#1767a8";g.lineWidth=2;g.beginPath();g.moveTo(25,12);g.lineTo(35,28);g.moveTo(35,12);g.lineTo(25,28);g.stroke()}else if(key==="ps"){f("#fff",0,40);f("#111",0,13);f("#16864b",27,13);g.fillStyle="#d22";g.beginPath();g.moveTo(0,0);g.lineTo(24,20);g.lineTo(0,40);g.fill()}else if(key==="ir"){f("#23965b",0,13);f("#fff",13,14);f("#d22",27,13)}else if(key==="us"){f("#b22234",0,40);for(let y=4;y<40;y+=6)f("#fff",y,3);g.fillStyle="#3c3b6e";g.fillRect(0,0,26,22)}else if(key==="ua"){f("#1f6fc4",0,20);f("#f2cf2e",20,20)}else if(key==="ru"){f("#eee",0,14);f("#2a4da0",14,13);f("#c8362c",27,13)}
+ else{f(key==="tw"?"#c8262c":"#d8261c",0,40);g.fillStyle="#1c3a8c";if(key==="tw"){g.fillRect(0,0,30,20);disc(g,15,10,6,"#fff")}else{g.fillStyle="#ffd93a";const star=(x,y,r)=>{g.beginPath();for(let i=0;i<10;i++){const a=i*TAU/10-TAU/4,q=i%2?r*.4:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()};star(12,11,8);for(const p of[[23,4],[27,9],[27,16],[23,21]])star(p[0],p[1],2.8)}}}
+/* ---------- shared game data ---------- */
+const {WP,M,SIDES,NATIONAL_INFANTRY,KINDS,KEYS,scaledSupplyCost,FIRE_SUPPORT_PROFILES,fireProfileFor,fireSupportCost,unitSupplyCost,COVER,normalizeUnitKey,hasUnit,resolveUnitKey,NATIONAL_UNIT_NAMES,unitName,unitDisplayName,THEATRES,MAP_PRESETS,MODES,mapThemeFor}=window.IRON_LINE_DATA;
+let save={coins:1000,own:["rifle","mg","eng","rpg"],customPersonnel:[],customMvpRecords:[],customPersonnelNextId:1};
+try{const s=JSON.parse(localStorage.getItem("ironline"));if(s&&Array.isArray(s.own))save=s}catch(e){}
+save.coins=Number.isFinite(save.coins)?save.coins:1000;save.own=Array.isArray(save.own)?save.own:["rifle","mg","eng","rpg"];if(!save.own.length)save.own=["rifle","mg","eng","rpg"];for(const k of ["atgm","drone","sniper","assault","recon","sf"])if(!save.own.includes(k))save.own.push(k);save.loadouts=save.loadouts&&typeof save.loadouts==="object"?save.loadouts:{};save.assignments=save.assignments&&typeof save.assignments==="object"?save.assignments:{};save.customPersonnel=Array.isArray(save.customPersonnel)?save.customPersonnel:[];save.customMvpRecords=Array.isArray(save.customMvpRecords)?save.customMvpRecords:[];save.customPersonnelNextId=Number.isFinite(save.customPersonnelNextId)?save.customPersonnelNextId:save.customPersonnel.length+1;

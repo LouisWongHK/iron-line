@@ -548,11 +548,11 @@ button{min-height:38px}
 .conquestSectionHead{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #424a3d;padding-bottom:10px;margin-bottom:12px}
 .conquestSectionHead span{font-size:11px;font-weight:800;letter-spacing:.14em;color:#dfc77d}
 .conquestSectionHead small{font-size:10px;color:#9da595;text-align:right}
-.conquestBoard{position:relative;display:grid;grid-template-columns:repeat(6,minmax(72px,1fr));grid-template-rows:repeat(3,105px);gap:7px;min-width:540px;padding:8px}
+.conquestBoard{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(3,105px);gap:7px;width:100%;min-width:0;padding:8px}
 .conquestLinks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .conquestLinks line{stroke:#56604e;stroke-width:2;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}
 .conquestLinks line.ownedLink{stroke:#c2a65d;stroke-width:3;stroke-dasharray:none}
-#conquestMap{overflow-x:auto;scrollbar-color:#7e704c #1a201b}
+#conquestMap{min-width:0;overflow-x:hidden;scrollbar-color:#7e704c #1a201b}
 .conquestSector{z-index:1;align-self:center;justify-self:center;width:100%;min-height:78px;max-width:116px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#30382e;border:1px solid #59634f;color:#d9dfd0;border-radius:3px;cursor:pointer;box-shadow:0 3px 8px #0005}
 .conquestSector:disabled{cursor:default;opacity:.72}
 .conquestSector b{font-size:10px;line-height:1.1;text-align:center}
@@ -582,7 +582,7 @@ button{min-height:38px}
 .conquestSelected{font-size:9px;letter-spacing:.12em;color:#c8b779;padding:11px 2px}
 .conquestAttack{width:100%;margin:0 0 8px}
 .conquestAttack:disabled,.conquestRebuild:disabled{opacity:.4;cursor:not-allowed}
-.conquestRebuild{width:100%;padding:10px;background:#2b3429;border:1px solid #69724f;color:#d9d2b5;font-size:10px;letter-spacing:.08em}
+.conquestEndTurn,.conquestRebuild{width:100%;padding:10px;background:#2b3429;border:1px solid #69724f;color:#d9d2b5;font-size:10px;letter-spacing:.08em}.conquestEndTurn{margin:0 0 8px;background:#3b4938;border-color:#87956a;color:#e1e9d5}
 .conquestOutcome{padding:10px 0;color:#d9c47c;font-size:11px;line-height:1.5}
 .conquestLogWrap{border-top:1px solid #3d4738;padding-top:10px;margin-top:8px}
 .conquestLogWrap>b{font-size:9px;letter-spacing:.14em;color:#d1bd7a}
@@ -592,5 +592,6 @@ button{min-height:38px}
 .conquestRules>div{background:#222820;border:1px solid #3c4637;padding:12px}
 .conquestRules b{font-size:10px;color:#d7c17b;letter-spacing:.12em}
 .conquestRules p{font-size:11px;line-height:1.5;color:#aab2a2;margin:6px 0 0}
-@media(max-width:900px){.conquestLayout{grid-template-columns:1fr}.conquestHeader{display:block}.conquestHeaderActions{margin-top:12px}.conquestRules{grid-template-columns:1fr 1fr}}
+@media(min-width:901px){.conquestLayout{grid-template-columns:minmax(0,1.6fr) minmax(300px,.8fr)}.conquestMapPanel{overflow:hidden}.conquestBoard{grid-template-columns:repeat(6,minmax(0,1fr));min-width:0}.conquestSector{max-width:100%;min-width:0}}
+@media(max-width:900px){.conquestLayout{grid-template-columns:1fr}.conquestMapPanel{overflow:hidden}#conquestMap{overflow-x:auto}.conquestBoard{min-width:540px;grid-template-columns:repeat(6,minmax(72px,1fr))}.conquestHeader{display:block}.conquestHeaderActions{margin-top:12px}.conquestRules{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.conquestStats{grid-template-columns:repeat(2,minmax(0,1fr))}.conquestStats>div:last-child{grid-column:span 2}.conquestRules{grid-template-columns:1fr}.conquestFactionLine{width:100%;margin:4px 0}.conquestHeader h1{font-size:29px}.conquestHeaderActions button{font-size:9px;padding:8px}.conquestMapPanel,.conquestSidePanel{padding:9px}}

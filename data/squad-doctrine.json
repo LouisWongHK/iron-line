@@ -17,6 +17,14 @@
         "grenadier": 1,
         "antiArmour": 1,
         "rifle": 5
+      },
+      "specialist_team_sizes": {
+        "engineer": 4,
+        "machineGun": 3,
+        "rpg": 3,
+        "atgm": 3,
+        "drone": 3,
+        "sniperRecon": 2
       }
     },
     "ru": {
@@ -34,6 +42,14 @@
         "grenadier": 1,
         "antiArmour": 1,
         "rifle": 2
+      },
+      "specialist_team_sizes": {
+        "engineer": 4,
+        "machineGun": 3,
+        "rpg": 3,
+        "atgm": 3,
+        "drone": 3,
+        "sniperRecon": 2
       }
     },
     "tw": {
@@ -52,6 +68,14 @@
         "grenadier": 1,
         "antiArmour": 1,
         "rifle": 4
+      },
+      "specialist_team_sizes": {
+        "engineer": 4,
+        "machineGun": 3,
+        "rpg": 3,
+        "atgm": 3,
+        "drone": 3,
+        "sniperRecon": 2
       }
     },
     "cn": {
@@ -70,6 +94,14 @@
         "grenadier": 1,
         "antiArmour": 1,
         "rifle": 3
+      },
+      "specialist_team_sizes": {
+        "engineer": 4,
+        "machineGun": 3,
+        "rpg": 3,
+        "atgm": 3,
+        "drone": 3,
+        "sniperRecon": 2
       }
     },
     "il": {
@@ -87,7 +119,15 @@
         "antiArmour": 1,
         "rifle": 4
       },
-      "historical_context": "Eight-person gameplay section; actual force organisation varies by unit and period."
+      "historical_context": "Eight-person gameplay section; actual force organisation varies by unit and period.",
+      "specialist_team_sizes": {
+        "engineer": 4,
+        "machineGun": 3,
+        "rpg": 3,
+        "atgm": 3,
+        "drone": 2,
+        "sniperRecon": 2
+      }
     },
     "ps": {
       "display": "Palestinian Forces",
@@ -103,7 +143,15 @@
         "antiArmour": 1,
         "rifle": 2
       },
-      "historical_context": "Five-person gameplay group designed around a light, low-cost roster; not a universal real-world organisation."
+      "historical_context": "Five-person gameplay group designed around a light, low-cost roster; not a universal real-world organisation.",
+      "specialist_team_sizes": {
+        "engineer": 3,
+        "machineGun": 2,
+        "rpg": 2,
+        "atgm": 2,
+        "drone": 2,
+        "sniperRecon": 2
+      }
     },
     "ir": {
       "display": "Iran",
@@ -120,7 +168,15 @@
         "antiArmour": 1,
         "rifle": 3
       },
-      "historical_context": "Seven-person gameplay baseline; force composition varies substantially across formations."
+      "historical_context": "Seven-person gameplay baseline; force composition varies substantially across formations.",
+      "specialist_team_sizes": {
+        "engineer": 4,
+        "machineGun": 3,
+        "rpg": 3,
+        "atgm": 2,
+        "drone": 2,
+        "sniperRecon": 2
+      }
     },
     "us": {
       "display": "United States",
@@ -137,7 +193,15 @@
         "antiArmour": 1,
         "rifle": 5
       },
-      "historical_context": "Nine-person gameplay squad; actual squad strength depends on formation and mission."
+      "historical_context": "Nine-person gameplay squad; actual squad strength depends on formation and mission.",
+      "specialist_team_sizes": {
+        "engineer": 4,
+        "machineGun": 3,
+        "rpg": 3,
+        "atgm": 3,
+        "drone": 2,
+        "sniperRecon": 2
+      }
     }
   },
   "references": [

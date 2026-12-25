@@ -146,6 +146,7 @@ function icon(fac,k,w,h){const c=mk(w*2,h*2),g=c.getContext("2d");g.scale(2,2);c
  else{const list=S[k][1],s=h/82;const two=k==="rifle"?[list[2],list[0]]:[list[1],list[0]];two.forEach((m,i)=>g.drawImage(soldierSprite(fac,m.s,i?"k":"s",false,1),w*(i?.56:.3)-60*s,h+(i?3:8)-112*s,150*s,124*s))}
  return c}
 function chips(el,list,cur,set){if(!el)return;el.innerHTML="";for(const [k,t,s] of list){const b=document.createElement("button");b.innerHTML="<b>"+t+"</b><small>"+s+"</small>";b.className=k===cur?"on":"";b.onclick=()=>{set(k);menu()};el.appendChild(b)}}
+function factionRosterSummary(key){const side=SIDES[key];if(!side)return "";const keys=["rifle","mg","eng","rpg","atgm","drone","sniper","ifv","tank"];return keys.filter(k=>hasUnit(side,k)).map(k=>unitName(side,k)+" ("+(KINDS[k].armor?1+" vehicle":side[k][1].length+" personnel")+")").join(" · ")||uiText("No deployable units","沒有可部署部隊")}
 const FACTION_EMOJI={ua:"🇺🇦",ru:"🇷🇺",tw:"🇹🇼",cn:"🇨🇳",il:"🇮🇱",ps:"🇵🇸",ir:"🇮🇷",us:"🇺🇸"};
 function factionChips(el,cur,set){
  if(!el)return;el.innerHTML="";

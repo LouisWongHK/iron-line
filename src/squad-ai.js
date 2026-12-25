@@ -50,7 +50,7 @@
     if(!G?.covers)return null;
     const choices=G.covers.filter(c=>{
       if(c.lane!==lane||used.includes(c.id))return false;
-      if(G.U.some(o=>o!==G._coverOwner&&o.p===G._coverOwner?.p&&o.cover===c))return false;
+      if(G._coverOwner&&G.U.some(o=>o!==G._coverOwner&&o.p===G._coverOwner.p&&o.cover===c))return false;
       const delta=(c.x-x)*dir;
       if(kind==="forward"&&(delta<1.2||delta>27))return false;
       if(kind==="rear"&&(delta>-.8||delta< -28))return false;
@@ -83,7 +83,9 @@
       const close=c&&Math.abs(m.x-coverPosition(c,direction(u)))<4;
       if(c&&close){
         setMemberGoal(m,coverPosition(c,direction(u)),LANES[u.lane]+(m.y-LANES[u.lane])*.35,c,false);
-      } else setMemberGoal(m,m.x,m.y,c&&Math.abs(m.x-c.x)<8?c:null,false);
+      } else if(c){
+        setMemberGoal(m,coverPosition(c,direction(u)),LANES[u.lane]+(m.y-LANES[u.lane])*.35,c,true);
+      } else setMemberGoal(m,m.x,m.y,null,false);
     });
   }
   function pickTeamCover(u,team,kind,used=[]) {
@@ -198,7 +200,12 @@
         }
         u.x=average(u.m,"x");
       } else if(state.mode==="rescue"){
-        const active=G.cas.some(c=>!c.gone&&c.uid===u.id);
+        const casualty=G.cas.find(c=>!c.gone&&c.uid===u.id);
+        const active=!!casualty;
+        if(casualty&&state.rescuer){
+          if(casualty.stage==="go")state.rescuer.aiGoal={x:casualty.x-casualty.dir*1.4,y:casualty.y};
+          else if(casualty.stage==="drag")state.rescuer.aiGoal={x:casualty.x-casualty.dir*1.7,y:casualty.y+.1};
+        }
         if(!active){
           const resume=u.resumeOrder==="adv"?"bound":"hold";
           u.rescueTask=null;u.resumeOrder=null;setMode(u,resume);
@@ -206,8 +213,12 @@
       } else if(state.mode==="hold"){
         // Seek nearby usable cover if the squad is exposed and under pressure.
         for(const m of u.m){
-          if(m.hp<=0||m.aiMoving||m.aiCover)continue;
-          if((m.pin||0)<18&&!G.U.some(e=>e.p!==u.p&&e.lane===u.lane&&Math.abs(e.x-m.x)<18))continue;
+          if(m.hp<=0)continue;
+          if(m.aiMoving&&m.aiGoal&&Math.hypot(m.x-m.aiGoal.x,m.y-m.aiGoal.y)<1.15){
+            m.aiMoving=false;m.aiGoal={x:m.x,y:m.y};
+          }
+          if(m.aiCover||m.aiMoving)continue;
+          if((m.pin||0)<18&&!G.U.some(e=>e.p!==u.p&&e.lane===u.lane&&e.m.some(n=>n.hp>0&&Math.abs(n.x-m.x)<18)))continue;
           const c=pickTeamCover(u,m.fireteam||"alpha","near",[]);
           if(c&&Math.abs(m.x-coverPosition(c,direction(u)))<12){
             setMemberGoal(m,coverPosition(c,direction(u)),LANES[u.lane],c,true);
@@ -289,8 +300,9 @@
     u.cover=null;
     u.teamAI={mode:"rescue",rescuer};
     u.rescueTask={soldier:c.m?.label||"Wounded soldier",fireteam:c.m?.fireteam||"alpha"};
+    rescuer.aiGoal={x:c.x-c.dir*1.4,y:c.y};rescuer.aiMoving=true;
     for(const m of u.m){
-      if(m===rescuer){m.aiGoal=null;m.aiMoving=false;continue}
+      if(m===rescuer)continue
       setMemberGoal(m,m.x,m.y,nearestCover(m.x,u.lane,direction(u),"near"),false);
     }
     const enemyNear=G.U.some(e=>e.p!==u.p&&e.lane===u.lane&&e.m.some(m=>m.hp>0&&Math.abs(m.x-c.x)<24));

@@ -377,8 +377,9 @@ function slot(u,m,i){const n=u.m.length,d=G.P[u.p].dir,ly=LANES[u.lane];if(m.veh
  if(u.cover){const t=u.cover.type==="trench",gap=Math.min(2.2,11/n);return{x:u.x+(t?(i%2?-.45:.45):-d*(i%2)*1.6),y:ly+(i-(n-1)/2)*gap+.8}}
  return{x:u.x-d*((i*2)%3)*2.8,y:ly+(i-(n-1)/2)*Math.min(1.5,8.5/n)+.8}}
 function fireSupport(p,i,x,y){const P=G.P[p],cost=i?350:220,k="fire"+i;if(P.sup<cost||P.cd[k]>0)return false;P.sup-=cost;P.cd[k]=i?45:26;if(G.stats?.[p])G.stats[p].artilleryCalls++;
- if(i)G.bombs.push({x,y,t:3.2,r:9,d:260,p});else for(let s=0;s<7;s++)G.bombs.push({x:x+(R()-.5)*16,y:y+(R()-.5)*8,t:2+s*.38,r:4.2,d:80,p});
- toast(P.D.fire[i].toUpperCase()+" INBOUND",1200);window.IRON_LINE_AUDIO?.play(i?"artillery":"mortar",x,.8);if(G.camp&&G.M.id===0&&p===0)fieldGuideEvent("fire");return true}
+ const supportSound=i?"artillery":"mortar";
+ if(i)G.bombs.push({x,y,t:3.2,r:9,d:260,p,supportSound,supportLead:true});else for(let s=0;s<7;s++)G.bombs.push({x:x+(R()-.5)*16,y:y+(R()-.5)*8,t:2+s*.38,r:4.2,d:80,p,supportSound,supportLead:s===0});
+ toast(P.D.fire[i].toUpperCase()+" INBOUND",1200);if(G.camp&&G.M.id===0&&p===0)fieldGuideEvent("fire");return true}
 const puffCache={};
 function puff(col){if(puffCache[col])return puffCache[col];const c=mk(64,64),g=c.getContext("2d");for(let i=0;i<9;i++){const x=32+(R()-.5)*26,y=32+(R()-.5)*26,gr=g.createRadialGradient(x,y,1,x,y,17);gr.addColorStop(0,col+"cc");gr.addColorStop(1,col+"00");g.fillStyle=gr;g.fillRect(0,0,64,64)}return puffCache[col]=c}
 function smoke(x,y,z,s,life,col,vz,fire){G.fx.push({type:"puff",x,y,z,s,t:life,max:life,col,vx:(R()-.3)*1.2,vz,fire,rot:R()*6})}
@@ -443,8 +444,7 @@ function moveSquad(u,dt){const P=G.P[u.p],armor=u.K.armor,retreating=u.order==="
  if(retreating&&((d<0&&u.x<=u.retreatX)||(d>0&&u.x>=u.retreatX)||Math.abs(u.x-u.retreatX)<.25)){u.x=u.retreatX;u.order="hold";const c=u.retreatCover;u.retreatCover=null;u.retreatX=null;if(c&&!armor)dig(u,c);if(G.sel===u.id)panel()}
  if(u.order==="adv"&&!(G.camp&&u.p===0)&&(P.dir>0?u.x>=LEN:u.x<=0)){const E=G.P[1-u.p];E.morale-=armor?25:4*u.m.length;u.m.forEach(m=>m.hp=0);toast(P.D.short+" BREAKS THROUGH")}}
 function autoAssignEngineerRepairs(){if(!G||G.deploy)return;for(const u of G.U){if(u.K.armor||u.k!=="eng"||u.repairTarget||u.order==="retreat"||u.charge||u.dig||u.lay||u.m.some(m=>(m.pin||0)>55))continue;const immediateThreat=G.U.some(e=>e.p!==u.p&&e.lane===u.lane&&Math.abs(e.x-u.x)<22&&e.m.some(m=>m.hp>0));if(immediateThreat)continue;const targets=G.U.filter(v=>v.p===u.p&&v.K.armor&&v.lane===u.lane&&v.m.some(m=>m.veh&&m.hp>0&&m.hp<m.max*.999)&&Math.abs(v.x-u.x)<=65&&!G.U.some(other=>other!==u&&other.p===u.p&&other.repairTarget===v.id)&&!G.U.some(e=>e.p!==u.p&&e.lane===v.lane&&Math.abs(e.x-v.x)<19&&e.m.some(m=>m.hp>0)));targets.sort((a,b)=>{const score=v=>{const m=v.m.find(x=>x.veh&&x.hp>0);return (1-m.hp/m.max)*48+(v.k==="tank"?5:0)-Math.abs(v.x-u.x)*.65};return score(b)-score(a)});const target=targets[0];if(target){u.repairTarget=target.id;u.order="repair";u.cover=null;target.order="hold";target.retreatX=null;target.retreatCover=null;if(G.sel===u.id)panel()}}}
-function autoGrenades(){if(!G)return;for(const u of G.U){if(u.K.armor||!u.m.some(m=>m.hp>0))continue;const enemies=G.U.filter(e=>e.p!==u.p&&e.lane===u.lane).flatMap(e=>e.m.filter(m=>m.hp>0&&!m.veh).map(m=>({m,u:e,d:Math.abs(m.x-u.x)}))).sort((a,b)=>a.d-b.d);const nearest=enemies[0],underFire=squadPin(u)>28||u.m.some(m=>m.hp>0&&((m.pin||0)>30||(m.hit||0)>.025)),retreating=u.order==="retreat",rescuing=u.teamAI?.mode==="rescue"||u.m.some(m=>!!m.res);if(nearest&&nearest.d<=13&&(u.fragCd||0)<=0){const target=nearest.m,cluster=enemies.filter(e=>Math.abs(e.m.x-target.x)<6).length,friendlyTooClose=G.U.filter(f=>f.p===u.p&&f.lane===u.lane).some(f=>f.m.some(m=>m.hp>0&&Math.abs(m.x-target.x)<5.2));if(!friendlyTooClose&&cluster>=1){G.bombs.push({x:target.x,y:target.y,t:.85,r:3,d:58,p:u.p,grenade:true});u.fragCd=G.P[u.p].up.grenadeTraining?17.6:22;}}if(nearest&&nearest.d<=30&&(underFire||retreating||rescuing)&&(u.smokeCd||0)<=0){const x=clamp(u.x+G.P[u.p].dir*2,4,LEN-4),y=LANES[u.lane],radius=G.P[u.p].up.smokeTraining?10.5:9;G.smokeZones=G.smokeZones||[];G.smokeZones.push({x,y,r:radius,t:18});for(let n=0;n<20;n++)smoke(x+(R()-.5)*6,y+(R()-.5)*2,.2+R()*1.8,2+R()*2,4+R()*4,"#77766c",.6);u.smokeCd=G.P[u.p].up.smokeTraining?25:30;}}}
-function step(dt){if(G.camp&&G.deploy){effects(dt);return}if(!G.tutorial?.active)G.t+=dt;voiceTick(dt);window.IRON_LINE_AUDIO?.setView(cam.x,spanW());window.IRON_LINE_AUDIO?.tick(dt,{intensity:Math.min(1,G.U.length/18),armour:G.U.some(u=>u.K.armor),vehicleX:G.U.find(u=>u.K.armor)?.x});
+function autoGrenades(){if(!G)return;for(const u of G.U){if(u.K.armor||!u.m.some(m=>m.hp>0))continue;const enemies=G.U.filter(e=>e.p!==u.p&&e.lane===u.lane).flatMap(e=>e.m.filter(m=>m.hp>0&&!m.veh).map(m=>({m,u:e,d:Math.abs(m.x-u.x)}))).sort((a,b)=>a.d-b.d);const nearest=enemies[0];if(nearest&&nearest.d<=13&&(u.fragCd||0)<=0){const target=nearest.m,cluster=enemies.filter(e=>Math.abs(e.m.x-target.x)<6).length,friendlyTooClose=G.U.filter(f=>f.p===u.p&&f.lane===u.lane).some(f=>f.m.some(m=>m.hp>0&&Math.abs(m.x-target.x)<5.2));if(!friendlyTooClose&&cluster>=1){G.bombs.push({x:target.x,y:target.y,t:.85,r:3,d:58,p:u.p,grenade:true});u.fragCd=G.P[u.p].up.grenadeTraining?17.6:22;}}}}function step(dt){if(G.camp&&G.deploy){effects(dt);return}if(!G.tutorial?.active)G.t+=dt;voiceTick(dt);window.IRON_LINE_AUDIO?.setView(cam.x,spanW());window.IRON_LINE_AUDIO?.tick(dt,{intensity:Math.min(1,G.U.length/18),armour:G.U.some(u=>u.K.armor),vehicleX:G.U.find(u=>u.K.armor)?.x});
  if(G.smokeZones){G.smokeZones.forEach(z=>z.t-=dt);G.smokeZones=G.smokeZones.filter(z=>z.t>0)}
  G.P.forEach((P,i)=>{let inc=15*(P.up.supply?1.25:1);if(G.mode==="defend"&&i!==G.me)inc=0;if(G.mode==="skirmish"&&i!==G.me)inc*=.76;if(G.camp)inc=i?0:G.M.inc;P.sup=Math.min(Math.max(1500,P.sup),P.sup+inc*dt);for(const k in P.cd)P.cd[k]-=dt});
  if(G.camp){if(!G.tutorial?.active){campBot(dt);campStep(dt);if(G.over)return}}else if(G.mode!=="pvp")bot(dt);autoAssignEngineerRepairs();
@@ -457,7 +457,7 @@ function step(dt){if(G.camp&&G.deploy){effects(dt);return}if(!G.tutorial?.active
   if((s.k==="missile"||s.k==="rocket")&&s.t>0&&R()<dt*30){const k=s.t/s.dur;smoke(s.x0+(s.x1-s.x0)*k,s.y0+(s.y1-s.y0)*k,arc(s,k),.7,.6,"#cfc8b4",.3)}
   if(s.t>=s.dur&&s.w){explode(s.x1,s.y1,s.w.sp,false);G.currentAttacker=s.attacker||null;splash(s.x1,s.y1,s.w.sp,s.w.s*s.dm,s.w.h*s.dm,s.by);G.currentAttacker=null}}
  G.shots=G.shots.filter(s=>s.t<s.dur);
- for(const b of G.bombs){b.t-=dt;if(b.t<=0){explode(b.x,b.y,b.r,true);splash(b.x,b.y,b.r,b.d,b.d*.8,b.p,true)}}
+ for(const b of G.bombs){b.t-=dt;if(b.t<=0){if(b.supportLead&&b.supportSound)window.IRON_LINE_AUDIO?.play(b.supportSound,b.x,.58);explode(b.x,b.y,b.r,true);splash(b.x,b.y,b.r,b.d,b.d*.8,b.p,true)}}
  G.bombs=G.bombs.filter(b=>b.t>0);
  casualties(dt);mines(dt);
  let changed=false;for(const u of G.U){const n=u.m.length;u.m=u.m.filter(m=>m.hp>0);if(n!==u.m.length&&u.id===G.sel)changed=true}
@@ -812,12 +812,12 @@ function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5
    const left=Math.min(...u.m.map(m=>sx(m.x)))-U*1.35,right=Math.max(...u.m.map(m=>sx(m.x)))+U*1.35;
    const top=sy(minY)-U*1.25,bottom=sy(maxY)+U*.35,corner=Math.max(5,U*.48);
    cx.save();cx.strokeStyle=`rgba(255,220,112,${.52+.35*pulse})`;cx.lineWidth=1.5;cx.setLineDash([5,4]);
-   cx.beginPath();cx.ellipse((left+right)/2,(top+bottom)/2,Math.max(U*1.2,(right-left)/2),Math.max(U*.45,(bottom-top)/2),0,0,TAU);cx.stroke();cx.setLineDash([]);
+   // Keep compact corner brackets only; omit the wide horizontal squad/range ovals.
+   cx.setLineDash([]);
    cx.strokeStyle="#ffe36b";cx.lineWidth=2;
    for(const [x,y,dx,dy] of [[left,top,1,1],[right,top,-1,1],[left,bottom,1,-1],[right,bottom,-1,-1]]){
     cx.beginPath();cx.moveTo(x+corner*dx,y);cx.lineTo(x,y);cx.lineTo(x,y+corner*dy);cx.stroke();
    }
-   for(const m of u.m){cx.beginPath();cx.ellipse(sx(m.x),sy(m.y),m.veh?VEH[m.veh].hull*.6*PPM*S:U*.9,m.veh?U*1.6:U*.3,0,0,TAU);cx.stroke()}
    // Small command-direction chevron above the element, distinct from cover/advance markers.
    const ax=(left+right)/2,ay=top-U*.65,face=P.dir;
    cx.fillStyle=`rgba(255,226,130,${.72+.25*pulse})`;cx.beginPath();cx.moveTo(ax+face*U*.65,ay);cx.lineTo(ax-face*U*.25,ay-U*.34);cx.lineTo(ax-face*U*.25,ay+U*.34);cx.closePath();cx.fill();

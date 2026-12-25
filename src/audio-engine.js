@@ -2,8 +2,14 @@
   "use strict";
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const volumes={music:.12,sfx:.78,ambience:.38};
-  let ctx=null,buses={},muted=false,windStarted=false,musicStarted=false,sampleBedsStarted=false,sampleBedsReady=0;
+  let ctx=null,buses={},muted=false,windStarted=false,musicStarted=false,sampleBedsStarted=false,sampleBedsReady=0,weaponSamplesStarted=false;
   let view={x:130,width:110},ambientClock=4,activeVoices=0;
+  const sampleBuffers={};
+  const weaponSampleFiles={
+    rifle:"assets/audio/rifle-gunshot-99749.mp3",
+    machinegun:"assets/audio/automatic-gunfire-191976.mp3",
+    cannon:"assets/audio/tank-shooting-33651.mp3"
+  };
   const sampleBeds=[
     {url:"assets/audio/ambientgunfire-24696.mp3",gain:.30},
     {url:"assets/audio/weapon-ambience-153373.mp3",gain:.24}
@@ -19,8 +25,22 @@
       const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
       ctx=new AC();
       for(const k of Object.keys(volumes)){const g=ctx.createGain();g.gain.value=muted?0:volumes[k];g.connect(ctx.destination);buses[k]=g}
-      startWind();startMusic();startSampledAmbience();applyVolumes();return true;
+      startWind();startMusic();startSampledAmbience();loadWeaponSamples();applyVolumes();return true;
     }catch(e){ctx=null;return false}
+  }
+  function loadWeaponSamples(){
+    if(weaponSamplesStarted||!ctx)return;weaponSamplesStarted=true;
+    for(const [kind,url] of Object.entries(weaponSampleFiles)){
+      fetch(url).then(response=>{if(!response.ok)throw new Error("optional sample not installed");return response.arrayBuffer()})
+        .then(data=>ctx.decodeAudioData(data)).then(buffer=>{sampleBuffers[kind]=buffer}).catch(()=>{});
+    }
+  }
+  function playSample(type,panNode,output,intensity,attenuation){
+    const buffer=sampleBuffers[type];if(!buffer||!ctx)return;
+    const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;
+    gain.gain.value=Math.min(.85,intensity*attenuation*.82);source.connect(gain);
+    if(panNode)gain.connect(panNode);else gain.connect(output);
+    source.start();
   }
   function noiseBuffer(seconds){
     const n=Math.max(1,Math.floor(ctx.sampleRate*seconds)),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);
@@ -39,6 +59,7 @@
     gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(Math.min(.9,intensity*attenuation),now+.008);
     const output=(type==="distant"||type==="vehicle"||type==="tracks")?buses.ambience:buses.sfx;
     if(panner){panner.pan.value=pan;gain.connect(panner);panner.connect(output)}else gain.connect(output);
+    if(type==="rifle"||type==="machinegun"||type==="cannon")playSample(type,panner,output,intensity,attenuation);
     const makeNoise=(duration,filterType,frequency,q,level,delay=0)=>{
       const src=ctx.createBufferSource();noise=noise||noiseBuffer(1.5);src.buffer=noise;
       const f=ctx.createBiquadFilter();f.type=filterType;f.frequency.value=frequency;f.Q.value=q||.7;

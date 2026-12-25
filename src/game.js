@@ -106,8 +106,8 @@ const MAP_PRESETS={
 function mapThemeFor(key){
  if(/hostomel|taoyuan|airport/.test(key))return "airfield";
  if(/gaza|taipei|hong-kong|tiananmen|avdiivka/.test(key))return "urban";
- if(/sievierodonetsk|hangars|pokrovsk/.test(key))return "industrial";
- if(/danshui|kherson|siverskyi|lysychansk|iran-gulf-alert|iran-strait/.test(key))return "coastal";
+ if(/sievierodonetsk|hangars|pokrovsk|bakhmut/.test(key))return "industrial";
+ if(/taiwan$|danshui|kherson|siverskyi|lysychansk|iran-gulf-alert|iran-strait/.test(key))return "coastal";
  if(/iran-airbase|iran-spillover/.test(key))return "desert";
  if(/iran-last-channel/.test(key))return "urban";
  return "rural";

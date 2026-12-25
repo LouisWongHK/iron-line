@@ -7,6 +7,30 @@ function drawFlag(cv,key){const g=cv.getContext("2d"),f=(c,y,h)=>{g.fillStyle=c;
  else{f(key==="tw"?"#c8262c":"#d8261c",0,40);g.fillStyle="#1c3a8c";if(key==="tw"){g.fillRect(0,0,30,20);disc(g,15,10,6,"#fff")}else{g.fillStyle="#ffd93a";const star=(x,y,r)=>{g.beginPath();for(let i=0;i<10;i++){const a=i*TAU/10-TAU/4,q=i%2?r*.4:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()};star(12,11,8);for(const p of[[23,4],[27,9],[27,16],[23,21]])star(p[0],p[1],2.8)}}}
 /* ---------- data ---------- */
 // range, dmg vs soft, vs armour, hit chance, seconds between, rounds per burst, splash, kind
+// Magazine capacities are per soldier and per weapon. Reserve ammunition is unlimited.
+const MAGAZINES={
+ rifle:{size:30,reload:2.5},lmg:{size:100,reload:4.2},pkm:{size:100,reload:5},
+ m2:{size:100,reload:5.5},gl:{size:1,reload:3},rpg:{size:1,reload:4.2},
+ atgm:{size:1,reload:5.5},thermo:{size:1,reload:4.5},dmr:{size:10,reload:3},
+ cannon:{size:5,reload:4.5},auto:{size:100,reload:4.5},gun100:{size:5,reload:4.5},
+ coax:{size:200,reload:5}
+};
+function magazineState(m,wi,wname){
+ const spec=MAGAZINES[wname];if(!spec)return null;
+ m.magSize=m.magSize||[];m.ammo=m.ammo||[];m.reloadTimer=m.reloadTimer||[];
+ if(!Number.isFinite(m.magSize[wi]))m.magSize[wi]=spec.size;
+ if(!Number.isFinite(m.ammo[wi]))m.ammo[wi]=spec.size;
+ if(!Number.isFinite(m.reloadTimer[wi]))m.reloadTimer[wi]=0;
+ return {size:spec.size,ammo:m.ammo[wi],reload:m.reloadTimer[wi],duration:spec.reload};
+}
+function startReload(m,wi,wname){
+ const state=magazineState(m,wi,wname);if(!state||state.reload>0||state.ammo>=state.size)return false;
+ m.reloadTimer[wi]=state.duration;return true;
+}
+window.IRON_LINE_AMMO={
+ state:(m,wi)=>magazineState(m,wi,m?.w?.[wi]),
+ reload:(m,wi)=>startReload(m,wi,m?.w?.[wi])
+};
 const WP={rifle:{r:34,s:11,h:0,a:.52,cd:1.3,n:3,sup:5},lmg:{r:46,s:9,h:0,a:.38,cd:1.1,n:8,sup:17},pkm:{r:54,s:11,h:.5,a:.42,cd:1.15,n:11,sup:25},m2:{r:60,s:17,h:4,a:.44,cd:1.35,n:9,sup:34},
  gl:{r:32,s:22,h:6,a:.75,cd:5,n:1,sp:2.6,sup:34,k:"gl"},rpg:{r:30,s:18,h:130,a:.62,cd:7,n:1,sp:2.6,sup:30,k:"rocket"},atgm:{r:85,s:14,h:230,a:.9,cd:10,n:1,sp:2.2,sup:30,k:"missile"},thermo:{r:32,s:78,h:25,a:.32,cd:9,n:1,sp:4.4,sup:40,k:"rocket"},heavyDrone:{r:88,s:62,h:85,a:.72,cd:9,n:1,sp:4,sup:75,k:"fpv"},tos:{r:92,s:125,h:45,a:.8,cd:8,n:1,sp:7,sup:100,k:"shell"},
  dmr:{r:68,s:34,h:0,a:.75,cd:2.8,n:1,sup:30},fpv:{r:110,s:30,h:150,a:.75,cd:7.5,n:1,sp:2.6,sup:40,k:"fpv"},none:{r:0,s:0,h:0,a:0,cd:9,n:0},
@@ -297,15 +321,16 @@ function findTarget(u,m,w){const P=G.P[u.p];let best=null,bu=null,bs=1e9;const l
   for(const t of e.m){if(t.hp<=0||t.x<-3||t.x>LEN+3)continue;if(t.veh&&!w.h)continue;const dx=Math.abs(t.x-m.x),dy=Math.abs(t.y-m.y);const d=dx+dy*.6;if(d>w.r*(u.cover?1.08:1)*(u.k==="rifle"&&P.up.rifleOptics?1.15:1))continue;
    let sc=d+R()*7;if(t.veh)sc-=w.h>=20?100:0;if(Math.abs(e.lane-u.lane))sc+=8;if(sc<bs){bs=sc;best=t;bu=e}}}
  return best?{t:best,u:bu}:null}
-function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100;m.wcool[wi]-=dt*(1-.5*pin);if(m.wcool[wi]>0||!w.n)return false;if(u.p===G.me&&!u.K?.armor&&u.fire==="hold")return false;
+function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100,spec=MAGAZINES[wname];m.wcool[wi]-=dt*(1-.5*pin);if(spec){const state=magazineState(m,wi,wname);if(state.reload>0){m.reloadTimer[wi]=Math.max(0,state.reload-dt);if(m.reloadTimer[wi]===0)m.ammo[wi]=state.size;return false}if(state.ammo<=0){startReload(m,wi,wname);return false}}if(m.wcool[wi]>0||!w.n)return false;if(u.p===G.me&&!u.K?.armor&&u.fire==="hold")return false;
  // Limited game abstraction: specialist RPG / ATGM teams may engage exposed helicopters.
  if(G.camp&&u.p===0&&(u.k==="rpg"||u.k==="atgm")&&(wname==="rpg"||wname==="atgm")&&G.helis?.length){
   const airRange=wname==="atgm"?86:42,airAcc=wname==="atgm"?.58:.24,heli=G.helis.filter(h=>!h.done&&!h.down&&Math.abs(h.px-m.x)<=airRange&&Math.abs(LANES[h.lane]-m.y)<=(wname==="atgm"?30:14)).sort((a,b)=>Math.abs(a.px-m.x)-Math.abs(b.px-m.x))[0];
-  if(heli){m.wcool[wi]=wname==="atgm"?13:9;const hit=R()<airAcc;toast(uiText(hit?(wname==="atgm"?"ATGM HIT — AIRCRAFT DOWN":"RPG AIRBURST — AIRCRAFT HIT"):(wname==="atgm"?"ATGM MISSED":"RPG AIR ENGAGEMENT MISSED"),hit?(wname==="atgm"?"反坦克導彈命中，直升機墜落":"火箭彈空中攔截命中"):(wname==="atgm"?"反坦克導彈未命中":"火箭彈防空射擊未命中")),1500);
+  if(heli){m.wcool[wi]=wname==="atgm"?13:9;if(spec)m.ammo[wi]=Math.max(0,m.ammo[wi]-1);const hit=R()<airAcc;toast(uiText(hit?(wname==="atgm"?"ATGM HIT — AIRCRAFT DOWN":"RPG AIRBURST — AIRCRAFT HIT"):(wname==="atgm"?"ATGM MISSED":"RPG AIR ENGAGEMENT MISSED"),hit?(wname==="atgm"?"反坦克導彈命中，直升機墜落":"火箭彈空中攔截命中"):(wname==="atgm"?"反坦克導彈未命中":"火箭彈防空射擊未命中")),1500);
    if(hit){heli.down=true;heli.t=0;G.helidown++;explode(heli.px,LANES[heli.lane]-7,4,true);G.fx.push({type:"heliwreck",x:heli.px,y:LANES[heli.lane]-7,dir:-1,t:1e9,smk:0,frame:0})}
    return true}
  }
  const tg=findTarget(u,m,w);if(!tg){m.wcool[wi]=.3+R()*.3;return false}
+ const rounds=spec?Math.min(w.n,m.ammo[wi]):w.n;if(spec)m.ammo[wi]=Math.max(0,m.ammo[wi]-rounds);
  m.wcool[wi]=w.cd*(u.k==="mg"&&P.up.mgBarrel?.88:1)/(1+(m.unitRate||0))*(.8+R()*.45);m.flash=.16;m.face=tg.t.x>m.x?1:-1;
  const t=tg.t,dist=Math.abs(t.x-m.x),deployed=u.k==="mg"&&(m.still||0)>2;
  const acc=w.a*(1+(m.unitAcc||0))*(u.cover?COVER[u.cover.type].acc:1)*(deployed?1.3:1)*(m.moving&&!m.veh?.5:1)*(P.morale<30?.75:1)*(P.up.combinedArmsDrill?1.08:1)*(u.k==="rifle"&&P.up.rifleAccuracy?1.12:1)*(smokeObscures(m.x,m.y,tg.t.x,tg.t.y)?.55:1)*(1-.7*pin)*(m.stance==="prone"?1.18:m.stance==="crouch"?1.08:1)*(1-(w.k==="missile"||w.k==="fpv"?0:.38)*Math.min(1,dist/w.r)),dm=(P.up.optics?1.18:1)*(1+(m.unitDamage||0));
@@ -313,10 +338,10 @@ function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100;
  if(w.k){const miss=R()>acc,dur=w.k==="fpv"?1+dist/50:w.k==="missile"?.5+dist/90:w.k==="gl"?.3+dist/45:w.k==="rocket"?.15+dist/70:.08+dist/220;
   G.shots.push({k:w.k,x0,y0,z0:sz,t:0,dur,tg:miss?null:t,x1:t.x+(miss?(R()-.5)*9:0),y1:t.y+(miss?(R()-.5)*3:0),w,by:u.p,dm,attacker:m});
   snd(w.k==="shell"?500:900,w.k==="shell"?.6:.3,(w.k==="shell"?.45:.18)*(.3+.7*hearing(m.x)));return true}
- for(let i=0;i<w.n;i++)G.shots.push({k:"tr",x0,y0,z0:sz,x1:t.x+(R()-.5)*3,y1:t.y+(R()-.5)*1.5,t:-i*.055,dur:.06+dist/450});
- if(G.t-lastSnd>.07){lastSnd=G.t;snd(m.w[0]==="m2"?900:2600,w.n>4?.3:.14,(m.w[0]==="m2"?.22:.1)*(.3+.7*hearing(m.x)))}
+ for(let i=0;i<rounds;i++)G.shots.push({k:"tr",x0,y0,z0:sz,x1:t.x+(R()-.5)*3,y1:t.y+(R()-.5)*1.5,t:-i*.055,dur:.06+dist/450});
+ if(G.t-lastSnd>.07){lastSnd=G.t;snd(m.w[0]==="m2"?900:2600,rounds>4?.3:.14,(m.w[0]==="m2"?.22:.1)*(.3+.7*hearing(m.x)))}
  // incoming fire suppresses the man aimed at and those around him, hit or not
- if(!t.veh){const v=w.sup*(deployed?1.35:1);addPin(tg.u,t,v*.5);pinArea(t.x,t.y,w.n>6?6:3,v*.55,u.p)}
+ if(!t.veh){const v=w.sup*(deployed?1.35:1);addPin(tg.u,t,v*.5);pinArea(t.x,t.y,rounds>6?6:3,v*.55,u.p)}
  if(R()<acc){G.currentAttacker=m;hurt(tg.u,t,(t.veh?w.h:w.s)*dm,u.p);G.currentAttacker=null}else smoke(t.x+(R()-.5)*3,t.y,.1,.6,.4,"#b3a27a",1);
  return true}
 function moveSquad(u,dt){const P=G.P[u.p],armor=u.K.armor,retreating=u.order==="retreat",d=retreating?Math.sign((u.retreatX??u.x)-u.x):P.dir*(u.order==="back"?-1:1);if(u.cover||u.order==="hold")return;

@@ -122,7 +122,7 @@
     },
     ps: {
       rifle:["Light infantry group · AK-pattern",[
-        ...riflemen("akpattern","ak","AK-pattern rifleman",3),member("pkm","pkm","PKM gunner"),
+        ...riflemen("akpattern","ak","AK-pattern rifleman",2),member("pkm","pkm","PKM gunner"),
         member("gl","gp","Grenadier"),member("rpg","rpg","RPG operator")
       ]],
       assault:["Quwwat al-Nukhba · Assault group",[

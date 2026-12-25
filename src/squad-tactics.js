@@ -109,7 +109,7 @@
       return {
         name:m.res?.name || m.label || ("SOLDIER "+(i+1)),
         hp:Math.max(0,m.hp), max:m.max || 42,
-        pin:m.pin || 0, pose:posture(u,m), loaded:state.loaded,
+        pin:m.pin || 0, pose:posture(u,m), loaded:state.loaded, armour:m.armourClass||0,
         reserve:state.reserve, reload:state.reload, weapon,
         team:m.fireteam||"alpha", traits:m.traits||{}
       };
@@ -145,9 +145,9 @@
       const team = document.createElement("small"); team.className="squadMemberTeam";
       team.textContent = u.boundingAI&&u.k==="rifle" ? m.team.toUpperCase()+" · "+(u.boundingAI.coverTeam===m.team?"COVERING":"MOVING")+" · "+(m.traits.experience>=2?"VETERAN":"INFANTRY") : (m.traits.experience>=2?"VETERAN":"INFANTRY");
       const detail = document.createElement("small");
-      detail.textContent = m.pin>=55 ? "PINNED · "+m.pose.toUpperCase()
-        : m.reload>0 ? "RELOADING · "+m.pose.toUpperCase()
-        : m.pose.toUpperCase()+" · MAG "+m.loaded+" / "+profiles(m.weapon)[0];
+      detail.textContent = m.pin>=55 ? "PINNED · "+m.pose.toUpperCase()+" · "+m.weapon.toUpperCase()
+        : m.reload>0 ? "RELOADING · "+m.pose.toUpperCase()+" · "+m.weapon.toUpperCase()
+        : m.weapon.toUpperCase()+" · "+m.pose.toUpperCase()+" · MAG "+m.loaded+" / "+profiles(m.weapon)[0]+" · DMG "+Math.round(WP[m.weapon]?.s||0)+" · ARM "+Math.round(m.armour*100)+"%";
       const trait = document.createElement("small"); trait.className="squadTraits";
       trait.textContent = L("REACTION ","反應 ")+Math.round((m.traits.reaction||1)*100)+" · "+L("DISCIPLINE ","紀律 ")+Math.round((m.traits.discipline||1)*100)+" · "+L("MORALE ","士氣 ")+Math.round((m.traits.morale||1)*100);
       item.append(top,team,detail,trait); men.appendChild(item);

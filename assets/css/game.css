@@ -594,3 +594,6 @@ button{min-height:38px}
 .conquestRules p{font-size:11px;line-height:1.5;color:#aab2a2;margin:6px 0 0}
 @media(max-width:900px){.conquestLayout{grid-template-columns:1fr}.conquestHeader{display:block}.conquestHeaderActions{margin-top:12px}.conquestRules{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.conquestStats{grid-template-columns:repeat(2,minmax(0,1fr))}.conquestStats>div:last-child{grid-column:span 2}.conquestRules{grid-template-columns:1fr}.conquestFactionLine{width:100%;margin:4px 0}.conquestHeader h1{font-size:29px}.conquestHeaderActions button{font-size:9px;padding:8px}.conquestMapPanel,.conquestSidePanel{padding:9px}}
+
+/* v0.16.2: Conquest strategic map must use the full desktop content width. */
+#conquestScreen>div{max-width:1480px}

@@ -21,7 +21,7 @@
   const baseEnlist=enlist;
   enlist=function(u){baseEnlist(u);if(G?.camp&&u?.p===G.me){const C=campSave();for(const m of u.m){const r=C.roster.concat(G.recs||[]).find(x=>x.id===m.rid);if(r)m.traits=persistentTraits(r);}}};
   const baseSlot=slot;
-  slot=function(u,m,i){if(!u?.K?.armor&&u.teamAI?.mode==="rescue"&&m.aiGoal)return{x:m.aiGoal.x,y:m.aiGoal.y};return baseSlot(u,m,i);};
+  slot=function(u,m,i){if(u&&!u.K?.armor&&u.teamAI?.mode==="rescue"&&m.aiGoal)return{x:m.aiGoal.x,y:m.aiGoal.y};return baseSlot(u,m,i);};
   const baseShoot=shoot;
   shoot=function(u,m,wi,wname,dt){if(m?.traits){const reaction=clamp(m.traits.reaction||1,.75,1.25),experience=clamp(m.traits.experience||0,0,8);dt*=reaction*(1+experience*.012);}return baseShoot(u,m,wi,wname,dt);};
   const baseFindRescuer=findRescuer;

@@ -12,7 +12,7 @@ const armoryCss = read("../assets/css/armory.css");
 const trench = read("../src/trench-command.js");
 const trenchCss = read("../assets/css/trench-command.css");
 
-assert.match(html, /src\/game-data\.js\?v=0\.18\.1[^>]*defer><script src="src\/game\.js\?v=0\.18\.1"/,
+assert.match(html, /src\/game-data\.js\?v=0\.18\.1[^>]*defer><\/script><script src="src\/game\.js\?v=0\.18\.1"/,
   "Shared game data must load before the game engine");
 assert.match(game, /const \{WP,M,SIDES,NATIONAL_INFANTRY,KINDS,KEYS,/,
   "The game engine must import shared data from the data module");

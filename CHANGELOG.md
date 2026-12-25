@@ -1,5 +1,21 @@
 # IRON LINE — Development changelog
 
+## v0.10.2 — Campaign and gameplay stability repair
+- Fixed campaign catalogue validation so the current 0.10.1 campaign data is accepted instead of remaining on the loading message.
+- Made each campaign use its own save, roster, requisition, history and stage-unlock progression. The 2023 campaigns can be started without completing the 2022 Kyiv campaign.
+- Enabled the Donbas, 2022 counteroffensive, 2023 southern-front and 2024–2025 eastern-front catalogue stages with campaign-specific map sets, briefings and stage labels.
+- Added a safe deployment fallback for maps without a central trench.
+- Fixed the Squad Status language helper and added a collapsible compact panel.
+- Changed casualty rescue so one eligible soldier attempts the rescue while the rest of the squad continues its orders; outnumbered rescues are generally deferred, with rare brave-personnel exceptions.
+- Restored effectively unlimited reserve ammunition while retaining finite magazines and reload times for infantry on both sides.
+- Changed Endless Defence so breaking the enemy's morale starts the next wave instead of ending survival mode.
+- Removed the unfinished voice-acting placeholder and adjusted portrait / landscape mobile HUD spacing.
+- Bumped asset query versions to prevent browsers from reusing stale scripts and styles.
+
+## Known limitations
+- Campaign stages currently reuse the existing three objective archetypes (assault waves, control-point capture and enemy clearance); bespoke mission scripting and further human playtesting remain ongoing.
+- Browser, iPhone and landscape-device gameplay testing is still required before production merge.
+
 ## v0.5-dev — Tactical visual pass
 - Added a pulsing selection halo around the selected element.
 - Added corner brackets around the selected squad/vehicle group.

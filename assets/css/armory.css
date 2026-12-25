@@ -1,0 +1,69 @@
+/* Deck-builder Armory */
+#armoryScreen>div,#armoryScreen .armoryPanel{max-width:1320px;margin-left:auto;margin-right:auto}
+#armoryScreen>div.pageHead{margin-bottom:8px}
+#armoryScreen .pageHead p{display:none}
+#armoryStore button{font:inherit;color:var(--ink);cursor:pointer;background:#1d2016;border:1px solid #4f513a;border-radius:2px}
+#armoryStore button:focus-visible{outline:2px solid #fff2b0;outline-offset:1px}
+#armoryStore button:disabled{cursor:default;opacity:.55}
+.arNations,.arCats{display:flex;gap:3px;overflow-x:auto;margin-bottom:4px;scrollbar-width:thin}
+#armoryStore .arNations button{flex:1 0 82px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px;font-size:10px;text-transform:uppercase}
+.arNations canvas{width:36px;height:24px}
+#armoryStore .arCats button{flex:1 0 66px;display:flex;justify-content:center;gap:5px;padding:7px 6px;font-size:11px;font-weight:700;letter-spacing:.08em}
+.arCats small{color:var(--amber)}
+#armoryStore .arNations button.on,#armoryStore .arCats button.on{background:#d8d2b9;color:#17190f;border-color:#fff}
+.arCats button.on small{color:#5a4610}
+.arDeck{background:#232a18;border:1px solid #6b7444;padding:6px 8px;margin-bottom:6px}
+.arDeck header{display:flex;flex-wrap:wrap;gap:14px;align-items:baseline;font-size:12px;letter-spacing:.08em}
+.arDeck header b{font-size:15px;margin-right:auto}
+.arCoins{color:var(--amber);font-weight:900}
+.arSlots{display:flex;gap:3px;overflow-x:auto;margin-top:5px}
+.arSlot{position:relative;flex:1 0 76px;height:66px}
+.arSlot.empty{display:grid;place-items:center;border:1px dashed #6b744488;color:#6b7444;font-size:12px}
+#armoryStore .arSlotPick{width:100%;height:100%;padding:0;overflow:hidden;background:#4a4f39}
+#armoryStore .arSlot.sel .arSlotPick{border-color:#fff}
+.arSlot canvas{width:72px;height:46px;display:block;margin:0 auto}
+.arSlot small,.arCard small{display:block;font-size:9px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 3px}
+#armoryStore .arSlotRemove{position:absolute;top:0;right:0;width:18px;height:18px;padding:0;line-height:1;background:#3a1d16}
+.arMainRow{display:grid;grid-template-columns:232px minmax(0,1fr) 340px;gap:6px;align-items:start}
+.arGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:620px;overflow-y:auto;align-content:start}
+#armoryStore .arCard{position:relative;padding:0;overflow:hidden;background:radial-gradient(circle at 50% 30%,#77796a,#2b2e22 80%);min-width:0}
+.arCard canvas{width:88px;height:54px;display:block;margin:4px auto 0;max-width:100%}
+.arCard small{background:#11130cdd;text-align:left}
+#armoryStore .arCard.sel{border:2px solid #fff}
+.arCard.indeck small{background:#3f5220}
+.arCard.locked canvas{filter:grayscale(1) brightness(.6)}
+.arCard .arCost{position:absolute;top:2px;right:4px}
+.arCard em{position:absolute;top:2px;left:4px;font-style:normal;font-size:10px;font-weight:900;text-shadow:0 1px 2px #000}
+.arCost{color:var(--amber);font-weight:900;font-size:13px;text-shadow:0 1px 2px #000}
+.arStage{min-width:0}
+.arPreview{display:block;width:100%;height:auto;border:1px solid #4f513a}
+.arActions{display:flex;gap:4px;margin:5px 0}
+#armoryStore .arActions button{padding:10px 12px;font-weight:900;letter-spacing:.08em;font-size:12px}
+#armoryStore .arActions .arMain{flex:1;background:#55672a;border-color:#a9bd63}
+#armoryStore .arActions .arMain.remove{background:#4a241b;border-color:#a45b4b}
+#armoryStore .arActions .arPin.on{border-color:var(--amber);color:var(--amber)}
+.arUpgrades{background:#171a11;border:1px solid #4f513a;padding:7px}
+.arUpgrades header{display:flex;gap:12px;align-items:baseline;font-size:12px}
+.arVet{color:var(--amber);letter-spacing:2px}.arRp{margin-left:auto;font-weight:900;color:var(--amber)}
+.arUpgradeRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px}
+#armoryStore .arUpgrade{display:flex;flex-direction:column;gap:3px;text-align:left;padding:7px}
+.arUpgrade b{font-size:11px}.arUpgrade small{font-size:10px;color:var(--dim)}.arUpgrade em{margin-top:auto;font-style:normal;font-size:10px;font-weight:900;color:var(--amber)}
+#armoryStore .arUpgrade.owned{opacity:1;border-color:#a9bd63;background:#26301a}
+.arNone{font-size:10px;color:var(--dim);margin:6px 0 0}
+.arStats{background:#14170ff2;border:1px solid #6b7444;padding:8px;min-width:0;font-size:11px}
+.arStats>header{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #6b7444;padding-bottom:5px}
+.arStats>header b{font-size:15px}
+.arWeapons{display:grid;gap:7px;margin:7px 0}
+.arWeapons section{min-width:0}
+.arWeapons h4{margin:0;font-size:10px;min-height:26px;line-height:1.25}
+.arWeapons em{font-size:9px;font-style:normal;color:#e08b4c}
+.arBar{margin-top:5px}.arBar small{display:block;font-size:8px;color:var(--dim);letter-spacing:.06em}
+.arBar i{display:block;height:4px;background:#34382a}.arBar i b{display:block;height:100%;background:#8fb6c9}
+.arBar span{display:block;text-align:right;font-weight:700;font-size:10px}
+.arSummary{display:grid;grid-template-columns:1fr auto;gap:3px 8px;margin:8px 0 0;border-top:1px solid #6b7444;padding-top:6px}
+.arSummary dt{color:var(--dim)}.arSummary dd{margin:0;text-align:right;font-weight:700}
+.arSummary .better{color:#9bd066}.arSummary .worse{color:#e17b69}
+.arPinNote{color:var(--dim);font-size:10px;margin:6px 0 0}
+.arDoctrine{font-size:11px;color:var(--dim);margin:8px 0}
+@media (max-width:1000px){.arMainRow{grid-template-columns:minmax(0,1fr)}.arStage{order:-1}.arGrid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));max-height:300px}}
+@media (max-width:520px){.arUpgradeRow{grid-template-columns:minmax(0,1fr)}}

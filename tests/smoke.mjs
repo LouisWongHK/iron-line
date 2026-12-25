@@ -6,7 +6,7 @@ const game = read("../src/game.js");
 const input = read("../src/input.js");
 const moduleNames = ["game-core","game-state","game-audio","game-world","game-voice","game-units","game-combat","game-casualties","game-panel","game-render","game-campaign","game-menus","game-doctrine"];
 const gameModules = moduleNames.map(name => read(`../src/${name}.js`));
-const gameSource = [game, ...gameModules, input].join("\\n");
+const gameSource = [game, ...gameModules, input].join("\n");
 const gameData = read("../src/game-data.js");
 const tactical = read("../src/tactical-overhaul.js");
 const conquest = read("../src/conquest-mode.js");
@@ -16,9 +16,14 @@ const armoryCss = read("../assets/css/armory.css");
 const trench = read("../src/trench-command.js");
 const trenchCss = read("../assets/css/trench-command.css");
 
-assert.match(html, /src\\/game-data\\.js\\?v=0\\.18\\.1[^]*src\\/game-core\\.js\\?v=0\\.18\\.3[^]*src\\/game-doctrine\\.js\\?v=0\\.18\\.3[^]*src\\/input\\.js\\?v=0\\.18\\.3[^]*src\\/game\\.js\\?v=0\\.18\\.3/,
-  "All game modules must load in dependency order before the bootstrap");
-assert.ok(game.split("\\n").length < 100, "game.js must remain a small runtime bootstrap");
+const loadOrder = ["src/game-data.js?v=0.18.1", ...moduleNames.map(name => \`src/\${name}.js?v=0.18.3\`), "src/input.js?v=0.18.3", "src/game.js?v=0.18.3"];
+let previousIndex = -1;
+for (const asset of loadOrder) {
+  const currentIndex = html.indexOf(asset);
+  assert.ok(currentIndex > previousIndex, \`Script load order is incorrect at \${asset}\`);
+  previousIndex = currentIndex;
+}
+assert.ok(game.split("\n").length < 100, "game.js must remain a small runtime bootstrap");
 assert.match(gameSource, /const \{WP,M,SIDES,NATIONAL_INFANTRY,KINDS,KEYS,/,
   "The game engine must import shared data from the data module");
 assert.match(gameData, /const WP=\{/,

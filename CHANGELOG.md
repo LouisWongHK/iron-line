@@ -1,3 +1,15 @@
+## v0.15.0 — Conquest mode
+- Added a separate fictional 12-sector Conquest theatre with a connected-front map, neutral and enemy-held sectors, and distinct headquarters objectives.
+- Added sector intelligence previews for garrison type, terrain, reward and income before deployment.
+- Captured sectors generate recurring supply; depots, factories and ports provide stronger logistics income. Sector victories also award Demo Coins for the shared Armory.
+- Added persistent operational reserves, squad deployment limits, squad losses after defeats and paid reserve rebuilding.
+- Added enemy counterattacks every third turn, including territorial retakes and pressure toward the player's HQ.
+- Conquest battles launch through the existing tactical engine, faction rosters, AI and battlefield maps; the existing campaigns and Custom Battle remain separate.
+- Added bilingual strategic UI and independent local save data. No Quick Battle shortcut was added.
+- Added `docs/CONQUEST_MODE_v0.15.0.md`.
+
+Validation: JavaScript syntax parsing passed for the game and Conquest modules. Static checks confirmed all 12 sectors, valid connections and map references, all required UI IDs, script order and cache versions. A mocked-DOM integration smoke test confirmed sector selection, battle launch, supply deduction, sector capture, turn income, reserve return and Demo Coin rewards. Browser gameplay, AI balance and mobile testing remain outstanding.
+
 ## v0.13.0 — Individual infantry combat doctrine and national equipment
 - Rebuilt standard, assault and special-forces infantry loadouts across all eight factions, with nation-specific rifles and different LMG, grenade-launcher, RPG / anti-armour and medic roles.
 - Added distinct individual weapon profiles for UAR-15, HK416, M27 and national service rifles. Every soldier's damage continues to derive from that soldier's own weapon profile rather than a squad-wide attack statistic.

@@ -95,6 +95,16 @@ function soldierSprite(fac,weapon,pose,flash,px,kit=0){const key=fac+weapon+pose
  const hx=lean+4,hy=shY-12;
  if(kit>0){poly(g,[-8,hipY-5,-7,shY+10,lean+10,shY+10,12,hipY-5],"#343a2a");for(let i=0;i<4;i++){g.fillStyle=i%2?"#817b58":"#4a5137";g.fillRect(-5+i*4,hipY-9,3.2,7)}g.fillStyle="#b4a36c";g.fillRect(-5,shY+7,4,2);g.fillRect(4,shY+7,4,2)}
  if(kit>1){g.fillStyle="#34382b";g.fillRect(hx-11,hy-1,7,2);g.fillRect(hx+4,hy-1,7,2);g.strokeStyle="#b3a36e";g.lineWidth=1;g.strokeRect(hx-11,hy-2,7,4);g.strokeRect(hx+4,hy-2,7,4);g.fillStyle="#4c5138";g.fillRect(hx-8,hy-12,16,3)}
+ if(kit>2){ // special-operations silhouette: comms headset, radio aerial and reinforced plate carrier
+  g.strokeStyle="#24291e";g.lineWidth=2;g.beginPath();g.arc(hx,hy+1,10,Math.PI*1.05,Math.PI*1.95);g.stroke();
+  g.fillStyle="#3d4430";g.fillRect(lean-15,shY+3,7,17);g.fillStyle="#9a9168";g.fillRect(lean-13,shY+6,3,2);
+  g.strokeStyle="#25291e";g.lineWidth=1.2;g.beginPath();g.moveTo(lean-11,shY+5);g.lineTo(lean-16,shY-17);g.stroke();
+  g.fillStyle="#7e7652";g.fillRect(-7,hipY-8,4,8);g.fillRect(1,hipY-8,4,8);g.fillRect(9,hipY-8,4,8);
+ }
+ if(kit>=4){ // medic identification armband and subdued medical marking
+  g.fillStyle="#ded7bd";g.fillRect(lean-4,shY+12,10,4);
+  g.fillStyle="#a53a32";g.fillRect(lean,shY+12,2,4);g.fillRect(lean-2,shY+13,6,2);
+ }
  for(let i=0;i<3;i++)poly(g,[-1+i*4,hipY-13,3+i*4,hipY-13,3+i*4,hipY-4,-1+i*4,hipY-4],U.b);
  // head
 disc(g,hx,hy+2,8.2,"#c49470");g.fillStyle="#2a2118";g.fillRect(hx+4,hy,3,2);

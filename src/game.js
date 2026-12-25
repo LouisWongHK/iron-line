@@ -418,7 +418,7 @@ function showUnitTip(c,el,ms=0){const d=unitCardMeta(c.k,c.name);clearTimeout(ti
  const good=document.createElement("p"),weak=document.createElement("p");good.textContent=uiText("Good: ","擅長：")+uiText(d[2],d[3]);weak.textContent=uiText("Weak: ","弱點：")+uiText(d[4],d[5]);tipEl.append(head,good,weak);tipEl.style.display="block";
  const r=el.getBoundingClientRect(),w=tipEl.offsetWidth,h=tipEl.offsetHeight;let left=clamp(r.left+r.width/2-w/2,6,innerWidth-w-6),top=r.top-h-8;if(top<6)top=Math.min(innerHeight-h-6,r.bottom+8);tipEl.style.left=left+"px";tipEl.style.top=top+"px";if(ms)tipTimer=setTimeout(hideUnitTip,ms)}
 function deck(p,el){el.innerHTML="";hideUnitTip();const P=G.P[p],list=[];
- const campaignUnits=G.campaignKey==="israel-palestine"||G.campaignKey==="iran-usa"?KEYS:G.M.units.concat(G.bmd?["ifv"]:[]);
+ const campaignUnits=!G.camp?KEYS:(G.campaignKey==="israel-palestine"||G.campaignKey==="iran-usa"?KEYS:G.M.units.concat(G.bmd?["ifv"]:[]));
  const campaignUnlocks=G.camp?["apc","tank2","spg"].filter(k=>save.own.includes(k)):[];
  (G.camp?campaignUnits.concat(campaignUnlocks):KEYS).forEach(k=>{if(!hasUnit(P.D,normalizeUnitKey(k)))return;const key=normalizeUnitKey(k);if(!G.camp&&(!save.own.includes(key)||!loadoutFor(P.key).includes(key)))return;list.push({k:key,name:unitDisplayName(P.D,key),size:KINDS[key].armor?"1 vehicle":P.D[key][1].length+" personnel",cost:G.camp&&key==="ifv"?0:scaledSupplyCost(P,KINDS[key].cost,P.D.unitCostScale?.[key]||1)})});
  P.D.fire.forEach((n,i)=>(!G.camp||G.M.fires.includes(i))&&(G.camp||loadoutFor(P.key).includes("fire"+i))&&list.push({k:"fire"+i,name:n,cost:scaledSupplyCost(P,i?350:220)}));

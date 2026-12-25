@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const game = read("../src/game.js");
+const input = read("../src/input.js");
 const gameData = read("../src/game-data.js");
 const tactical = read("../src/tactical-overhaul.js");
 const conquest = read("../src/conquest-mode.js");
@@ -12,7 +13,7 @@ const armoryCss = read("../assets/css/armory.css");
 const trench = read("../src/trench-command.js");
 const trenchCss = read("../assets/css/trench-command.css");
 
-assert.match(html, /src\/game-data\.js\?v=0\.18\.1[^>]*defer><\/script><script src="src\/game\.js\?v=0\.18\.1"/,
+assert.match(html, /src\/game-data\.js\?v=0\.18\.1[^>]*defer><\/script><script src="src\/input\.js\?v=0\.18\.2" defer><\/script><script src="src\/game\.js\?v=0\.18\.1"/,
   "Shared game data must load before the game engine");
 assert.match(game, /const \{WP,M,SIDES,NATIONAL_INFANTRY,KINDS,KEYS,/,
   "The game engine must import shared data from the data module");
@@ -89,9 +90,10 @@ assert.match(game, /drawDeploymentGuides\(\)/,
   "Selected deployment cards must show valid battlefield lanes and cover positions");
 assert.match(game, /deploymentFailureReason\(k,wx,wy,p\)/,
   "Rejected deployment must explain the reason");
-assert.match(game, /e\.key==="Escape"&&G\.armed\?\.\[G\.me\]/,
+assert.match(input, /e\.key==="Escape"&&game\.armed\?\.\[game\.me\]/,
   "Escape must cancel a selected deployment card");
-assert.match(game, /addEventListener\("contextmenu"/,
+assert.match(game, /IRON_LINE_INPUT\.install\(/, "Game engine must delegate controls to the input module");
+assert.match(input, /addEventListener\("contextmenu"/,
   "Right-click must cancel deployment without placing a unit");
 assert.match(gameCss, /\.card\.on\{border:2px solid/,
   "Selected deployment cards must have a prominent visual state");

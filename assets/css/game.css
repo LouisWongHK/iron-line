@@ -607,3 +607,66 @@ button{min-height:38px}
 #saveStatus[data-state="error"]{color:#ffb0a0;border-color:#a84b3d;background:#2b1714}
 #saveStatus[data-state="ready"]{color:#d9c58b;border-color:#88774a}
 .saveStamp{margin:12px 0;padding:8px;border:1px solid #80965b;background:#26331d;color:#d9e9b8;font:800 11px system-ui,sans-serif;letter-spacing:1px;text-align:center}
+
+
+/* v0.18.4 · Custom Battle command-room lobby */
+.lobbyPage{max-width:1500px!important;margin:0 auto;padding:clamp(12px,2vw,26px)!important;color:var(--ink)}
+.lobbyHeader{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0 20px;border-bottom:1px solid #a28b4e55;text-align:left}
+.lobbyHeader h1{margin:5px 0;font-size:clamp(34px,5vw,54px);line-height:1}
+.lobbyHeader p{margin:7px 0 0;color:var(--dim);font-size:12px}
+.lobbyHeaderTag{padding:10px 14px;border:1px solid #82774d;background:#22281f;text-align:right;white-space:nowrap}
+.lobbyHeaderTag b,.lobbyHeaderTag small{display:block}.lobbyHeaderTag b{font-size:11px;letter-spacing:1.5px;color:#e0c77d}.lobbyHeaderTag small{font-size:9px;color:var(--dim);margin-top:4px}
+.lobbyTheatre{margin:14px 0;padding:13px 15px;background:linear-gradient(100deg,#292e24,#1b201a);border:1px solid #686348;text-align:left}
+.lobbySectionTitle{display:flex;align-items:center;gap:11px;margin-bottom:12px;text-align:left}
+.lobbySectionTitle>span{display:grid;place-items:center;flex:none;width:29px;height:29px;border:1px solid #a58d50;color:#e0c77d;font-weight:900;font-size:12px}
+.lobbySectionTitle h2{margin:0;font-size:15px;letter-spacing:1.1px;color:#e8dfc5}
+.lobbySectionTitle p{margin:3px 0 0;font-size:10px;color:var(--dim);line-height:1.4}
+.lobbyMainGrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr);gap:13px;align-items:stretch}
+.lobbyPanel{min-width:0;padding:14px;background:linear-gradient(145deg,#272d24,#1b201b);border:1px solid #686348;text-align:left}
+.lobbyMapLayout{display:grid;grid-template-columns:minmax(175px,.82fr) minmax(0,1.18fr);gap:12px;min-width:0}
+.lobbyMapBrowser{min-width:0}.lobbyMapBrowser .mapFilters{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.lobbyMapBrowser .mapFilter{font-size:9px;padding:5px 7px}
+.lobbyMapBrowser .mapChoiceGrid{display:flex;flex-direction:column;gap:5px;max-height:390px;overflow:auto;padding-right:3px}
+.lobbyMapBrowser .mapChoice{display:grid;grid-template-columns:78px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:8px;padding:6px;background:#171d18;border-color:#555d4b}
+.lobbyMapBrowser .mapChoice .mapPreview{grid-row:1/3;width:78px;height:42px;aspect-ratio:auto}
+.lobbyMapBrowser .mapChoice b{font-size:11px}.lobbyMapBrowser .mapChoice small{font-size:9px}
+.lobbyMapBrowser .mapChoice.on{border-color:#d0ae5b;background:#343526;box-shadow:inset 3px 0 #d0ae5b}
+.lobbyMapIntel{min-width:0;padding:10px;background:#141a15;border:1px solid #66674d;display:flex;flex-direction:column}
+.lobbyIntelHead{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#e0d6b7;font-size:10px;letter-spacing:1.2px}
+.lobbyIntelHead span{color:#bda45e;font-size:8px}
+.selectedMapPreview{display:block;width:100%;height:auto;aspect-ratio:720/340;margin:9px 0;background:#30392c;border:1px solid #77704e}
+.lobbyMapIntel h3{font-size:17px;margin:4px 0;color:#e7d8ac;letter-spacing:.6px}
+.lobbyMapIntel>p{font-size:11px;line-height:1.5;color:#bdb9a6;margin:2px 0 12px}
+.lobbyMapStats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}
+.lobbyMapStats span{padding:8px;background:#252b21;border:1px solid #555943}
+.lobbyMapStats small,.lobbyMapStats b{display:block}.lobbyMapStats small{font-size:8px;color:#bca45e;letter-spacing:1px}.lobbyMapStats b{font-size:10px;color:#e4dfcc;margin-top:4px}
+.lobbyMatchPanel{display:flex;flex-direction:column;gap:10px}
+.lobbySlotGroup{padding:10px;background:#171d18;border:1px solid #4f5848}
+.lobbyTeamLabel{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:900;letter-spacing:1.2px;margin-bottom:9px}
+.lobbyTeamLabel i{width:8px;height:8px;border-radius:50%;background:#6d9ed5;box-shadow:0 0 8px #6d9ed588}
+.redTeam{color:#dc8a7b}.redTeam i{background:#c75b4d;box-shadow:0 0 8px #c75b4d88}
+.blueTeam{color:#8eb6df}
+.lobbySlot>small,.lobbyRules>small{display:block;color:#aaa990;font-size:8px;letter-spacing:1.2px;margin:7px 0 5px}
+.lobbySlot .row{gap:5px}.lobbySlot .factionChoice{min-height:42px!important;padding:5px!important;gap:5px}
+.lobbySlot .factionChoice .factionEmoji{width:24px;font-size:18px}.lobbySlot .factionChoice>span b{font-size:10px!important}
+.lobbySlot .assignmentGrid{gap:5px}.lobbySlot .assignmentChoice{padding:7px}
+.lobbySlot .assignmentChoice b{font-size:10px}.lobbySlot .assignmentChoice small{font-size:8px}
+.enemySlotGroup{border-left:3px solid #a74d42}
+.lobbyRules{padding:10px;background:#20261f;border:1px solid #4f5848}
+.lobbyMiniTitle{font-size:10px;letter-spacing:1.3px;color:#d9c37f;font-weight:900;margin-bottom:8px}
+.lobbyRules .row{gap:5px}.lobbyRules .row button{padding:7px 8px}
+.lobbyRules .row button b{font-size:10px}.lobbyRules .row button small{font-size:8px}
+.lobbyRules .setupHint{font-size:9px;line-height:1.45;margin:8px 0 0}
+.lobbyForcePanel{margin-top:13px}
+.lobbyForcePanel .lobbySectionTitle{margin-bottom:10px}
+.lobbyLoadoutCount{margin-left:auto;padding:6px 10px;background:#343323;border:1px solid #8d7946;color:#e4cc82;font-size:11px;font-weight:900;white-space:nowrap}
+.lobbyForcePanel .loadoutGrid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:7px}
+.lobbyForcePanel .loadoutChoice{min-height:62px}
+.lobbyLaunchPanel{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:13px;padding:13px 15px;background:linear-gradient(100deg,#292e24,#1b201a);border:1px solid #927c45}
+.lobbyLaunchCopy{min-width:0}.lobbyLaunchCopy>b{font-size:10px;letter-spacing:1.5px;color:#dfc477}
+.lobbyLaunchCopy p{margin:5px 0 0;color:#d0cbb8;font-size:10px;line-height:1.5}
+.lobbyLaunchPanel .go{flex:none;min-width:220px;margin:0}
+.lobbyManual{margin-top:14px}
+@media(max-width:900px){.lobbyMainGrid{grid-template-columns:1fr}.lobbyMatchPanel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.lobbyMatchPanel>.lobbySectionTitle{grid-column:1/-1}.lobbyRules{grid-column:1/-1}}
+@media(max-width:620px){.lobbyPage{padding:9px!important}.lobbyHeader{align-items:flex-start}.lobbyHeaderTag{display:none}.lobbyMapLayout{grid-template-columns:1fr}.lobbyMapBrowser .mapChoiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:250px}.lobbyMapBrowser .mapChoice{grid-template-columns:1fr;grid-template-rows:auto auto auto}.lobbyMapBrowser .mapChoice .mapPreview{grid-row:auto;width:100%;height:auto;aspect-ratio:10/3}.lobbyMatchPanel{display:flex}.lobbyLaunchPanel{align-items:stretch;flex-direction:column}.lobbyLaunchPanel .go{width:100%;min-width:0}.lobbyForcePanel .loadoutGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lobbySectionTitle h2{font-size:13px}}
+@media(max-width:380px){.lobbyMapBrowser .mapChoiceGrid{grid-template-columns:1fr}.lobbyForcePanel .loadoutGrid{grid-template-columns:1fr}}

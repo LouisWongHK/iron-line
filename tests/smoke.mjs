@@ -13,6 +13,8 @@ assert.match(tactical, /G\.aiAllySupply=Math\.min\(900,/,
   "Guardian must have a replenishing independent supply reserve");
 assert.match(tactical, /if\(ally\)P\.sup=G\.aiAllySupply/,
   "Guardian deployment must temporarily spend from its own pool");
+assert.match(tactical, /SUP \\+Math\\.floor\\(G\\.aiAllySupply\\|\\|0\\)/,
+  "Guardian reserve must be visible in the commander panel");
 assert.match(game, /m\.max\|\|42/,
   "Squad health must use each member's actual maximum HP");
 assert.match(game, /"#58aaff"/,
@@ -36,4 +38,4 @@ assert.match(gameCss, /#conquestScreen>div\{max-width:1480px\}/,
 assert.match(armoryCss, /orientation:landscape/,
   "Armory must have a landscape-specific compact layout");
 
-console.log("IRON LINE smoke checks passed (13 assertions).");
+console.log("IRON LINE smoke checks passed (14 assertions).");

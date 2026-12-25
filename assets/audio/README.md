@@ -47,3 +47,17 @@ The game vendors Proton v7.1.5 for particle simulation:
 - Keep the original source URL, creator, download date and license note.
 - Prefer varied short one-shots for rifle, MG and cannon layers if additional recorded samples are added later.
 - Keep Music, SFX and Ambience on separate volume buses.
+
+
+## Artillery and casualty vocal effects
+
+The game is configured to load these additional local one-shot recordings:
+
+| Role | Pixabay sound | Local filename |
+|---|---|---|
+| Artillery support call | [Artillery Gunfire — qubodup](https://pixabay.com/sound-effects/film-special-effects-artillery-gunfire-14607/) | `artillery-gunfire-14607.mp3` |
+| Wounded soldier groan | [Male Groan of Pain — DRAGON-STUDIO](https://pixabay.com/sound-effects/people-male-groan-of-pain-357971/) | `male-groan-of-pain-357971.mp3` |
+
+Both pages currently identify their audio as free under the Pixabay Content License. Re-check the individual license page before downloading. The artillery recording is called when the artillery support action is fired; the wounded-soldier recording is triggered when a soldier first becomes a casualty. The files are optional: if absent, the existing procedural effects remain as fallback.
+
+Download the MP3s through each Pixabay page's **Free download** control and place them in this folder with the exact filenames above. The current GitHub file integration cannot upload binary audio from Pixabay directly, so these files still need to be added through the repository workspace before the recorded clips can be heard in a deployed build.

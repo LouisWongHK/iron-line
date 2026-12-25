@@ -83,11 +83,12 @@ function selectSector(id){
 }
 function enemyCounterattack(){
  const front=SECTORS.filter(s=>s.owner==="player"&&s.type!=="hq"&&neighbours(s.id).some(n=>owner(n)==="enemy"));
- if(front.length){const target=front[Math.floor(Math.random()*front.length)];setOwner(target.id,"enemy");addLog(t("Enemy counterattack retakes ","敵軍反攻奪回 ")+t(target.name,target.zh)+".");if(target.id==="hq"){state.defeated=true;}}
+ if(front.length){const target=front[Math.floor(Math.random()*front.length)];setOwner(target.id,"enemy");addLog(t("Enemy counterattack retakes ","敵軍反攻奪回 ")+t(target.name,target.zh)+".");}
  else {
   const candidates=SECTORS.filter(s=>s.owner==="neutral"&&neighbours(s.id).some(n=>owner(n)==="enemy"));
   if(candidates.length){const target=candidates[Math.floor(Math.random()*candidates.length)];setOwner(target.id,"enemy");addLog(t("Enemy reserves occupy ","敵軍預備隊進駐 ")+t(target.name,target.zh)+".");}
  }
+ if(neighbours("hq").filter(id=>owner(id)==="enemy").length>=2){setOwner("hq","enemy");state.defeated=true;addLog(t("Enemy forces break through to Ironhold HQ.","敵軍突破防線並攻陷鐵堡總部。"));}
 }
 function advanceTurn(){
  state.turn++;state.supply+=income();
@@ -111,14 +112,14 @@ function onBattleEnd(result){
   if(s.type==="enemy-hq"){state.victory=true;addLog(t("Enemy HQ captured. Conquest complete.","已攻佔敵軍總部，征服戰役完成。"));}
   else advanceTurn();
  }else{
-  state.losses++;const extra=result.kia>=8?1:0;state.reserve=Math.max(0,state.reserve+extra);
+  state.losses++;const extra=result.kia>=8?1:0;state.reserve=Math.max(0,state.reserve-extra);
   addLog(t("Attack repulsed at ","進攻受挫：")+t(s.name,s.zh)+". "+t("KIA ","陣亡 ")+result.kia+".");
   advanceTurn();
  }
  persist();render();window.__IRON_LINE_CONQUEST_RETURN=true;
 }
 window.IRON_LINE_CONQUEST={onBattleEnd};
-$("openConquest").addEventListener("click",()=>{normalize();render();$("conquestScreen").style.display="block";});
+$("openConquest").addEventListener("click",()=>{normalize();render();$("mainMenu").style.display="none";$("conquestScreen").style.display="block";});
 $("conquestBack").addEventListener("click",()=>{ $("conquestScreen").style.display="none";$("mainMenu").style.display="block";});
 $("conquestRebuild").addEventListener("click",()=>{if(state.reserve>=12||state.supply<150)return;state.supply-=150;state.reserve++;addLog(t("One squad rebuilt from the reserve pool.","已從預備隊重建一支小隊。"));persist();render()});
 $("conquestNew").addEventListener("click",()=>{if(!confirm(t("Start a new Conquest campaign? Current sector progress will be lost.","開始新征服戰役？目前區域進度將會清除。")))return;state=fresh();normalize();persist();render()});

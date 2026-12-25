@@ -12,7 +12,7 @@ The audio engine is configured to use these two downloaded local clips as its de
    https://pixabay.com/sound-effects/film-special-effects-weapon-ambience-world-war-ii-battlefield-01-153373/
    Save as `weapon-ambience-153373.mp3`.
 
-Both individual Pixabay pages currently state that the clips are free under the Pixabay Content License. Re-check each page and the license when downloading, and retain this source record. The ambient gunfire recording is included in this branch under the exact filename above and is loaded automatically by the audio engine. The weapon ambience file remains optional; if it is absent, the procedural ambience fallback remains active.
+Both individual Pixabay pages currently state that the clips are free under the Pixabay Content License. Re-check each page and the license when downloading, and retain this source record. The ambient gunfire recording is included in this branch under the exact filename above and is loaded automatically by the audio engine. The secondary weapon-ambience file is not loaded in this build; the included ambient-gunfire bed and procedural ambience provide the background layer.
 
 ## Add the two default ambience files
 
@@ -32,7 +32,7 @@ The audio engine loads these local one-shot samples when present. They are layer
 | Machine gun | [Automatic Gunfire — Universfield](https://pixabay.com/sound-effects/film-special-effects-automatic-gunfire-191976/) | `automatic-gunfire-191976.mp3` |
 | Tank cannon | [Tanks Shooting — qubodup](https://pixabay.com/sound-effects/film-special-effects-tanks-shooting-33651/) | `tank-shooting-33651.mp3` |
 
-Each Pixabay page currently labels its clip free under the Pixabay Content License. Re-check each individual page before use. The AK-47 rifle sample and artillery sample are included in this branch. The automatic-gunfire and tank-cannon recordings remain optional; if absent, their procedural sound profiles remain active.
+Each Pixabay page currently labels its clip free under the Pixabay Content License. Re-check each individual page before use. The AK-47 rifle sample and artillery sample are included in this branch. Machine-gun and tank-cannon recordings are not loaded in this build; their procedural sound profiles remain active.
 
 ## Particle engine
 

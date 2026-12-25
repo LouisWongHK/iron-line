@@ -233,28 +233,28 @@ const VOICE_LINES={
   contact:[["Contact! Enemy ahead!","接觸！前方有敵軍！"],["Enemy spotted!","注意！敵人出現！"],["Damn it, we are taking fire!","靠北！受到攻擊！"]],
   stress:[["幹你娘! Get to cover!","姦恁娘！找掩護！"],["Shit! Incoming fire is heavy!","幹！火力太猛了！"],["Where is our support?","支援在哪裡？"]],
   wounded:[["Medic! I'm hit!","衛生兵！我中彈了！"],["Help! I'm wounded!","救我！我受傷了！"]],
-  assault:[["Charge! Hold the line!","衝啊！守住陣地！"],["Move! Move! Move!","上！上！上！"]]
+  assault:[["Charge! Hold the line!","衝啊！守住陣地！"],["Move! Move! Move!","上！上！上！"],["Taiwan No.1!","台灣第一！"],["This is our home. Hold fast!","這是我們的家園，守住陣地！"]]
  },
  cn:{
   idle:[["I wonder when I can go home.","不知道什麼時候才能回家。"],["Mum keeps asking when I will find a girlfriend.","我媽又催我找女朋友了。"],["I will visit home as soon as I get leave.","等休假一定要回去看看。"],["This place is no place to live.","這地方真不是人待的。"],["I just want a quiet, ordinary life.","我只想安安穩穩過日子。"]],
   contact:[["Enemy contact!","發現敵情！"],["Enemy ahead!","前方有敵人！"],["Take cover!","注意隱蔽！"]],
   stress:[["Fuck! Get down!","我操！快找掩護！"],["Where is the ammunition?","彈藥呢？彈藥在哪裡？"],["Where the hell is our support?","支援到底在哪裡？"]],
   wounded:[["Medic! I'm wounded!","衛生員！我受傷了！"],["Help! I've been hit!","救命！我中彈了！"]],
-  assault:[["Advance! Keep moving!","衝鋒！跟上！"],["Everyone forward!","全體前進！"]]
+  assault:[["Advance! Keep moving!","衝鋒！跟上！"],["Everyone forward!","全體前進！"],["Leave no man behind on the island!","登島後，一個弟兄都不能落下！"],["Keep moving. Keep your comrades close.","繼續前進，照顧身邊的戰友。"]]
  },
  il:{
   idle:[["Anyone seen the coffee?","מי ראה את הקפה?","有人看到咖啡嗎？"],["My family is waiting for my call.","המשפחה מחכה לשיחה שלי.","家人還在等我的電話。"],["Let's get everyone home safely.","בואו נחזיר את כולם הביתה בשלום.","讓大家都平安回家。"]],
   contact:[["Contact! Stay sharp!","מגע! להיות ערניים!","接敵！保持警覺！"],["Movement ahead!","תנועה מלפנים!","前方有動靜！"]],
   stress:[["Take cover! Keep your heads down!","לתפוס מחסה!","找掩護！不要探頭！"],["Where is our support?","איפה הסיוע שלנו?","我們的支援在哪裡？"]],
   wounded:[["Medic! We have a casualty!","חובש! יש פצוע!","醫護兵！有人受傷！"]],
-  assault:[["Move together!","קדימה!","一起前進！"],["For our people!","למען העם שלנו!","為了我們的人民！"]]
+  assault:[["Move together!","קדימה!","一起前進！"],["For our people!","למען העם שלנו!","為了我們的人民！"],["Stay with your team!","תישארו עם הצוות!","跟緊你的小隊！"]]
  },
  ps:{
   idle:[["I want to see my family again.","أريد أن أرى عائلتي مجدداً.","我想再次見到家人。"],["Keep the children away from danger.","أبعدوا الأطفال عن الخطر.","不要讓孩子靠近危險。"],["We need a future beyond this war.","نحتاج إلى مستقبل بعد هذه الحرب.","我們需要一個不再有戰爭的未來。"]],
   contact:[["Contact ahead!","اتصال أمامنا!","前方接敵！"],["Stay alert!","ابقوا متيقظين!","保持警覺！"]],
   stress:[["Take cover!","احتموا!","找掩護！"],["Protect the civilians!","احموا المدنيين!","保護平民！"]],
   wounded:[["Medic! Help!","مسعف! ساعدوني!","醫護兵！救命！"]],
-  assault:[["Move together!","تحركوا معاً!","一起前進！"],["Hold your ground!","اثبتوا في مواقعكم!","守住陣地！"]]
+  assault:[["Move together!","تحركوا معاً!","一起前進！"],["Hold your ground!","اثبتوا في مواقعكم!","守住陣地！"],["Look after one another!","اعتنوا ببعضكم!","互相照應！"]]
  },
  ir:{
   idle:[["I miss home and the mountains.","دلم برای خانه و کوه‌ها تنگ شده.","我想念家鄉和山。"],["I hope this ends without more loss.","امیدوارم این ماجرا بدون تلفات بیشتر تمام شود.","希望一切不要再有更多傷亡。"],["Someone owes me a proper cup of tea.","یکی به من یک چای درست حسابی بدهکار است.","有人欠我一杯正經的茶。"]],

@@ -1,3 +1,13 @@
+## v0.16.2 — Conquest Reliability & AI Team Economy
+- Guardian AI now spends from a separate reserve that replenishes independently; it cannot drain the player's supply pool.
+- Squad health bars use each member's actual maximum HP, and Guardian squads use a distinct blue health bar.
+- Added an explicit Conquest end-turn action and a minimum HQ logistics resupply each turn to prevent supply deadlocks.
+- Fixed the Conquest Again flow so the results screen and main menu do not remain visible with the campaign map.
+- Conquest exits now require confirmation and explain that committed supply and the assault squad are lost.
+- Removed the duplicate generic battle coin award from Conquest victories; sector coin rewards remain.
+- Corrected the Conquest battle HUD label and expanded the strategic map to the full desktop width.
+- Reduced Armory title, flag-row and navigation height on mobile landscape displays.
+
 ## v0.16.0 — Tactical Warfare & Intelligent AI
 
 ## v0.16.1 — 2v2 AI & fieldwork fixes

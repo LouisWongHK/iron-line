@@ -18,15 +18,23 @@
   };
 
   function buildRoster(P,k,entry) {
-    const source=(entry?.[1]||[]).map(m=>({...m}));
+    let source=(entry?.[1]||[]).map(m=>({...m}));
     if(k!=="rifle") return source;
     const profile=DOCTRINE[P?.key]||{size:source.length,alpha:Math.ceil(source.length/2)};
+    if(P?.key==="tw"&&source.length>=6){
+      const original=source;
+      source=[original[0],original[1],original[3],original[5],
+        {w:"rifle",s:"t91",n:"Squad leader"},
+        original[2],original[4],
+        {w:"rifle",s:"t91",n:"Rifleman"},
+        {w:"rifle",s:"t91",n:"Rifleman"}];
+    }
     for(const [w,s,n] of (EXTRA[P?.key]||[])) if(source.length<profile.size) source.push({w,s,n});
     while(source.length<profile.size) source.push({...source[source.length%Math.max(1,source.length)]});
     const alpha=Math.min(profile.size,profile.alpha||Math.ceil(profile.size/2));
     return source.slice(0,profile.size).map((m,i)=>({
-      ...m,fireteam:i<alpha?"alpha":"bravo",
-      fireteamLeader:i===0||i===alpha,
+      ...m,fireteam:P?.key==="tw"&&i===4?"hq":i<alpha?"alpha":"bravo",
+      fireteamLeader:i===0||(P?.key==="tw"?i===5:i===alpha),
       role:m.n||"Rifleman"
     }));
   }
@@ -42,7 +50,7 @@
   }
 
   const average=(members,key)=>members.length?members.reduce((n,m)=>n+m[key],0)/members.length:0;
-  const membersOf=(u,team)=>u.m.filter(m=>(m.fireteam||"alpha")===team&&m.hp>0);
+  const membersOf=(u,team)=>u.m.filter(m=>((m.fireteam||"alpha")===team||(team==="alpha"&&m.fireteam==="hq"))&&m.hp>0);
   const direction=u=>G.P[u.p].dir;
   const coverPosition=(c,dir)=>c.x-dir*(c.type==="trench"?.1:1.7);
 
@@ -190,6 +198,7 @@
       if(!u.teamAI)initSquad(u);
       if(u.order==="retreat"&&u.teamAI.mode!=="retreat")setMode(u,"retreat");
       if(u.order==="adv"&&u.teamAI.mode!=="bound")setMode(u,"bound");
+      if(G.camp&&u.order==="hold"&&u.teamAI.mode==="bound"&&u.x>=LEN-3)setMode(u,"hold");
       const state=u.teamAI;
       if(!state)continue;
       if(state.mode==="bound"||state.mode==="retreat"){
@@ -201,6 +210,9 @@
           else finishRetreatPhase(u);
         }
         u.x=average(u.m,"x");
+        if(!G.camp&&u.order==="adv"&&(direction(u)>0?u.x>=LEN-3:u.x<=3)){
+          const enemy=G.P[1-u.p];enemy.morale-=u.m.length*4;u.m.forEach(m=>m.hp=0);u.order="hold";u.teamAI={mode:"hold"};toast(G.P[u.p].D.short+" BREAKS THROUGH",1500);
+        }
       } else if(state.mode==="rescue"){
         const casualty=G.cas.find(c=>!c.gone&&c.uid===u.id);
         const active=!!casualty;

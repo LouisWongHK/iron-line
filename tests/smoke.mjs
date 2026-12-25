@@ -36,4 +36,4 @@ assert.match(gameCss, /#conquestScreen>div\{max-width:1480px\}/,
 assert.match(armoryCss, /orientation:landscape/,
   "Armory must have a landscape-specific compact layout");
 
-console.log("IRON LINE smoke checks passed (14 assertions).");
+console.log("IRON LINE smoke checks passed (13 assertions).");

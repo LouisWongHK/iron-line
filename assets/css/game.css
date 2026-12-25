@@ -353,3 +353,10 @@ button{min-height:38px}
  .squadMembers{grid-template-columns:repeat(2,minmax(0,1fr))}
  .squadMemberTeam,.squadTraits{font-size:8px!important}
 }
+
+
+/* Stability repair: compact, collapsible squad status panel. */
+#squadTactics .squadCollapse{margin-left:auto;flex:none;min-width:26px;min-height:25px;padding:2px 7px;background:#343a2b;border:1px solid #77704a;color:#f0d98e;font-weight:900;cursor:pointer}
+#squadTactics [hidden]{display:none!important}
+@media(max-width:620px){#squadTactics{top:auto;bottom:calc(154px + env(safe-area-inset-bottom));max-height:28vh;width:min(330px,calc(100vw - 12px));right:6px;padding:6px}#squadTactics header{min-height:28px}.squadMembers{max-height:19vh;overflow:auto}}
+@media(orientation:landscape) and (max-height:520px){#squadTactics{top:48px;bottom:auto;right:6px;max-height:38vh;width:min(300px,42vw)}#squadTactics .squadMembers{grid-template-columns:repeat(2,minmax(0,1fr))}}

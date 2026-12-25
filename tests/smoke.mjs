@@ -80,4 +80,18 @@ assert.match(game, /addEventListener\("contextmenu"/,
 assert.match(cssText, /\.card\.on\{border:2px solid/,
   "Selected deployment cards must have a prominent visual state");
 
-console.log("IRON LINE smoke checks passed (32 assertions).");
+
+assert.match(game, /s\.textContent="SAVED"/,
+  "Successful local saves must expose a visible saved status");
+assert.match(game, /s\.textContent="SAVE FAILED"/,
+  "Failed local saves must expose a visible error status");
+assert.match(game, /AUTO-SAVED · LOCAL RECORD UPDATED/,
+  "Battle results must confirm the mission autosave");
+assert.match(game, /AUTO-SAVED · CAMPAIGN PROGRESS UPDATED/,
+  "Campaign results must confirm campaign autosave");
+assert.match(html, /id="saveStatus"/,
+  "The HUD must include a visible local save indicator");
+assert.match(gameCss, /#saveStatus\[data-state="error"\]/,
+  "Save failures must have a distinct visible state");
+
+console.log("IRON LINE smoke checks passed (38 assertions).");

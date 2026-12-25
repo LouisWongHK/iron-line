@@ -435,35 +435,290 @@
         "title": "October 2023 — The Shock and Aftermath",
         "focus": "A composite opening scenario about community defence, uncertainty, casualty care and the immediate humanitarian emergency. No specific attack sequence is reconstructed.",
         "mapId": "gaza-urban-edge",
-        "objective": "Preserve your force and keep a civilian assistance corridor accessible."
+        "objective": "Preserve your force and keep a civilian assistance corridor accessible.",
+        "supply": 950,
+        "income": 3.5,
+        "briefing": {
+          "situation": {
+            "en": "A fictionalised opening-stage scenario set amid the humanitarian emergency that followed the October 2023 escalation. Communications are unreliable, public services are disrupted and residents need safe access through the district. This mission does not reconstruct a specific attack.",
+            "zh": "本關是以 2023 年 10 月局勢升級後的人道危機為背景的虛構綜合情境。通訊不穩、公共服務受阻，居民需要安全通道。本任務不會重現任何特定襲擊過程。"
+          },
+          "objectives": {
+            "en": [
+              "Complete the engagement and keep your force operational",
+              "Protect the route through the district in the scenario",
+              "Limit casualties and retain a reserve"
+            ],
+            "zh": [
+              "完成交戰並保持部隊仍可作戰",
+              "在情境中維持區內通道暢通",
+              "減少傷亡並保留預備隊"
+            ]
+          },
+          "force": {
+            "en": "Command the faction you selected for this campaign. Your available roster is a fictional gameplay force; civilian protection and the assistance corridor are narrative priorities, not independently simulated civilian units.",
+            "zh": "指揮你在本戰役選擇的陣營。可用名冊屬虛構遊戲編制；平民保護及援助通道是敘事重點，並非獨立模擬的平民單位。"
+          },
+          "commanderNote": {
+            "en": "Treat every unconfirmed report as uncertain. Keep routes open, avoid committing the entire force at once and account for wounded personnel.",
+            "zh": "未經確認的消息一律視為不確定。保持通道暢通，不要一次投入全部兵力，並確認傷員去向。"
+          },
+          "radio": [
+            [
+              "OPS",
+              "OPERATIONS OFFICER",
+              "COMMAND NET",
+              "The district is unsettled. Establish contact with adjacent teams before moving.",
+              "區內情況混亂。行動前先與相鄰小隊確認聯絡。"
+            ],
+            [
+              "CIV",
+              "CIVIL AFFAIRS LIAISON",
+              "CIVILIAN ACCESS",
+              "Residents are trying to reach the marked assistance route. Keep the passage clear where possible.",
+              "居民正嘗試前往標示的援助通道。盡可能保持通道暢通。"
+            ],
+            [
+              "MED",
+              "MEDICAL COORDINATOR",
+              "CASUALTY CARE",
+              "Medical capacity is limited. Report casualties and keep an evacuation route available.",
+              "醫療資源有限。回報傷亡情況，並保留後送路線。"
+            ]
+          ]
+        }
       },
       {
         "id": "gaza-displacement",
         "title": "Urban Displacement",
         "focus": "A fictionalised urban scenario around damaged neighbourhoods, shelters, hospitals and disrupted public services.",
         "mapId": "gaza-displacement",
-        "objective": "Maintain access to marked humanitarian sites while managing force readiness."
+        "objective": "Maintain access to marked humanitarian sites while managing force readiness.",
+        "supply": 1000,
+        "income": 3.7,
+        "briefing": {
+          "situation": {
+            "en": "Displacement has placed pressure on shelters, clinics and the remaining transport links. The tactical picture is fragmented, and the force must operate around damaged infrastructure without treating civilian sites as military objectives.",
+            "zh": "人口流離失所令臨時庇護點、診所及剩餘交通網絡承受壓力。戰場資訊零碎，部隊必須在受損基建周邊行動，不可把民用設施視為軍事目標。"
+          },
+          "objectives": {
+            "en": [
+              "Complete the engagement while keeping access routes usable",
+              "Preserve personnel for follow-on duties",
+              "Avoid unnecessary damage around marked service sites"
+            ],
+            "zh": [
+              "完成交戰，同時維持通道可用",
+              "保存人員以執行後續任務",
+              "避免對標示的公共服務地點造成不必要破壞"
+            ]
+          },
+          "force": {
+            "en": "Your selected faction fields a limited mixed force. Use the roster and support options shown at deployment; reinforcements are represented through the campaign supply pool.",
+            "zh": "你所選陣營將派出有限的混合部隊。請按部署畫面所示名冊及支援選項行動；後續增援以戰役補給池表示。"
+          },
+          "commanderNote": {
+            "en": "Do not confuse control of ground with control of the population. Keep a reserve available and prioritise casualty evacuation.",
+            "zh": "不要把控制地面等同控制居民。保留預備隊，並優先處理傷員後送。"
+          },
+          "radio": [
+            [
+              "OPS",
+              "OPERATIONS OFFICER",
+              "COMMAND NET",
+              "Shelter access is the priority. Keep the marked approaches under observation.",
+              "庇護點通道是首要事項。持續監察已標示的接近路線。"
+            ],
+            [
+              "LOG",
+              "LOGISTICS OFFICER",
+              "MOVEMENT CONTROL",
+              "Fuel and transport are constrained. Avoid spreading the force across all lanes.",
+              "燃料及運輸受到限制。避免把部隊分散到所有通道。"
+            ],
+            [
+              "MED",
+              "MEDICAL COORDINATOR",
+              "CASUALTY CARE",
+              "The clinic route must remain usable. Recover wounded personnel before pursuing isolated contacts.",
+              "診所路線必須保持可用。追擊孤立目標前，先救回傷員。"
+            ]
+          ]
+        }
       },
       {
         "id": "gaza-ruined-district",
         "title": "The Ruined District",
         "focus": "A composite mission focused on limited visibility, damaged infrastructure, civilian protection and difficult command decisions.",
         "mapId": "gaza-ruined-district",
-        "objective": "Secure the mission area without losing control of the civilian protection objective."
+        "objective": "Secure the mission area without losing control of the civilian protection objective.",
+        "supply": 1050,
+        "income": 3.9,
+        "briefing": {
+          "situation": {
+            "en": "A composite urban-district scenario with damaged buildings, blocked streets and poor visibility. Reports conflict and the presence of civilians cannot be ruled out. The mission is fictional and does not represent a specific real-world operation.",
+            "zh": "本關是虛構的城市街區綜合情境，建築受損、道路受阻，能見度欠佳。各方情報互有矛盾，不能排除仍有平民身處區內。本任務並非重現任何真實軍事行動。"
+          },
+          "objectives": {
+            "en": [
+              "Complete the engagement without exhausting the force",
+              "Keep the marked civilian-protection area in view",
+              "Retain enough personnel for the next stage"
+            ],
+            "zh": [
+              "在不耗盡兵力下完成交戰",
+              "留意標示的平民保護區域",
+              "保留足夠人員應付下一階段"
+            ]
+          },
+          "force": {
+            "en": "A balanced force is available, but specialist teams and heavy support remain costly. Select only the capabilities needed for the mission.",
+            "zh": "目前可使用均衡部隊，但專業小隊及重型支援仍然昂貴。只選擇任務真正需要的能力。"
+          },
+          "commanderNote": {
+            "en": "Visibility is poor. Use reconnaissance, move deliberately and do not assume an empty building or street is free of civilians.",
+            "zh": "能見度有限。善用偵察，謹慎推進，不要假設空置建築或街道內沒有平民。"
+          },
+          "radio": [
+            [
+              "OPS",
+              "OPERATIONS OFFICER",
+              "COMMAND NET",
+              "Reports from the district do not agree. Confirm what you can before committing the reserve.",
+              "街區情報互有矛盾。投入預備隊前，先盡可能核實情況。"
+            ],
+            [
+              "ENG",
+              "ENGINEER COORDINATOR",
+              "ROUTE CLEARANCE",
+              "Debris is restricting movement. Keep a safe route open for support and evacuation.",
+              "瓦礫阻礙通行。為支援及後送保留安全路線。"
+            ],
+            [
+              "MED",
+              "MEDICAL COORDINATOR",
+              "CASUALTY CARE",
+              "Do not leave wounded people behind. A controlled withdrawal is better than a preventable loss.",
+              "不要遺下傷者。有序撤退勝過可以避免的損失。"
+            ]
+          ]
+        }
       },
       {
         "id": "gaza-ceasefire",
         "title": "Ceasefire Window",
         "focus": "A fragile pause creates an opportunity for aid access, casualty evacuation and local security coordination.",
         "mapId": "gaza-ceasefire",
-        "objective": "Keep the aid route open and preserve personnel during the pause."
+        "objective": "Keep the aid route open and preserve personnel during the pause.",
+        "supply": 1100,
+        "income": 4.1,
+        "briefing": {
+          "situation": {
+            "en": "A temporary ceasefire window has opened. The pause is fragile: local coordination, aid movement and casualty evacuation all depend on restraint and reliable communication. The scenario focuses on preserving the pause rather than seeking further ground.",
+            "zh": "短暫停火窗口已經開啟，但局勢仍然脆弱。地方協調、物資運送及傷員後送均有賴克制與可靠通訊。本關重點是維持停火，而非繼續爭奪土地。"
+          },
+          "objectives": {
+            "en": [
+              "Complete the limited engagement and preserve the pause",
+              "Keep the aid route available in the scenario",
+              "Avoid unnecessary casualties"
+            ],
+            "zh": [
+              "完成有限交戰並維持停火窗口",
+              "在情境中保持援助路線可用",
+              "避免不必要傷亡"
+            ]
+          },
+          "force": {
+            "en": "Use a smaller, carefully selected force. The campaign provides a stronger supply reserve to support medical, engineering and protective capabilities.",
+            "zh": "使用規模較小、經過審慎挑選的部隊。戰役會提供較充足的補給預備，以支援醫療、工兵及保護能力。"
+          },
+          "commanderNote": {
+            "en": "A ceasefire is not a victory parade. Keep discipline, verify communications and disengage from avoidable confrontation.",
+            "zh": "停火並非勝利巡遊。保持紀律、核實通訊，並避免不必要的衝突。"
+          },
+          "radio": [
+            [
+              "OPS",
+              "OPERATIONS OFFICER",
+              "COMMAND NET",
+              "The pause is active. No movement without a clear task and confirmed coordination.",
+              "停火窗口現正生效。未有明確任務及確認協調前，不要擅自行動。"
+            ],
+            [
+              "CIV",
+              "CIVIL AFFAIRS LIAISON",
+              "HUMANITARIAN ACCESS",
+              "Aid teams need predictable access. Keep the route clear and report any obstruction.",
+              "援助隊伍需要穩定通行。保持路線暢通，並回報任何阻塞。"
+            ],
+            [
+              "MED",
+              "MEDICAL COORDINATOR",
+              "CASUALTY CARE",
+              "Use the pause to evacuate casualties and check on isolated personnel.",
+              "利用停火窗口後送傷員，並確認孤立人員的情況。"
+            ]
+          ]
+        }
       },
       {
         "id": "gaza-after",
         "title": "After the Offensive",
         "focus": "A post-battle stabilisation scenario about restoring access, supporting recovery and managing residual danger. The real conflict is not presented as having a settled ending.",
         "mapId": "gaza-recovery",
-        "objective": "Complete stabilisation tasks and preserve the remaining force."
+        "objective": "Complete stabilisation tasks and preserve the remaining force.",
+        "supply": 1150,
+        "income": 4.3,
+        "briefing": {
+          "situation": {
+            "en": "The immediate fighting has eased in this fictional post-offensive scenario, but damaged services, unexploded hazards and distrust remain. Recovery will take time; the mission is to stabilise the area and preserve a force capable of supporting follow-on work.",
+            "zh": "在本關虛構的戰後情境中，直接交戰已經減少，但公共服務受損、未爆危險物及互不信任仍然存在。重建需要時間；任務是穩定局勢，並保存足以支援後續工作的部隊。"
+          },
+          "objectives": {
+            "en": [
+              "Complete the final engagement and retain a viable force",
+              "Support safe access to essential services in the scenario",
+              "Finish with personnel available for recovery tasks"
+            ],
+            "zh": [
+              "完成最後交戰並保留可持續運作的部隊",
+              "在情境中支援安全使用基本公共服務",
+              "保留人員執行復原工作"
+            ]
+          },
+          "force": {
+            "en": "This is the campaign's largest supply allocation. Use it to rebuild a balanced force rather than spending everything on heavy units.",
+            "zh": "這是本戰役補給最充裕的一關。應用補給重建均衡部隊，而非把所有資源花在重型單位上。"
+          },
+          "commanderNote": {
+            "en": "The end of a battle is not the end of the emergency. Preserve specialists, document losses and leave room for recovery.",
+            "zh": "戰鬥結束不代表危機完結。保存專業人員、記錄損失，並為復原工作留下空間。"
+          },
+          "radio": [
+            [
+              "OPS",
+              "OPERATIONS OFFICER",
+              "COMMAND NET",
+              "The immediate front has quietened. We need a stable handover, not another costly advance.",
+              "前線交戰暫時平息。我們需要穩定交接，而不是另一場代價高昂的推進。"
+            ],
+            [
+              "LOG",
+              "LOGISTICS OFFICER",
+              "RECOVERY SUPPORT",
+              "Prioritise transport, engineering and medical readiness for the next phase.",
+              "下一階段應優先確保運輸、工兵及醫療能力。"
+            ],
+            [
+              "MED",
+              "MEDICAL COORDINATOR",
+              "CASUALTY CARE",
+              "Account for everyone before the unit stands down.",
+              "部隊解散前，確認每一名人員的去向。"
+            ]
+          ]
+        }
       }
     ]
   },
@@ -489,35 +744,290 @@
         "title": "The Gulf Alert",
         "focus": "A fictional opening scenario about rising tension, maritime infrastructure, incomplete information and civilian shipping concerns.",
         "mapId": "iran-gulf-alert",
-        "objective": "Maintain situational awareness and preserve the deployed force."
+        "objective": "Maintain situational awareness and preserve the deployed force.",
+        "supply": 1000,
+        "income": 3.8,
+        "briefing": {
+          "situation": {
+            "en": "A fictional 2026 crisis has raised alert levels around Gulf infrastructure and commercial shipping. Reports are incomplete and the political situation is volatile. This alternate-history scenario is not a forecast or a reconstruction of real events.",
+            "zh": "2026 年的虛構危機令波斯灣基建及商業航運進入戒備狀態。情報並不完整，政治局勢亦相當緊張。本架空歷史情境並非預測，也不是對真實事件的重現。"
+          },
+          "objectives": {
+            "en": [
+              "Complete the opening engagement and maintain force readiness",
+              "Keep communications and movement routes available",
+              "Preserve a reserve for the next stage"
+            ],
+            "zh": [
+              "完成初始交戰並維持部隊戒備",
+              "保持通訊及行動路線可用",
+              "為下一階段保留預備隊"
+            ]
+          },
+          "force": {
+            "en": "Your chosen Iranian or United States force is represented by a fictional tactical detachment. The scenario abstracts regional coordination and does not model real facilities or operational plans.",
+            "zh": "你所選的伊朗或美國部隊以虛構戰術分隊呈現。本情境抽象處理區域協調，不會模擬真實設施或作戰計劃。"
+          },
+          "commanderNote": {
+            "en": "Identify uncertain contacts before committing scarce specialist teams. Protect personnel and avoid escalation beyond the mission boundary.",
+            "zh": "投入稀缺專業小隊前，先識別未確認目標。保護人員，避免把衝突擴大至任務範圍以外。"
+          },
+          "radio": [
+            [
+              "OPS",
+              "DUTY OFFICER",
+              "COMMAND NET",
+              "Alert status is elevated. Keep reports separate from confirmed observations.",
+              "戒備級別已提升。未經核實的報告必須與已確認觀察分開。"
+            ],
+            [
+              "LOG",
+              "LOGISTICS OFFICER",
+              "SUPPLY",
+              "The supply picture is uncertain. Keep a reserve for follow-on requirements.",
+              "補給情況未明。請為後續需求保留預備資源。"
+            ],
+            [
+              "CIV",
+              "MARITIME LIAISON",
+              "CIVILIAN SHIPPING",
+              "Commercial traffic remains a concern. Avoid actions that could endanger civilian movement.",
+              "商業航運仍然是重要考慮。避免危及民用交通的行動。"
+            ]
+          ]
+        }
       },
       {
         "id": "air-defence-crisis",
         "title": "The Air-Defence Crisis",
         "focus": "A fictional base-protection scenario with limited visibility, uncertain contacts and competing emergency priorities.",
         "mapId": "iran-airbase",
-        "objective": "Protect the command area and retain a reserve for follow-on tasks."
+        "objective": "Protect the command area and retain a reserve for follow-on tasks.",
+        "supply": 1050,
+        "income": 4,
+        "briefing": {
+          "situation": {
+            "en": "A fictional command site is operating under uncertain air and communications conditions. Several reports compete for attention, and the force must protect its personnel while keeping a reserve available for emergency response.",
+            "zh": "虛構指揮據點正面對不明朗的空域及通訊狀況。多項報告同時湧入，部隊必須保護人員，並保留預備力量應付突發情況。"
+          },
+          "objectives": {
+            "en": [
+              "Complete the engagement and keep the command group operational",
+              "Retain a reserve for follow-on tasks",
+              "Limit losses among specialist personnel"
+            ],
+            "zh": [
+              "完成交戰並維持指揮分隊運作",
+              "保留預備隊執行後續任務",
+              "減少專業人員損失"
+            ]
+          },
+          "force": {
+            "en": "The force package can include infantry, support teams and selected protected vehicles. Heavy assets are expensive; balance protection with flexibility.",
+            "zh": "部隊可包括步兵、支援小隊及指定裝甲車輛。重型裝備成本較高，應平衡防護與靈活性。"
+          },
+          "commanderNote": {
+            "en": "Do not commit every specialist to the first contact. Keep communications, medical support and a mobile reserve intact.",
+            "zh": "不要在首次接觸時投入所有專業小隊。保持通訊、醫療支援及機動預備隊完整。"
+          },
+          "radio": [
+            [
+              "OPS",
+              "DUTY OFFICER",
+              "COMMAND NET",
+              "The picture is still developing. Confirm the situation before shifting the reserve.",
+              "情況仍在變化。調動預備隊前，先確認現場狀況。"
+            ],
+            [
+              "COMMS",
+              "SIGNALS COORDINATOR",
+              "COMMUNICATIONS",
+              "Keep a reliable link between the command element and each deployed team.",
+              "確保指揮單位與每支已部署小隊保持可靠聯絡。"
+            ],
+            [
+              "MED",
+              "MEDICAL COORDINATOR",
+              "CASUALTY CARE",
+              "Medical teams need a clear route and enough protection to work.",
+              "醫療隊需要暢通路線及足夠掩護才能執行工作。"
+            ]
+          ]
+        }
       },
       {
         "id": "strait",
         "title": "The Strait",
         "focus": "A fictional coastal scenario around shipping infrastructure, disrupted logistics and the need to avoid civilian harm.",
         "mapId": "iran-strait",
-        "objective": "Keep the logistics area accessible and complete the mission with manageable losses."
+        "objective": "Keep the logistics area accessible and complete the mission with manageable losses.",
+        "supply": 1100,
+        "income": 4.2,
+        "briefing": {
+          "situation": {
+            "en": "This fictional coastal mission centres on disrupted logistics and the safety of commercial movement through a narrow maritime corridor. The tactical situation is abstract; no real shipping route, port or target is represented.",
+            "zh": "本關虛構沿岸任務圍繞物流受阻，以及商業船隻通過狹窄海上走廊時的安全。戰術情境經過抽象處理，不代表任何真實航道、港口或目標。"
+          },
+          "objectives": {
+            "en": [
+              "Complete the coastal engagement and keep logistics access available",
+              "Preserve support teams and protected mobility",
+              "Avoid unnecessary damage to civilian infrastructure"
+            ],
+            "zh": [
+              "完成沿岸交戰並維持物流通道可用",
+              "保存支援小隊及裝甲機動能力",
+              "避免對民用基建造成不必要破壞"
+            ]
+          },
+          "force": {
+            "en": "A larger supply pool is available for this stage. Consider a mix of infantry, reconnaissance and support rather than relying on one expensive platform.",
+            "zh": "本關提供較多補給。建議混合步兵、偵察及支援單位，不要只依賴一種昂貴平台。"
+          },
+          "commanderNote": {
+            "en": "The mission is about keeping access open. A force that cannot sustain itself is not a successful force.",
+            "zh": "任務重點是維持通道暢通。無法持續作戰的部隊，並不算成功完成任務。"
+          },
+          "radio": [
+            [
+              "OPS",
+              "DUTY OFFICER",
+              "COMMAND NET",
+              "Keep the marked logistics area accessible. Report any disruption before moving.",
+              "保持標示的物流區域可用。移動前先回報任何阻塞。"
+            ],
+            [
+              "LOG",
+              "LOGISTICS OFFICER",
+              "MOVEMENT CONTROL",
+              "Coordinate movement and keep enough supplies for the return leg.",
+              "協調部隊移動，並為回程保留足夠補給。"
+            ],
+            [
+              "CIV",
+              "MARITIME LIAISON",
+              "CIVILIAN SHIPPING",
+              "Civilian movement is part of the operating environment. Avoid creating new hazards.",
+              "民用交通是作戰環境的一部分。避免製造新的危險。"
+            ]
+          ]
+        }
       },
       {
         "id": "regional-spillover",
         "title": "The Regional Spillover",
         "focus": "A composite desert and urban-edge scenario where supply, coordination and civilian services are under pressure.",
         "mapId": "iran-spillover",
-        "objective": "Restore access to the marked service area and preserve specialist teams."
+        "objective": "Restore access to the marked service area and preserve specialist teams.",
+        "supply": 1150,
+        "income": 4.4,
+        "briefing": {
+          "situation": {
+            "en": "The fictional crisis has spread beyond its initial area, placing pressure on regional services and communications. This composite mission asks the force to restore access while keeping the situation contained and avoiding harm to civilians.",
+            "zh": "虛構危機已擴散至原先區域以外，令區域公共服務及通訊承受壓力。本綜合任務要求部隊恢復通行，同時控制局勢，避免傷害平民。"
+          },
+          "objectives": {
+            "en": [
+              "Complete the engagement and restore access in the scenario",
+              "Keep specialist teams available for emergency tasks",
+              "Preserve enough strength for the final stage"
+            ],
+            "zh": [
+              "完成交戰並在情境中恢復通行",
+              "保留專業小隊應付緊急任務",
+              "保存足夠兵力應付最後階段"
+            ]
+          },
+          "force": {
+            "en": "The deployment budget increases to reflect the wider mission area. Use the additional resources to cover gaps in your force, not simply to add more heavy weapons.",
+            "zh": "部署預算有所增加，以反映任務範圍擴大。請用額外資源補足部隊缺口，而非單純增加重型武器。"
+          },
+          "commanderNote": {
+            "en": "Keep the force coherent across the lanes. Specialist teams are most useful when protected by ordinary infantry and reliable communications.",
+            "zh": "保持各路線部隊協調。專業小隊必須有普通步兵及可靠通訊掩護，才能發揮作用。"
+          },
+          "radio": [
+            [
+              "OPS",
+              "DUTY OFFICER",
+              "COMMAND NET",
+              "The situation is now regional. Keep your teams mutually supporting and avoid isolated advances.",
+              "局勢已擴展至區域層面。確保各小隊互相支援，避免孤立推進。"
+            ],
+            [
+              "COMMS",
+              "SIGNALS COORDINATOR",
+              "COMMUNICATIONS",
+              "Some links are unreliable. Use clear, short reports and confirm important instructions.",
+              "部分通訊鏈路不穩。請使用清晰簡短的報告，並確認重要指令。"
+            ],
+            [
+              "MED",
+              "MEDICAL COORDINATOR",
+              "CASUALTY CARE",
+              "Keep evacuation capacity available. Do not use every vehicle for the forward movement.",
+              "保留傷員後送能力。不要把所有車輛都用於前線推進。"
+            ]
+          ]
+        }
       },
       {
         "id": "last-channel",
         "title": "The Last Channel",
         "focus": "A final fictional scenario focused on preserving forces, securing humanitarian access and choosing de-escalation over unnecessary losses.",
         "mapId": "iran-last-channel",
-        "objective": "Complete the stabilisation objective and retain a viable force."
+        "objective": "Complete the stabilisation objective and retain a viable force.",
+        "supply": 1200,
+        "income": 4.6,
+        "briefing": {
+          "situation": {
+            "en": "The final stage of this fictional alternate-history crisis creates an opportunity to contain the confrontation and reopen essential access. The objective is stabilisation and force preservation, not an unlimited advance or a prediction of how a real conflict would end.",
+            "zh": "本虛構架空歷史危機的最後階段，出現控制衝突及重開基本通道的機會。任務目標是穩定局勢及保存兵力，而非無止境推進，也不代表真實衝突將會如何結束。"
+          },
+          "objectives": {
+            "en": [
+              "Complete the final engagement and retain a viable force",
+              "Keep essential access routes available",
+              "Preserve personnel and support capabilities for de-escalation"
+            ],
+            "zh": [
+              "完成最後交戰並保留可持續運作的部隊",
+              "保持基本通道可用",
+              "保存人員及支援能力，以利局勢降級"
+            ]
+          },
+          "force": {
+            "en": "This is the campaign's largest supply allocation. A full combined-arms package is possible, but maintain a balanced reserve and do not spend beyond what the mission can support.",
+            "zh": "這是本戰役補給最充裕的一關。你可以部署完整的聯合作戰編制，但仍須保留均衡預備隊，不要超出任務所能支援的範圍。"
+          },
+          "commanderNote": {
+            "en": "A final battle does not require a decisive escalation. Complete the assigned task, account for personnel and leave room for a negotiated pause.",
+            "zh": "最後一場交戰不代表必須進一步升級衝突。完成指定任務、確認人員去向，並為協商停火留下空間。"
+          },
+          "radio": [
+            [
+              "OPS",
+              "DUTY OFFICER",
+              "COMMAND NET",
+              "This is the final tasking. Complete the objective and keep the force capable of standing down.",
+              "這是最後一項任務。完成目標，並確保部隊仍有能力停止行動。"
+            ],
+            [
+              "LOG",
+              "LOGISTICS OFFICER",
+              "SUPPLY",
+              "Use the final reserve carefully. There must be enough capacity for recovery and return.",
+              "謹慎使用最後的補給預備。必須保留足夠能力支援復原及撤回。"
+            ],
+            [
+              "CIV",
+              "CIVILIAN LIAISON",
+              "DE-ESCALATION",
+              "Keep essential access open. The people who live here will remain after the mission ends.",
+              "保持基本通道暢通。任務結束後，生活在這裏的人仍要繼續生活。"
+            ]
+          ]
+        }
       }
     ]
   }

@@ -2,8 +2,12 @@
   "use strict";
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const volumes={music:.12,sfx:.78,ambience:.38};
-  let ctx=null,buses={},muted=false,windStarted=false,musicStarted=false;
+  let ctx=null,buses={},muted=false,windStarted=false,musicStarted=false,sampleBedsStarted=false,sampleBedsReady=0;
   let view={x:130,width:110},ambientClock=4,activeVoices=0;
+  const sampleBeds=[
+    {url:"assets/audio/ambientgunfire-24696.mp3",gain:.30},
+    {url:"assets/audio/weapon-ambience-153373.mp3",gain:.24}
+  ];
   const last={};
   function applyVolumes(){
     if(!ctx)return;
@@ -15,7 +19,7 @@
       const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
       ctx=new AC();
       for(const k of Object.keys(volumes)){const g=ctx.createGain();g.gain.value=muted?0:volumes[k];g.connect(ctx.destination);buses[k]=g}
-      startWind();startMusic();applyVolumes();return true;
+      startWind();startMusic();startSampledAmbience();applyVolumes();return true;
     }catch(e){ctx=null;return false}
   }
   function noiseBuffer(seconds){
@@ -46,9 +50,10 @@
       g.gain.setValueAtTime(level,now+delay);g.gain.exponentialRampToValueAtTime(.001,now+delay+duration);
       o.connect(g);g.connect(gain);o.start(now+delay);o.stop(now+delay+duration+.02);
     };
-    if(type==="rifle"){makeNoise(.105,"highpass",850,0.7,.65);makeNoise(.055,"lowpass",190,0.8,.25,.012);tone(105,55,.11,"triangle",.2)}
-    else if(type==="machinegun"){makeNoise(.18,"bandpass",950,1.1,.7);makeNoise(.1,"lowpass",170,0.8,.28);tone(95,48,.15,"sawtooth",.12)}
-    else if(type==="cannon"||type==="artillery"){makeNoise(.58,"lowpass",310,.55,.95);makeNoise(.24,"highpass",700,0.6,.28,.015);tone(72,28,.65,"sine",.42)}
+    if(type==="rifle"){makeNoise(.075,"highpass",1450,1.1,.82);makeNoise(.11,"bandpass",520,.65,.42,.008);makeNoise(.18,"lowpass",145,.65,.24,.015);tone(118,52,.14,"triangle",.24)}
+    else if(type==="machinegun"){makeNoise(.19,"bandpass",1120,1.2,.72);makeNoise(.14,"lowpass",155,.7,.34);for(let n=0;n<3;n++){makeNoise(.035,"highpass",1750,.9,.35,n*.052)}tone(92,42,.18,"sawtooth",.16)}
+    else if(type==="cannon"||type==="artillery"){makeNoise(.72,"lowpass",245,.48,1);makeNoise(.28,"highpass",880,.7,.35,.018);makeNoise(.5,"bandpass",390,.55,.3,.08);tone(66,22,.8,"sine",.48)}
+    else if(type==="distant"){makeNoise(.55,"lowpass",420,.55,.38);makeNoise(.22,"bandpass",760,.6,.12,.05);tone(68,42,.5,"sine",.12)}
     else if(type==="explosion"){makeNoise(.82,"lowpass",230,.45,1);makeNoise(.22,"bandpass",1150,.8,.45);tone(58,24,.85,"sine",.48)}
     else if(type==="grenade"){makeNoise(.36,"lowpass",390,.7,.85);makeNoise(.16,"highpass",1300,.8,.32);tone(82,35,.38,"triangle",.28)}
     else if(type==="rocket"){makeNoise(.32,"bandpass",620,.7,.55);tone(130,52,.34,"sawtooth",.2)}
@@ -62,7 +67,11 @@
     else if(type==="alarm"){tone(760,540,.8,"sawtooth",.18)}
     else if(type==="turret"){makeNoise(.25,"bandpass",260,.7,.18);tone(90,70,.3,"triangle",.1)}
     else {makeNoise(.24,"bandpass",520,.6,.45)}
-    setTimeout(()=>{activeVoices=Math.max(0,activeVoices-1)},1000);
+    if(type==="rifle"||type==="machinegun"||type==="cannon"||type==="artillery"){
+      const delay=ctx.createDelay(.35),echo=ctx.createGain();delay.delayTime.value=type==="rifle"?.065:type==="machinegun"?.085:.19;echo.gain.value=type==="rifle"?.16:type==="machinegun"?.13:.24;
+      gain.connect(delay);delay.connect(echo);echo.connect(output);
+    }
+    setTimeout(()=>{activeVoices=Math.max(0,activeVoices-1)},1100);
   }
   function startWind(){
     if(windStarted||!ctx)return;windStarted=true;
@@ -70,6 +79,19 @@
     const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=390;
     const g=ctx.createGain();g.gain.value=.018;src.connect(f);f.connect(g);g.connect(buses.ambience);src.start();
     const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.08;lg.gain.value=.006;lfo.connect(lg);lg.connect(g.gain);lfo.start();
+  }
+  function startSampledAmbience(){
+    if(sampleBedsStarted||!ctx)return;sampleBedsStarted=true;
+    for(const item of sampleBeds){
+      const audio=new Audio();audio.src=item.url;audio.loop=true;audio.preload="auto";audio.crossOrigin="anonymous";
+      const gain=ctx.createGain();gain.gain.value=item.gain;gain.connect(buses.ambience);
+      let connected=false;
+      audio.addEventListener("canplay",()=>{
+        if(connected)return;try{const source=ctx.createMediaElementSource(audio);source.connect(gain);connected=true;sampleBedsReady++;audio.play().catch(()=>{});}catch(e){}
+      },{once:true});
+      audio.addEventListener("error",()=>{audio.removeAttribute("src");},{once:true});
+      audio.load();
+    }
   }
   function startMusic(){
     if(musicStarted||!ctx)return;musicStarted=true;
@@ -81,7 +103,7 @@
     ambientClock-=dt;if(ambientClock>0)return;
     const intensity=clamp(state.intensity||.25,.1,1);
     ambientClock=5+Math.random()*9;
-    if(Math.random()<.72)burst(Math.random()<.14?"artillery":"distant",view.x+(Math.random()-.5)*view.width*1.5,.08+intensity*.12);
+    if(Math.random()<.72&&sampleBedsReady===0)burst(Math.random()<.14?"artillery":"distant",view.x+(Math.random()-.5)*view.width*1.5,.08+intensity*.12);
     if(state.armour&&Math.random()<.38)burst("vehicle",Number.isFinite(state.vehicleX)?state.vehicleX:view.x+(Math.random()-.5)*view.width*.6,.08+intensity*.1);
   }
   function setView(x,width){view={x:Number(x)||130,width:Math.max(30,Number(width)||110)}}

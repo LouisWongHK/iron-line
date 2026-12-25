@@ -456,3 +456,8 @@ button{min-height:38px}
 .remembranceCard p{margin:0;color:#d1c7a8;font-size:10px}
 .remembranceEmpty{padding:12px;background:#141914;border:1px dashed #5c604b;color:#aaa78e;font-size:11px}
 @media(max-width:650px){.remembranceStats{grid-template-columns:repeat(2,minmax(0,1fr))}.remembranceGrid{grid-template-columns:1fr}.remembranceCard{padding:8px}.remembrancePortrait{width:70px;height:48px}}
+
+/* v0.11.1 — qualitative soldier condition, never numerical HP. */
+.soldierCondition{font-size:9px;font-weight:800;letter-spacing:.06em;padding:2px 4px;border:1px solid #625b43;background:#171a13;color:#bfc8a4;white-space:nowrap}
+.soldierCondition.wounded{color:#e0b34d;border-color:#8b6c31}
+.soldierCondition.critical{color:#e17b69;border-color:#8b4038}

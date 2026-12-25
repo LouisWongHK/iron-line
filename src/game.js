@@ -27,6 +27,10 @@ function startReload(m,wi,wname){
  const state=magazineState(m,wi,wname);if(!state||state.reload>0||state.ammo>=state.size)return false;
  m.reloadTimer[wi]=state.duration;return true;
 }
+function tickMagazineReload(m,wi,dt){
+ const wname=m?.w?.[wi],state=magazineState(m,wi,wname);if(!state||state.reload<=0)return;
+ m.reloadTimer[wi]=Math.max(0,state.reload-dt);if(m.reloadTimer[wi]===0)m.ammo[wi]=state.size;
+}
 window.IRON_LINE_AMMO={
  state:(m,wi)=>magazineState(m,wi,m?.w?.[wi]),
  reload:(m,wi)=>startReload(m,wi,m?.w?.[wi])
@@ -321,7 +325,7 @@ function findTarget(u,m,w){const P=G.P[u.p];let best=null,bu=null,bs=1e9;const l
   for(const t of e.m){if(t.hp<=0||t.x<-3||t.x>LEN+3)continue;if(t.veh&&!w.h)continue;const dx=Math.abs(t.x-m.x),dy=Math.abs(t.y-m.y);const d=dx+dy*.6;if(d>w.r*(u.cover?1.08:1)*(u.k==="rifle"&&P.up.rifleOptics?1.15:1))continue;
    let sc=d+R()*7;if(t.veh)sc-=w.h>=20?100:0;if(Math.abs(e.lane-u.lane))sc+=8;if(sc<bs){bs=sc;best=t;bu=e}}}
  return best?{t:best,u:bu}:null}
-function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100,spec=MAGAZINES[wname];m.wcool[wi]-=dt*(1-.5*pin);if(spec){const state=magazineState(m,wi,wname);if(state.reload>0){m.reloadTimer[wi]=Math.max(0,state.reload-dt);if(m.reloadTimer[wi]===0)m.ammo[wi]=state.size;return false}if(state.ammo<=0){startReload(m,wi,wname);return false}}if(m.wcool[wi]>0||!w.n)return false;if(u.p===G.me&&!u.K?.armor&&u.fire==="hold")return false;
+function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100,spec=MAGAZINES[wname];m.wcool[wi]-=dt*(1-.5*pin);if(spec){const state=magazineState(m,wi,wname);if(state.reload>0)return false;if(state.ammo<=0){startReload(m,wi,wname);return false}}if(m.wcool[wi]>0||!w.n)return false;if(u.p===G.me&&!u.K?.armor&&u.fire==="hold")return false;
  // Limited game abstraction: specialist RPG / ATGM teams may engage exposed helicopters.
  if(G.camp&&u.p===0&&(u.k==="rpg"||u.k==="atgm")&&(wname==="rpg"||wname==="atgm")&&G.helis?.length){
   const airRange=wname==="atgm"?86:42,airAcc=wname==="atgm"?.58:.24,heli=G.helis.filter(h=>!h.done&&!h.down&&Math.abs(h.px-m.x)<=airRange&&Math.abs(LANES[h.lane]-m.y)<=(wname==="atgm"?30:14)).sort((a,b)=>Math.abs(a.px-m.x)-Math.abs(b.px-m.x))[0];
@@ -365,6 +369,7 @@ function step(dt){if(G.camp&&G.deploy){effects(dt);return}if(!G.tutorial?.active
   u.m.forEach((m,i)=>{if(m.hp<=0)return;m.sayT-=dt;if(m.res)return;const personalityNerve=m.personality==="veteran"?1.2:m.personality==="young"?.82:m.personality==="cynic"?.9:m.personality==="patriot"?1.08:1;const nerve=personalityNerve*(m.memoryNerve||1)*(1+(m.unitNerve||0));m.pin=Math.max(0,(m.pin||0)-dt*(u.cover?22:15)*nerve*(P.up.combinedArmsDrill?1.1:1));m.still=m.moving?0:(m.still||0)+dt;const q=slot(u,m,i),dx=q.x-m.x,dy=q.y-m.y,dist=Math.hypot(dx,dy),sp=(m.veh?(m.limp?1.6:4.8):4.6*(m.limp?.65:1)*(1-.75*m.pin/100))*dt;
    m.moving=dist>.12;if(m.moving){const k=Math.min(1,sp/dist);m.x+=dx*k;m.y+=dy*k;m.walk+=dt*8.5}
    m.flash-=dt;m.hit-=dt;if(m.flash<=0)m.face=m.moving&&Math.abs(dx)>.3?Math.sign(dx):P.dir;
+   m.w.forEach((w,wi)=>tickMagazineReload(m,wi,dt));
    if(m.x>-3&&m.x<LEN+3&&u.order!=="back"&&u.order!=="retreat")m.w.forEach((w,wi)=>shoot(u,m,wi,w,dt))})}
  for(const s of G.shots){s.t+=dt;if(s.tg&&s.tg.hp>0){s.x1=s.tg.x;s.y1=s.tg.y}
   if((s.k==="missile"||s.k==="rocket")&&s.t>0&&R()<dt*30){const k=s.t/s.dur;smoke(s.x0+(s.x1-s.x0)*k,s.y0+(s.y1-s.y0)*k,arc(s,k),.7,.6,"#cfc8b4",.3)}

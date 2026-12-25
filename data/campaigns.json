@@ -1,5 +1,5 @@
 {
-  "version": "0.10.1",
+  "version": "0.10.9",
   "status": "content-foundation",
   "notes": "The Ukraine campaign is set during the 2022–2025 Russo-Ukrainian War and uses documented battles as historical context; the player-led tactical group, individual characters, dialogue and specific mission events are fictionalised. The separate Taiwan campaign is a hypothetical 2030 scenario, not a prediction.",
   "tutorial": {
@@ -396,5 +396,113 @@
     "ukraine": "2022–2025 · Russo-Ukrainian War",
     "taiwan": "2030 · Hypothetical future scenario",
     "separateProgressSaves": true
+  },
+  "israelPalestineCampaign": {
+    "id": "israel-palestine-2023",
+    "title": "Gaza War — A Humanitarian and Tactical Chronicle",
+    "period": "October 2023 onward · Historical setting with fictionalised missions",
+    "setting": "Historical background: the Gaza war that began after the Hamas-led attacks on Israel in October 2023. The campaign does not claim to represent every event or a settled end to the conflict.",
+    "disclaimer": "Historical context is documented; player characters, unit placements, mission events and composite maps are fictionalised. Palestinian civilians are not synonymous with Hamas, and Israeli civilians are not synonymous with the Israeli government or military. Civilian protection and humanitarian access are central campaign themes.",
+    "historicalFocus": [
+      "Gaza · October 2023",
+      "Urban displacement and damaged services",
+      "Humanitarian access and ceasefire windows",
+      "Post-offensive stabilisation"
+    ],
+    "factions": [
+      "il",
+      "ps"
+    ],
+    "stages": [
+      {
+        "id": "gaza-first-response",
+        "title": "October 2023 — The Shock and Aftermath",
+        "focus": "A composite opening scenario about community defence, uncertainty, casualty care and the immediate humanitarian emergency. No specific attack sequence is reconstructed.",
+        "mapId": "gaza-urban-edge",
+        "objective": "Preserve your force and keep a civilian assistance corridor accessible."
+      },
+      {
+        "id": "gaza-displacement",
+        "title": "Urban Displacement",
+        "focus": "A fictionalised urban scenario around damaged neighbourhoods, shelters, hospitals and disrupted public services.",
+        "mapId": "gaza-displacement",
+        "objective": "Maintain access to marked humanitarian sites while managing force readiness."
+      },
+      {
+        "id": "gaza-ruined-district",
+        "title": "The Ruined District",
+        "focus": "A composite mission focused on limited visibility, damaged infrastructure, civilian protection and difficult command decisions.",
+        "mapId": "gaza-ruined-district",
+        "objective": "Secure the mission area without losing control of the civilian protection objective."
+      },
+      {
+        "id": "gaza-ceasefire",
+        "title": "Ceasefire Window",
+        "focus": "A fragile pause creates an opportunity for aid access, casualty evacuation and local security coordination.",
+        "mapId": "gaza-ceasefire",
+        "objective": "Keep the aid route open and preserve personnel during the pause."
+      },
+      {
+        "id": "gaza-after",
+        "title": "After the Offensive",
+        "focus": "A post-battle stabilisation scenario about restoring access, supporting recovery and managing residual danger. The real conflict is not presented as having a settled ending.",
+        "mapId": "gaza-recovery",
+        "objective": "Complete stabilisation tasks and preserve the remaining force."
+      }
+    ]
+  },
+  "iranUsaCampaign": {
+    "id": "iran-usa-2026",
+    "title": "Shadow of Escalation",
+    "period": "2026 · Fictional alternate-history scenario",
+    "setting": "Entirely fictional what-if campaign set in 2026. It is not a report of a real war, prediction or claim that hostilities occurred.",
+    "disclaimer": "Fictional alternate history. All missions, characters, force compositions and outcomes are invented gameplay scenarios, not operational plans or a reconstruction of real events.",
+    "historicalFocus": [
+      "Persian Gulf · Fictional 2026 crisis",
+      "Regional infrastructure and uncertainty",
+      "Logistics and coalition coordination",
+      "De-escalation and force preservation"
+    ],
+    "factions": [
+      "ir",
+      "us"
+    ],
+    "stages": [
+      {
+        "id": "gulf-alert",
+        "title": "The Gulf Alert",
+        "focus": "A fictional opening scenario about rising tension, maritime infrastructure, incomplete information and civilian shipping concerns.",
+        "mapId": "iran-gulf-alert",
+        "objective": "Maintain situational awareness and preserve the deployed force."
+      },
+      {
+        "id": "air-defence-crisis",
+        "title": "The Air-Defence Crisis",
+        "focus": "A fictional base-protection scenario with limited visibility, uncertain contacts and competing emergency priorities.",
+        "mapId": "iran-airbase",
+        "objective": "Protect the command area and retain a reserve for follow-on tasks."
+      },
+      {
+        "id": "strait",
+        "title": "The Strait",
+        "focus": "A fictional coastal scenario around shipping infrastructure, disrupted logistics and the need to avoid civilian harm.",
+        "mapId": "iran-strait",
+        "objective": "Keep the logistics area accessible and complete the mission with manageable losses."
+      },
+      {
+        "id": "regional-spillover",
+        "title": "The Regional Spillover",
+        "focus": "A composite desert and urban-edge scenario where supply, coordination and civilian services are under pressure.",
+        "mapId": "iran-spillover",
+        "objective": "Restore access to the marked service area and preserve specialist teams."
+      },
+      {
+        "id": "last-channel",
+        "title": "The Last Channel",
+        "focus": "A final fictional scenario focused on preserving forces, securing humanitarian access and choosing de-escalation over unnecessary losses.",
+        "mapId": "iran-last-channel",
+        "objective": "Complete the stabilisation objective and retain a viable force."
+      }
+    ]
   }
 }

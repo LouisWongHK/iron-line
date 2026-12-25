@@ -43,3 +43,15 @@
 - The language observer uses phrase substitution; a future pass should migrate game strings to stable translation keys.
 - Graphics remain procedural Canvas sprites, not hand-authored sprite sheets.
 - Browser and iPhone gameplay testing is still required.
+
+
+## v0.10.9 — Regional campaigns and factions
+- Add playable five-stage Israel–Palestine campaign with historical-context notes and fictionalised Gaza composite scenarios.
+- Add playable five-stage Iran–USA alternate-history campaign for a fictional 2026 setting.
+- Add selectable Israeli / Palestinian and Iranian / United States campaign perspectives.
+- Add distinct faction squad compositions, support options, vehicle availability and supply-cost modifiers.
+- Add ten campaign-specific map presets and route each stage through its data-defined `mapId`.
+- Extend campaign data validation and independent campaign saves; update visible build identifier to v0.10.9.
+- Reuse the existing bundled Proton particle engine rather than adding a second particle dependency.
+
+Validation: JavaScript syntax and campaign JSON parse passed; both campaigns contain five stages; all ten stage map IDs resolve to map presets. Browser playtest and deployment are still pending.

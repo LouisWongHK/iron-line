@@ -1,0 +1,190 @@
+{
+  "version": "0.11.7",
+  "note": "Gameplay abstractions for IRON LINE. Squad sizes are configurable scenario rosters, not claims about universal national establishments. Costs and combat modifiers are balance values, not real-world measures.",
+  "factions": {
+    "ua": {
+      "name": "Ukraine",
+      "squadSize": 10,
+      "composition": "Reinforced 5+5 fire teams",
+      "stats": {
+        "accuracy": 1.02,
+        "fireRate": 1.01,
+        "suppressionRecovery": 1.02
+      },
+      "signatureWeapons": [
+        "AK-74",
+        "Stugna-P",
+        "RPK-74"
+      ],
+      "featureUnit": "Baba Yaga heavy UAV crew",
+      "structure": {
+        "id": "droneWorkshop",
+        "name": "Drone workshop",
+        "cost": 280,
+        "effect": "Periodic abstract long-range drone strike"
+      },
+      "support": "HIMARS precision rocket pattern"
+    },
+    "ru": {
+      "name": "Russia",
+      "squadSize": 7,
+      "composition": "Compact motor-rifle section",
+      "stats": {
+        "accuracy": 1,
+        "fireRate": 1.04,
+        "suppressionRecovery": 1.04
+      },
+      "signatureWeapons": [
+        "AK-12",
+        "Kornet",
+        "PKM"
+      ],
+      "featureUnit": "TOS-1A support vehicle",
+      "structure": {
+        "id": "missileSilo",
+        "name": "Missile command post",
+        "cost": 340,
+        "effect": "Periodic heavy abstract strike"
+      },
+      "support": "Heavy glide-bomb pattern"
+    },
+    "tw": {
+      "name": "Taiwan",
+      "squadSize": 9,
+      "composition": "Two fire teams plus squad leader",
+      "stats": {
+        "accuracy": 1.04,
+        "fireRate": 1.03,
+        "suppressionRecovery": 1.03
+      },
+      "signatureWeapons": [
+        "T91",
+        "Kestrel",
+        "T75"
+      ],
+      "featureUnit": "Coastal defence squad",
+      "structure": {
+        "id": "coastalBunker",
+        "name": "Coastal defence bunker",
+        "cost": 260,
+        "effect": "Reinforced lane cover"
+      },
+      "support": "Coastal saturation pattern"
+    },
+    "cn": {
+      "name": "China (PLA)",
+      "squadSize": 9,
+      "composition": "Five-person and four-person fire teams",
+      "stats": {
+        "accuracy": 1.02,
+        "fireRate": 1.02,
+        "suppressionRecovery": 1
+      },
+      "signatureWeapons": [
+        "QBZ-191",
+        "HJ-12",
+        "QJY-201"
+      ],
+      "featureUnit": "Amphibious infantry",
+      "structure": {
+        "id": "forwardHQ",
+        "name": "Forward command post",
+        "cost": 300,
+        "effect": "Small supply and morale regeneration"
+      },
+      "support": "PHL-16 rocket pattern"
+    },
+    "il": {
+      "name": "Israel",
+      "squadSize": 8,
+      "composition": "Compact infantry section",
+      "stats": {
+        "accuracy": 1.05,
+        "fireRate": 1.01,
+        "suppressionRecovery": 1.03
+      },
+      "signatureWeapons": [
+        "Tavor",
+        "SPIKE",
+        "Negev"
+      ],
+      "featureUnit": "Reconnaissance pair",
+      "structure": {
+        "id": "sensorPost",
+        "name": "Recon sensor post",
+        "cost": 300,
+        "effect": "Reveals nearby enemy formations"
+      },
+      "support": "Precision air-support pattern"
+    },
+    "ps": {
+      "name": "Palestinian Forces",
+      "squadSize": 5,
+      "composition": "Small light-infantry group",
+      "stats": {
+        "accuracy": 0.97,
+        "fireRate": 1.01,
+        "suppressionRecovery": 0.98
+      },
+      "signatureWeapons": [
+        "AK-pattern rifle",
+        "RPG family",
+        "Kornet"
+      ],
+      "featureUnit": "Observer pair",
+      "structure": {
+        "id": "tunnelNetwork",
+        "name": "Tunnel network",
+        "cost": 220,
+        "effect": "Periodic free light-infantry reinforcement"
+      },
+      "support": "Limited mortar and short-range rocket patterns"
+    },
+    "ir": {
+      "name": "Iran",
+      "squadSize": 7,
+      "composition": "Seven-person infantry squad",
+      "stats": {
+        "accuracy": 1,
+        "fireRate": 1.03,
+        "suppressionRecovery": 1.01
+      },
+      "signatureWeapons": [
+        "Khaybar family",
+        "Dehlavieh",
+        "Shahed family"
+      ],
+      "featureUnit": "Uncrewed systems team",
+      "structure": {
+        "id": "rocketBattery",
+        "name": "Rocket support cell",
+        "cost": 320,
+        "effect": "Periodic multi-rocket abstract strike"
+      },
+      "support": "Drone-support pattern"
+    },
+    "us": {
+      "name": "United States",
+      "squadSize": 9,
+      "composition": "Mechanised infantry squad",
+      "stats": {
+        "accuracy": 1.04,
+        "fireRate": 1.02,
+        "suppressionRecovery": 1.04
+      },
+      "signatureWeapons": [
+        "M4A1",
+        "Javelin",
+        "M240"
+      ],
+      "featureUnit": "Mechanised infantry squad",
+      "structure": {
+        "id": "supplyDepot",
+        "name": "Forward supply depot",
+        "cost": 360,
+        "effect": "Additional continuous supply income"
+      },
+      "support": "Joint air-support pattern"
+    }
+  }
+}

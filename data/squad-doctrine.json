@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "note": "These are gameplay roster baselines, not claims that every unit in a national army uses one fixed squad size. Actual establishments vary by formation, period, mission and manning.",
+  "version": "1.1.0",
+  "note": "These are gameplay roster baselines, not claims that every unit in a national army uses one fixed squad size. Actual establishments vary by formation, period, mission and manning. National roster sizes and role mixes are game balancing choices; each nation's force structure is represented as a configurable scenario rather than a universal real-world template.",
   "factions": {
     "ua": {
       "display": "Ukraine",
@@ -10,7 +10,22 @@
         "bravo": 5
       },
       "classification": "reinforced gameplay section",
-      "historical_context": "The 10-person size is the requested IRON LINE reinforced roster. RUSI's 2025 analysis describes an optimised Ukrainian section of seven soldiers; this game model is intentionally larger and should not be read as a universal current Ukrainian establishment."
+      "historical_context": "The 10-person size is the requested IRON LINE reinforced roster. RUSI's 2025 analysis describes an optimised Ukrainian section of seven soldiers; this game model is intentionally larger and should not be read as a universal current Ukrainian establishment.",
+      "composition": {
+        "leader": 1,
+        "automaticRifle": 2,
+        "grenadier": 1,
+        "antiArmour": 1,
+        "rifle": 5
+      },
+      "specialist_team_sizes": {
+        "engineer": 4,
+        "machineGun": 3,
+        "rpg": 3,
+        "atgm": 3,
+        "drone": 3,
+        "sniperRecon": 2
+      }
     },
     "ru": {
       "display": "Russia",
@@ -20,7 +35,22 @@
         "bravo": 3
       },
       "classification": "dismount infantry element",
-      "historical_context": "A seven-person dismount model is used. Published descriptions vary, often giving seven to nine personnel depending on vehicle crew and unit structure."
+      "historical_context": "A seven-person dismount model is used. Published descriptions vary, often giving seven to nine personnel depending on vehicle crew and unit structure.",
+      "composition": {
+        "leader": 1,
+        "automaticRifle": 2,
+        "grenadier": 1,
+        "antiArmour": 1,
+        "rifle": 2
+      },
+      "specialist_team_sizes": {
+        "engineer": 4,
+        "machineGun": 3,
+        "rpg": 3,
+        "atgm": 3,
+        "drone": 3,
+        "sniperRecon": 2
+      }
     },
     "tw": {
       "display": "Taiwan (ROC)",
@@ -31,7 +61,22 @@
         "leader": 1
       },
       "classification": "documented nine-person model",
-      "historical_context": "A Taiwan Ministry of National Defense document illustrates a nine-person arrangement: two four-person teams and a squad leader. Actual units and periods may differ."
+      "historical_context": "A Taiwan Ministry of National Defense document illustrates a nine-person arrangement: two four-person teams and a squad leader. Actual units and periods may differ.",
+      "composition": {
+        "leader": 1,
+        "automaticRifle": 2,
+        "grenadier": 1,
+        "antiArmour": 1,
+        "rifle": 4
+      },
+      "specialist_team_sizes": {
+        "engineer": 4,
+        "machineGun": 3,
+        "rpg": 3,
+        "atgm": 3,
+        "drone": 3,
+        "sniperRecon": 2
+      }
     },
     "cn": {
       "display": "China (PLA)",
@@ -41,7 +86,122 @@
         "bravo": 4
       },
       "classification": "configurable gameplay baseline",
-      "historical_context": "Nine is a configurable gameplay baseline only; PLA squad size and role composition vary by unit and task, and this file does not claim a universal establishment."
+      "historical_context": "Nine is a configurable gameplay baseline only; PLA squad size and role composition vary by unit and task, and this file does not claim a universal establishment.",
+      "composition": {
+        "leader": 1,
+        "automaticRifle": 2,
+        "marksman": 1,
+        "grenadier": 1,
+        "antiArmour": 1,
+        "rifle": 3
+      },
+      "specialist_team_sizes": {
+        "engineer": 4,
+        "machineGun": 3,
+        "rpg": 3,
+        "atgm": 3,
+        "drone": 3,
+        "sniperRecon": 2
+      }
+    },
+    "il": {
+      "display": "Israel",
+      "gameplay_size": 8,
+      "fire_teams": {
+        "alpha": 4,
+        "bravo": 4
+      },
+      "classification": "compact infantry section",
+      "composition": {
+        "leader": 1,
+        "automaticRifle": 1,
+        "grenadier": 1,
+        "antiArmour": 1,
+        "rifle": 4
+      },
+      "historical_context": "Eight-person gameplay section; actual force organisation varies by unit and period.",
+      "specialist_team_sizes": {
+        "engineer": 4,
+        "machineGun": 3,
+        "rpg": 3,
+        "atgm": 3,
+        "drone": 2,
+        "sniperRecon": 2
+      }
+    },
+    "ps": {
+      "display": "Palestinian Forces",
+      "gameplay_size": 5,
+      "fire_teams": {
+        "alpha": 3,
+        "bravo": 2
+      },
+      "classification": "light infantry group",
+      "composition": {
+        "leader": 1,
+        "automaticRifle": 1,
+        "antiArmour": 1,
+        "rifle": 2
+      },
+      "historical_context": "Five-person gameplay group designed around a light, low-cost roster; not a universal real-world organisation.",
+      "specialist_team_sizes": {
+        "engineer": 3,
+        "machineGun": 2,
+        "rpg": 2,
+        "atgm": 2,
+        "drone": 2,
+        "sniperRecon": 2
+      }
+    },
+    "ir": {
+      "display": "Iran",
+      "gameplay_size": 7,
+      "fire_teams": {
+        "alpha": 4,
+        "bravo": 3
+      },
+      "classification": "infantry squad gameplay baseline",
+      "composition": {
+        "leader": 1,
+        "automaticRifle": 1,
+        "machineGun": 1,
+        "antiArmour": 1,
+        "rifle": 3
+      },
+      "historical_context": "Seven-person gameplay baseline; force composition varies substantially across formations.",
+      "specialist_team_sizes": {
+        "engineer": 4,
+        "machineGun": 3,
+        "rpg": 3,
+        "atgm": 2,
+        "drone": 2,
+        "sniperRecon": 2
+      }
+    },
+    "us": {
+      "display": "United States",
+      "gameplay_size": 9,
+      "fire_teams": {
+        "alpha": 5,
+        "bravo": 4
+      },
+      "classification": "mechanised infantry squad gameplay baseline",
+      "composition": {
+        "leader": 1,
+        "automaticRifle": 1,
+        "grenadier": 1,
+        "antiArmour": 1,
+        "rifle": 5
+      },
+      "historical_context": "Nine-person gameplay squad; actual squad strength depends on formation and mission.",
+      "specialist_team_sizes": {
+        "engineer": 4,
+        "machineGun": 3,
+        "rpg": 3,
+        "atgm": 3,
+        "drone": 2,
+        "sniperRecon": 2
+      }
     }
   },
   "references": [

@@ -377,7 +377,7 @@ function slot(u,m,i){const n=u.m.length,d=G.P[u.p].dir,ly=LANES[u.lane];if(m.veh
  if(u.cover){const t=u.cover.type==="trench",gap=Math.min(2.2,11/n);return{x:u.x+(t?(i%2?-.45:.45):-d*(i%2)*1.6),y:ly+(i-(n-1)/2)*gap+.8}}
  return{x:u.x-d*((i*2)%3)*2.8,y:ly+(i-(n-1)/2)*Math.min(1.5,8.5/n)+.8}}
 function fireSupport(p,i,x,y){const P=G.P[p],cost=i?350:220,k="fire"+i;if(P.sup<cost||P.cd[k]>0)return false;P.sup-=cost;P.cd[k]=i?45:26;if(G.stats?.[p])G.stats[p].artilleryCalls++;
- const supportSound=i?"artillery":"mortar";
+ const fireLabel=String(P.D.fire[i]||"").toLowerCase(),supportSound=fireLabel.includes("mortar")?"mortar":"artillery";
  if(i)G.bombs.push({x,y,t:3.2,r:9,d:260,p,supportSound,supportLead:true});else for(let s=0;s<7;s++)G.bombs.push({x:x+(R()-.5)*16,y:y+(R()-.5)*8,t:2+s*.38,r:4.2,d:80,p,supportSound,supportLead:s===0});
  toast(P.D.fire[i].toUpperCase()+" INBOUND",1200);if(G.camp&&G.M.id===0&&p===0)fieldGuideEvent("fire");return true}
 const puffCache={};

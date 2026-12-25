@@ -1,3 +1,14 @@
+## v0.12.0 — Fog of war, reconnaissance and rear-area national facilities
+- Replaced engineer-built national facilities with a player/AI rear-area construction action. Select the national facility card, click a valid position in your own rear area, and pay the displayed supply cost. Facility limits and escalating costs remain faction-specific.
+- AI opponents now build their national facility from their rear reserve without requiring an engineer squad.
+- Added fog of war to campaign and AI skirmish/defence battles. Enemy units and unit markers remain hidden until detected by friendly units or an Israeli sensor post. Terrain remains visible under a subdued fog overlay; friendly units create vision areas.
+- Added faction reconnaissance multipliers and specialist spotting ranges. Drone teams, sniper/recon teams and selected national doctrines have wider spotting capability; covered and specialist recon units are harder to detect.
+- Local two-player mode keeps shared-screen visibility to avoid exposing one player's hidden contacts to the other on the same display.
+- Removed player-selectable RPG ammunition. Standard RPG teams use fixed anti-armour ammunition. Russian and Chinese specialist RPG teams use fixed thermobaric anti-infantry ammunition with substantially reduced armour damage.
+- Integrated the changes into the existing eight faction rosters, national doctrine data, squad doctrine metadata and deployment cards.
+
+Validation: JavaScript syntax and doctrine JSON parsing checked. Browser interaction, FOW balance, AI construction behaviour and visual presentation still require in-game testing.
+
 ## v0.11.8 — Asymmetric national doctrines and specialist force packages
 - Reworked national combat doctrine so accuracy, fire cadence, reload speed, effective range and suppression recovery differ by faction. These are explicit gameplay balance values, not claims of universal national capability or individual soldier superiority.
 - Added faction-specific procurement and deployment supply multipliers so specialist strength has an economic trade-off. Ukraine receives cheaper drone teams and rifle infantry; Russia has lower-cost rifle infantry but more expensive assault engineers; Taiwan pays more for precision reconnaissance; China pays more for its stronger anti-armour teams; United States armour is comparatively economical while its dual-M240 team is expensive.

@@ -257,12 +257,12 @@ button{min-height:38px}
 @media(max-width:480px){.customBattlePage .pageHead h1{font-size:36px}.customPanel{padding:9px;margin:9px 0}.customPanel .row{grid-template-columns:repeat(2,minmax(0,1fr))}.customSectionHead>span{font-size:20px}}
 
 /* v0.9.1 · campaign-derived map selection and shared after-action reporting */
-.mapChoiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.mapChoice{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;padding:8px;background:#1a2019;border:1px solid #555943;color:var(--ink)}
+.mapChoiceGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:7px}
+.mapChoice{display:flex;flex-direction:column;gap:4px;min-width:0;text-align:left;padding:6px;background:#1a2019;border:1px solid #555943;color:var(--ink)}
 .mapChoice.on{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber);background:#373524}
 .mapChoice b{font-size:13px;letter-spacing:.5px}
 .mapChoice small{font-size:10px;line-height:1.35;color:var(--dim)}
-.mapPreview{width:100%;height:auto;aspect-ratio:10/3;border:1px solid #77745a66;display:block}
+.mapPreview{width:100%;height:auto;aspect-ratio:10/2.2;border:1px solid #77745a66;display:block}
 .combatAAR{margin-top:20px;padding-top:14px;border-top:2px solid #9a8950;text-align:left}
 .combatAAR h3{margin:14px 0 8px;color:#d8bd75;font-size:12px;letter-spacing:2px}
 .aarTableWrap{overflow-x:auto;border:1px solid #69664e;background:#171b15}
@@ -283,10 +283,9 @@ button{min-height:38px}
 
 /* Custom Battle setup polish */
 .factionChoice{display:flex!important;align-items:center;gap:9px;min-height:58px!important;padding:8px!important}
-.factionChoice .factionFlag{width:42px;height:28px;flex:none;border:1px solid #8d896e}
+.factionChoice .factionEmoji{display:grid;place-items:center;flex:none;width:34px;font-size:25px;line-height:1}
 .factionChoice>span{display:flex;flex-direction:column;min-width:0}
 .factionChoice>span b{font-size:13px!important}
-.factionChoice>span small{font-size:9px!important;letter-spacing:.7px}
 .battleSummaryPanel{margin:14px 0;padding:14px;background:linear-gradient(110deg,#3b3b29,#20251c);border:1px solid #a28b4e;text-align:left}
 .battleSummaryPanel>small{color:#d8bd75;font-size:9px;letter-spacing:2px;font-weight:900}
 .battleSummaryPanel p{margin:6px 0 0;color:#c5bea5;font-size:11px}
@@ -397,3 +396,73 @@ button{min-height:38px}
   #squadTactics{top:44px;bottom:auto;right:5px;width:min(290px,38vw);max-height:34vh}
   body:has(#hud[style*="display: block"]) .languageToggle{display:none}
 }
+
+
+/* Visible build identifier on the title screen */
+.buildVersion{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));z-index:20;text-align:center;color:#777b69;font:700 9px/1.4 system-ui,sans-serif;letter-spacing:2.2px;text-transform:uppercase;pointer-events:none;text-shadow:0 1px 3px #000;}
+
+/* Theatre selection hub */
+.theatreChooser{margin:12px 0 18px;padding:12px;background:linear-gradient(145deg,#20261d,#11150f);border:1px solid #686346}
+.theatreChooserHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.theatreChooserHead>span{font:900 12px/1 Impact,sans-serif;letter-spacing:2px;color:#e4ca80}
+.theatreChooserHead small{font-size:10px;color:#a9a58d}
+.theatreGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.theatreCard{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;min-height:142px;padding:12px;text-align:left;background:linear-gradient(145deg,#343b2c,#1a2018);border:1px solid #555b43;color:#f0ead7;transition:border-color .15s,background .15s}
+.theatreCard.selected{border-color:#e2c16c;box-shadow:inset 0 0 0 1px #e2c16c,0 0 18px #d6b65b20;background:linear-gradient(145deg,#49452d,#22271b)}
+.theatreFlags{font:28px/1.2 system-ui,sans-serif;letter-spacing:2px;min-height:35px}
+.theatreCard>b{font:900 17px/1.1 Impact,sans-serif;letter-spacing:.5px}
+.theatreCard>small{color:#d2c69f;font-size:10px}
+.theatreDesc{font-size:10px;line-height:1.35;color:#bcb9a6}
+.theatreCard em{margin-top:auto;font:800 8px/1.3 system-ui,sans-serif;letter-spacing:1px;color:#dfc36e;font-style:normal}
+.theatreCard.planned{opacity:.85}
+.campaignPending{padding:20px;border:1px solid #6d6846;background:linear-gradient(120deg,#343a2a,#171b14)}
+.campaignPending h3{font:900 23px Impact,sans-serif;letter-spacing:1px;color:#e1c675}
+.campaignPending p{line-height:1.55;color:#d4d0bd}
+.campaignPending small{display:block;margin-top:12px;color:#b0a98e;line-height:1.5}
+@media(max-width:520px){.theatreGrid{gap:6px}.theatreCard{min-height:132px;padding:9px}.theatreCard>b{font-size:15px}.theatreFlags{font-size:24px}.theatreChooserHead{display:block}.theatreChooserHead small{display:block;margin-top:5px}}
+
+.campaignFactionPicker{margin:12px 0;padding:14px;background:linear-gradient(145deg,#22291e,#13170f);border:1px solid #6a6749}
+.campaignFactionPicker h3{font:900 17px Impact,sans-serif;letter-spacing:1px;color:#e5c975}
+.campaignFactionPicker>p{font-size:11px;color:#c2bea9;margin:5px 0 10px}
+.campaignFactionGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.campaignFaction{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:120px;text-align:left;padding:12px;background:#252c20;border:1px solid #565b42}
+.campaignFaction.selected{border-color:#e2c16c;box-shadow:inset 0 0 0 1px #e2c16c;background:#3a3a27}
+.campaignFaction strong{font:30px/1.2 system-ui,sans-serif}.campaignFaction b{font:900 15px Impact,sans-serif;letter-spacing:.5px}.campaignFaction small{font-size:10px;line-height:1.4;color:#c3bea8}
+@media(max-width:520px){.campaignFactionGrid{grid-template-columns:1fr}.campaignFaction{min-height:90px}}
+
+/* v0.11.0 · Separate Barracks, Remembrance Hall and campaign map filters */
+.manualLink{display:block;margin:4px auto 0;padding:8px 12px;background:transparent;border:1px solid #5c604b;color:#bdb89f;font-size:10px;letter-spacing:1px}
+.barracksFooterNote{margin:0 0 14px;padding:10px 12px;background:#171d17;border-left:3px solid #a18c52;color:#bdb89f;font-size:11px;line-height:1.5}
+.mapFilters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
+.mapFilter{padding:7px 9px;background:#1d231b;border:1px solid #555943;color:#c8c1a5;font-size:9px;font-weight:900;letter-spacing:.8px}
+.mapFilter.on{border-color:var(--amber);background:#3a3523;color:#f0d58a}
+.campaignFactionRoster{display:block!important;margin-top:5px;padding-top:5px;border-top:1px solid #ffffff1a;color:#d4c28c!important;font-size:9px!important;line-height:1.4}
+.remembranceStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 22px}
+.remembranceStat{padding:12px;background:linear-gradient(145deg,#292f25,#151a15);border:1px solid #706747;display:grid;gap:5px}
+.remembranceStat b{font:900 25px Impact,sans-serif;color:#e3c56d}
+.remembranceStat small{font-size:9px;letter-spacing:1px;color:#b8b097}
+.remembranceSection{margin:22px 0;padding-top:14px;border-top:1px solid #a18c5266}
+.remembranceSection h2{margin:0 0 5px;font:900 18px Impact,sans-serif;letter-spacing:1.4px;color:#dfc16f}
+.remembranceSection>p{margin:0 0 12px;color:#aaa78e;font-size:11px;line-height:1.5}
+.remembranceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.remembranceCard{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;background:#171d17;border:1px solid #5c604b}
+.remembranceCard.fallen{border-color:#8b5948;background:linear-gradient(120deg,#2c211e,#171816)}
+.remembranceCard.mvp{border-color:#a18c52;background:linear-gradient(120deg,#34301f,#171816)}
+.remembrancePortrait{flex:none;width:82px;height:52px;object-fit:contain;background:#0c100d;border:1px solid #ffffff18}
+.remembranceCard>div{display:grid;gap:4px;min-width:0}
+.remembranceCard b{color:#e8d9ad;font-size:13px;overflow-wrap:anywhere}
+.remembranceCard small{color:#b8b097;font-size:9px;line-height:1.4}
+.remembranceCard p{margin:0;color:#d1c7a8;font-size:10px}
+.remembranceEmpty{padding:12px;background:#141914;border:1px dashed #5c604b;color:#aaa78e;font-size:11px}
+@media(max-width:650px){.remembranceStats{grid-template-columns:repeat(2,minmax(0,1fr))}.remembranceGrid{grid-template-columns:1fr}.remembranceCard{padding:8px}.remembrancePortrait{width:70px;height:48px}}
+/* v0.11.1 — qualitative soldier condition, never numerical HP. */
+.soldierCondition{font-size:9px;font-weight:800;letter-spacing:.06em;padding:2px 4px;border:1px solid #625b43;background:#171a13;color:#bfc8a4;white-space:nowrap}
+.soldierCondition.wounded{color:#e0b34d;border-color:#8b6c31}
+.soldierCondition.critical{color:#e17b69;border-color:#8b4038}
+/* v0.10.10 · Armory / Hero Remembrance separation and unit-type award marks */
+.unitTypeMark{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-right:5px;border:1px solid #b79a56;border-radius:3px;color:#e3b94f;font-size:14px;vertical-align:middle;background:#171910}
+.fallenEntry{border-left:3px solid #a45b4b;background:linear-gradient(90deg,#6b2e2826,transparent)}
+#heroRemembranceScreen .serviceArchive{margin:16px 0}
+#heroRemembranceScreen .mvpCard{border-color:#a58b4e}
+/* v0.10.10 · Armory economy and force configuration */
+.armoryEconomy{padding:12px;background:#171910;border:1px solid #a58b4e;margin:10px 0}.armoryEconomy b,.armoryEconomy small{display:block}.armoryEconomy b{color:#e3b94f;font-size:18px}.armoryEconomy small{color:var(--dim);margin-top:5px}.armoryFaction,.assignmentGrid,.loadoutGrid,.armoryGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin:10px 0}.armoryItem{display:grid;gap:5px;padding:9px;background:#ffffff0a;border:1px solid #77745a55}.armoryItem small{color:var(--dim)}.armoryItem button{font-size:10px}.assignmentChoice,.loadoutChoice{display:flex;flex-direction:column;gap:5px;text-align:left;padding:9px}.assignmentChoice small,.loadoutChoice small{color:var(--dim)}.loadoutChoice.on{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}.armoryFaction button.on{border-color:var(--amber)}

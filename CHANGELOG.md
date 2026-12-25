@@ -1,3 +1,18 @@
+## v0.11.4 — Faction identity and release preparation
+- Fixed missing soldier and unit-card sprite palettes for Israel, Palestinian Forces, Iran and the United States.
+- Simplified the Custom Battle “Build the Matchup” nation choices to show only each nation's flag emoji and full name; unit roster details and abbreviations are no longer shown there.
+- Retained the separate campaign faction roster information used by the Israel–Palestine and Iran–USA campaign selector.
+- Updated the visible build version and asset cache keys to v0.11.4.
+
+## v0.10.8 — Audio hooks and campaign expansion foundation
+- Added a flag-led theatre selector for Taiwan, Israel–Palestine, Iran–USA and Ukraine; unsupported theatres are clearly marked as in development rather than launching placeholder battles.
+- Expanded Taiwan — Island Shield to five stages with separate map presets for Taoyuan Airport, Taipei City, 淡水, Hong Kong and Tiananmen Square; campaign map selection now reads each stage's mapId instead of relying only on the old campaign-level hardcoded map list.
+- Added local Pixabay sample hooks for artillery support and wounded-soldier groans; procedural audio remains the fallback until the MP3 files are added.
+- Kept ambientgunfire as the primary recorded battlefield ambience source.
+- Reduced battle-map thumbnail height and tightened the responsive map picker grid.
+- Updated the visible build label to v0.10.8.
+- Added the regional campaign, faction identity, progression and supply design specification. The new campaigns are not yet playable; runtime campaign and faction support remains follow-up work.
+
 # IRON LINE — Development changelog
 
 ## v0.10.2 — Campaign and gameplay stability repair
@@ -34,3 +49,15 @@
 - The language observer uses phrase substitution; a future pass should migrate game strings to stable translation keys.
 - Graphics remain procedural Canvas sprites, not hand-authored sprite sheets.
 - Browser and iPhone gameplay testing is still required.
+
+
+## v0.10.9 — Regional campaigns and factions
+- Add playable five-stage Israel–Palestine campaign with historical-context notes and fictionalised Gaza composite scenarios.
+- Add playable five-stage Iran–USA alternate-history campaign for a fictional 2026 setting.
+- Add selectable Israeli / Palestinian and Iranian / United States campaign perspectives.
+- Add distinct faction squad compositions, support options, vehicle availability and supply-cost modifiers.
+- Add ten campaign-specific map presets and route each stage through its data-defined `mapId`.
+- Extend campaign data validation and independent campaign saves; update visible build identifier to v0.10.9.
+- Reuse the existing bundled Proton particle engine rather than adding a second particle dependency.
+
+Validation: JavaScript syntax and campaign JSON parse passed; both campaigns contain five stages; all ten stage map IDs resolve to map presets. Browser playtest and deployment are still pending.

@@ -1,6 +1,7 @@
 /* IRON LINE squad tactics v1 — individual soldier status, ammunition and fire discipline. */
 (() => {
   "use strict";
+  const L = (en,zh) => uiText(en,zh);
 
   const AMMO = {
     rifle:[30,90,2.4], lmg:[100,300,3.2], pkm:[100,300,3.2], m2:[100,300,3.8],
@@ -10,12 +11,16 @@
     cannon:[8,24,4.5], tos:[1,3,6.0]
   };
   const profiles = (weapon) => AMMO[weapon] || [30,90,3];
-  const isPlayerInfantry = (u) => !!(G && u && u.p === G.me && !u.K?.armor);
+  const isInfantry = (u) => !!(G && u && !u.K?.armor);
+  const isPlayerInfantry = (u) => !!(isInfantry(u) && u.p === G.me);
 
   function ensureAmmo(m, weapon) {
     if (!m.ammoState) {
       const [mag,reserve] = profiles(weapon);
-      m.ammoState = { weapon, loaded:mag, reserve, reload:0, capacity:mag };
+      m.ammoState = { weapon, loaded:mag, reserve:Infinity, reload:0, capacity:mag };
+    } else {
+      // Magazines stay finite; reserve ammunition is replenished indefinitely.
+      m.ammoState.reserve = Infinity;
     }
     return m.ammoState;
   }
@@ -31,21 +36,17 @@
   // Keep the existing combat resolver; add per-soldier ammunition and squad fire discipline.
   const originalShoot = shoot;
   shoot = function(u,m,wi,wname,dt) {
-    if (!isPlayerInfantry(u)) return originalShoot(u,m,wi,wname,dt);
+    if (!isInfantry(u)) return originalShoot(u,m,wi,wname,dt);
     if (u.fire === "hold") return false;
 
     const state = ensureAmmo(m,wname);
     if (state.reload > 0) {
       state.reload = Math.max(0,state.reload-dt);
-      if (state.reload === 0 && state.reserve > 0) {
-        const refill = Math.min(state.capacity,state.reserve);
-        state.loaded = refill;
-        state.reserve -= refill;
-      }
+      if (state.reload === 0) state.loaded = state.capacity;
       return false;
     }
     if (state.loaded <= 0) {
-      if (state.reserve <= 0) return false;
+
       state.reload = profiles(wname)[2] * (u.cover ? 0.85 : 1.25);
       return false;
     }
@@ -75,6 +76,7 @@
   document.body.appendChild(card);
 
   let lastSignature = "";
+  let collapsed = false;
   function makeButton(parent,label,active,action) {
     const b = document.createElement("button");
     b.type = "button";
@@ -106,7 +108,7 @@
         team:m.fireteam||"alpha", traits:m.traits||{}
       };
     });
-    const signature = JSON.stringify([u.id,u.stance,u.fire,roster,u.teamAI?.mode,u.teamAI?.movingTeam,u.rescueTask,members]);
+    const signature = JSON.stringify([u.id,u.stance,u.fire,roster,u.teamAI?.mode,u.rescueTask,members,collapsed]);
     if (signature === lastSignature) return;
     lastSignature = signature;
     card.replaceChildren();
@@ -116,10 +118,15 @@
     title.textContent = "SQUAD STATUS";
     const strength = document.createElement("span");
     strength.textContent = u.rescueTask ? L("RESCUE IN PROGRESS","救援行動中") : u.m.length+" / "+roster+" PERSONNEL";
-    header.append(title,strength); card.appendChild(header);
+    const toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "squadCollapse";
+    toggle.textContent = collapsed ? "+" : "−";
+    toggle.setAttribute("aria-label",collapsed ? "Expand squad status" : "Collapse squad status");
+    toggle.onclick = () => { collapsed = !collapsed; lastSignature = ""; render(); };
+    header.append(title,strength,toggle); card.appendChild(header);
 
     const men = document.createElement("div");
-    men.className = "squadMembers";
+    men.className = "squadMembers"; men.hidden = collapsed;
     members.forEach((m,i) => {
       const item = document.createElement("article");
       item.className = "squadMember";
@@ -136,7 +143,7 @@
       const detail = document.createElement("small");
       detail.textContent = m.pin>=55 ? "PINNED · "+m.pose.toUpperCase()
         : m.reload>0 ? "RELOADING · "+m.pose.toUpperCase()
-        : m.pose.toUpperCase()+" · "+m.loaded+" / "+m.reserve+" RDS";
+        : m.pose.toUpperCase()+" · "+m.loaded+" / "+(Number.isFinite(m.reserve)?m.reserve:"∞")+" RDS";
       const trait = document.createElement("small"); trait.className="squadTraits";
       trait.textContent = L("REACTION ","反應 ")+Math.round((m.traits.reaction||1)*100)+" · "+L("DISCIPLINE ","紀律 ")+Math.round((m.traits.discipline||1)*100)+" · "+L("MORALE ","士氣 ")+Math.round((m.traits.morale||1)*100);
       item.append(top,bar,team,detail,trait); men.appendChild(item);
@@ -152,7 +159,7 @@
     const fireRow = document.createElement("div"); fireRow.className="squadControlRow";
     [["free","FIRE AT WILL"],["hold","HOLD FIRE"]]
       .forEach(([key,label])=>makeButton(fireRow,label,u.fire===key,()=>{u.fire=key}));
-    controls.append(postureLabel,postureRow,fireLabel,fireRow);
+    controls.append(postureLabel,postureRow,fireLabel,fireRow); controls.hidden = collapsed;
     card.appendChild(controls);
   }
 

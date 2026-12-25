@@ -1465,5 +1465,19 @@ const baseStepForNational=step;
 step=function(dt){baseStepForNational(dt);updateNationalStructures(dt)};
 const baseRenderForNational=render;
 render=function(){baseRenderForNational();drawNationalStructures()};
+const baseRenderArmoryForDoctrine=renderArmory;
+renderArmory=function(){
+ baseRenderArmoryForDoctrine();
+ const root=$("armoryStore");if(!root)return;
+ const d=window.IRON_LINE_DATA?.nationalDoctrine?.factions?.[armoryFaction],n=NATIONAL_DOCTRINE[armoryFaction];
+ const card=document.createElement("section");card.className="armoryEconomy";
+ const title=document.createElement("b");title.textContent=(d?.name||SIDES[armoryFaction]?.name||armoryFaction)+" · NATIONAL DOCTRINE";
+ const feature=document.createElement("small");feature.textContent="FEATURE UNIT · "+(d?.featureUnit||"National specialist roster");
+ const weapons=document.createElement("small");weapons.textContent="SIGNATURE WEAPONS · "+(d?.signatureWeapons||[]).join(" · ");
+ const structure=document.createElement("small");structure.textContent="FIELD STRUCTURE · "+(d?.structure?.name||n?.structureName||"Field works")+" · "+(d?.structure?.effect||"Unique faction infrastructure");
+ const support=document.createElement("small");support.textContent="UNIQUE SUPPORT · "+(d?.support||"Faction-specific fire support");
+ card.append(title,feature,weapons,structure,support);
+ const heading=root.querySelector("h2");if(heading)root.insertBefore(card,heading);
+};
 
 showScreen("landing");requestAnimationFrame(loop);

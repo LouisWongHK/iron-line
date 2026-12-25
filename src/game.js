@@ -730,7 +730,7 @@ function panel(){const el=$("sel");if(!G)return;const u=G.U.find(u=>u.id===G.sel
   btn(uiText("⛏ Dig","⛏ 挖掘"),()=>{startDig(u);if(G.camp&&G.deploy)instantWork(u);panel()},!!u.dig,!!u.cover);
   if(u.k==="eng")btn(uiText("✸ Mines ","✸ 地雷 ")+u.mines,()=>{startMines(u);if(G.camp&&G.deploy)instantWork(u);panel()},!!u.lay,!u.mines);
   btn(uiText("» Charge","» 衝鋒"),()=>{u.charge=!u.charge;if(u.charge)advance(u);else panel()},u.charge);
-  if(u.k==="rpg"){const ammo=document.createElement("small"),thermo=P.key==="ru"||P.key==="cn";ammo.textContent=thermo?uiText("FIXED AMMO · THERMOBARIC · ANTI-INFANTRY","固定彈藥 · 溫壓彈 · 反步兵"):uiText("FIXED AMMO · ANTI-ARMOUR","固定彈藥 · 反裝甲");acts.appendChild(ammo)}
+  if(u.k==="rpg"){const ammo=document.createElement("small"),thermo=P.key==="ru"||P.key==="cn";ammo.textContent=thermo?uiText("FIXED AMMO · THERMOBARIC · ANTI-INFANTRY","固定彈藥 · 溫壓彈 · 反步兵"):uiText("FIXED AMMO · ANTI-ARMOUR","固定彈藥 · 反裝甲");a.appendChild(ammo)}
   const nearbyEnemy=G.U.some(o=>o.p!==u.p&&o.lane===u.lane&&o.m.some(m=>m.hp>0&&Math.abs(m.x-u.x)<=17));
   btn(uiText("✹ FRAG GRENADE","✹ 破片手榴彈"),()=>throwFrag(u),false,!nearbyEnemy||(u.fragCd||0)>0);
   btn(uiText("▧ SMOKE GRENADE","▧ 煙霧彈"),()=>throwSmoke(u),false,(u.smokeCd||0)>0);

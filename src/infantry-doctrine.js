@@ -152,16 +152,16 @@
     },
     us: {
       rifle:["Rifle squad · M4A1",[
-        ...riflemen("m4a1","m4","M4A1 rifleman",6),member("m249","m2","M249 automatic rifleman"),
+        ...riflemen("m4a1","m4","M4A1 rifleman",6),member("m249","lmg","M249 automatic rifleman"),
         member("gl","gp","M320 grenadier"),member("at4","at4","AT4 operator")
       ]],
       assault:["Assault squad · M27",[
-        ...riflemen("m27","m4","M27 IAR rifleman",4),member("m249","m2","M249 gunner"),
+        ...riflemen("m27","m4","M27 IAR rifleman",4),member("m249","lmg","M249 gunner"),
         member("gl","gp","M320 grenadier"),member("at4","at4","AT4 operator")
       ]],
       sf:["Special Forces · HK416 team",[
         member("hk416","m4","HK416 operator"),member("hk416","m4","HK416 operator"),
-        member("dmr","dmr","M110 marksman"),member("m249","m2","M249 gunner"),
+        member("dmr","dmr","M110 marksman"),member("m249","lmg","M249 gunner"),
         member("gl","gp","M320 grenadier"),member("javelin","javelin","Javelin operator"),
         medic("hk416","m4","Combat medic")
       ]]

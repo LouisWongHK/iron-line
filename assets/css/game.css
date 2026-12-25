@@ -436,3 +436,6 @@ button{min-height:38px}
 .fallenEntry{border-left:3px solid #a45b4b;background:linear-gradient(90deg,#6b2e2826,transparent)}
 #heroRemembranceScreen .serviceArchive{margin:16px 0}
 #heroRemembranceScreen .mvpCard{border-color:#a58b4e}
+
+/* v0.10.10 · Armory economy and force configuration */
+.armoryEconomy{padding:12px;background:#171910;border:1px solid #a58b4e;margin:10px 0}.armoryEconomy b,.armoryEconomy small{display:block}.armoryEconomy b{color:#e3b94f;font-size:18px}.armoryEconomy small{color:var(--dim);margin-top:5px}.armoryFaction,.assignmentGrid,.loadoutGrid,.armoryGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin:10px 0}.armoryItem{display:grid;gap:5px;padding:9px;background:#ffffff0a;border:1px solid #77745a55}.armoryItem small{color:var(--dim)}.armoryItem button{font-size:10px}.assignmentChoice,.loadoutChoice{display:flex;flex-direction:column;gap:5px;text-align:left;padding:9px}.assignmentChoice small,.loadoutChoice small{color:var(--dim)}.loadoutChoice.on{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}.armoryFaction button.on{border-color:var(--amber)}

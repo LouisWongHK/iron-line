@@ -597,3 +597,13 @@ button{min-height:38px}
 
 /* v0.16.2: Conquest strategic map must use the full desktop content width. */
 #conquestScreen>div{max-width:1480px}
+
+/* v0.18.0 deployment UX */
+.card.on{border:2px solid #f2d477!important;box-shadow:0 0 0 2px #f2d47755,0 0 16px #f2d477aa,inset 0 0 10px #f2d47733;filter:none!important;transform:translateY(-2px)}
+.card{touch-action:manipulation}
+@media(pointer:coarse){.card{flex-basis:68px;min-width:68px;min-height:76px}.cards{gap:6px;scrollbar-width:thin}#sel .acts button,.cmBtn{min-height:44px}}
+
+#saveStatus{display:inline-block;margin-left:6px;padding:3px 6px;border:1px solid #7d8c60;border-radius:3px;color:#c7df9d;background:#182015;font:800 9px/1.2 system-ui,sans-serif;letter-spacing:.7px;vertical-align:middle}
+#saveStatus[data-state="error"]{color:#ffb0a0;border-color:#a84b3d;background:#2b1714}
+#saveStatus[data-state="ready"]{color:#d9c58b;border-color:#88774a}
+.saveStamp{margin:12px 0;padding:8px;border:1px solid #80965b;background:#26331d;color:#d9e9b8;font:800 11px system-ui,sans-serif;letter-spacing:1px;text-align:center}

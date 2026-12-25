@@ -68,4 +68,30 @@ assert.match(html, /src\/trench-command\.js\?v=0\.17\.0/,
 assert.match(html, /trench-command\.css\?v=0\.17\.0/,
   "The trench command stylesheet must load");
 
-console.log("IRON LINE smoke checks passed (27 assertions).");
+
+assert.match(game, /drawDeploymentGuides\(\)/,
+  "Selected deployment cards must show valid battlefield lanes and cover positions");
+assert.match(game, /deploymentFailureReason\(k,wx,wy,p\)/,
+  "Rejected deployment must explain the reason");
+assert.match(game, /e\.key==="Escape"&&G\.armed\?\.\[G\.me\]/,
+  "Escape must cancel a selected deployment card");
+assert.match(game, /addEventListener\("contextmenu"/,
+  "Right-click must cancel deployment without placing a unit");
+assert.match(gameCss, /\.card\.on\{border:2px solid/,
+  "Selected deployment cards must have a prominent visual state");
+
+
+assert.match(game, /s\.textContent="SAVED"/,
+  "Successful local saves must expose a visible saved status");
+assert.match(game, /s\.textContent="SAVE FAILED"/,
+  "Failed local saves must expose a visible error status");
+assert.match(game, /AUTO-SAVED · LOCAL RECORD UPDATED/,
+  "Battle results must confirm the mission autosave");
+assert.match(game, /AUTO-SAVED · CAMPAIGN PROGRESS UPDATED/,
+  "Campaign results must confirm campaign autosave");
+assert.match(html, /id="saveStatus"/,
+  "The HUD must include a visible local save indicator");
+assert.match(gameCss, /#saveStatus\[data-state="error"\]/,
+  "Save failures must have a distinct visible state");
+
+console.log("IRON LINE smoke checks passed (38 assertions).");

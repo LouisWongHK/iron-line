@@ -520,3 +520,77 @@ button{min-height:38px}
 /* Campaign weather readout */
 #cbar .campaignWeather{align-self:center;display:inline-flex;align-items:center;padding:6px 9px;border:1px solid #8d9a9b66;border-radius:3px;background:#111a;color:#d4dedb;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 @media(max-width:560px){#cbar .campaignWeather{font-size:9px;padding:5px 7px}}
+
+
+/* v0.15.0 · Conquest strategic layer */
+.conquestTile{border-color:#8e7846!important;background:linear-gradient(135deg,#252a23,#171b18)!important}
+.conquestTile em{color:#d8bd75!important}
+.conquestScreen{overflow-y:auto;padding:clamp(16px,3vw,34px);background:radial-gradient(ellipse at 50% 0,#293129 0,#171b18 62%);color:#e6e1d4}
+.conquestHeader{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;max-width:1480px;margin:0 auto 18px}
+.conquestHeader h1{font-size:clamp(28px,4vw,48px);letter-spacing:.08em;margin:5px 0}
+.conquestHeader h1 span{color:#d8bd75}
+.conquestHeader p{max-width:760px;color:#aeb4a7;margin:8px 0}
+.conquestHeaderActions{display:flex;gap:8px;flex-wrap:wrap}
+.conquestBrief,.conquestControls,.conquestStats,.conquestLayout,.conquestRules{max-width:1480px;margin:0 auto 14px}
+.conquestBrief{border:1px solid #665a3d;background:#28291f;padding:13px 16px;display:grid;gap:5px}
+.conquestBrief b{color:#e4c779;letter-spacing:.14em;font-size:12px}
+.conquestBrief span,.conquestBrief p{color:#b8b8a8;font-size:12px;margin:0}
+.conquestControls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:12px;background:#20251f;border:1px solid #3c4538}
+.conquestControls label{display:grid;gap:5px;color:#aeb4a7;font-size:10px;letter-spacing:.12em}
+.conquestControls select{min-width:170px;background:#111713;color:#eee;border:1px solid #56614d;padding:9px;border-radius:3px}
+.conquestFactionLine{margin-left:auto;color:#d8bd75;font-size:12px;font-weight:700}
+.conquestStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.conquestStats>div{background:#242a23;border:1px solid #424b3d;padding:10px 12px;display:grid;gap:4px}
+.conquestStats small{font-size:9px;color:#a4ab9b;letter-spacing:.12em}
+.conquestStats b{font-size:20px;color:#e6d39a;font-variant-numeric:tabular-nums}
+.conquestLayout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.8fr);gap:12px;align-items:start}
+.conquestMapPanel,.conquestSidePanel{background:#20251f;border:1px solid #414a3b;padding:13px;min-width:0}
+.conquestSectionHead{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #424a3d;padding-bottom:10px;margin-bottom:12px}
+.conquestSectionHead span{font-size:11px;font-weight:800;letter-spacing:.14em;color:#dfc77d}
+.conquestSectionHead small{font-size:10px;color:#9da595;text-align:right}
+.conquestBoard{position:relative;display:grid;grid-template-columns:repeat(6,minmax(72px,1fr));grid-template-rows:repeat(3,105px);gap:7px;min-width:540px;padding:8px}
+.conquestLinks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.conquestLinks line{stroke:#56604e;stroke-width:2;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}
+.conquestLinks line.ownedLink{stroke:#c2a65d;stroke-width:3;stroke-dasharray:none}
+#conquestMap{overflow-x:auto;scrollbar-color:#7e704c #1a201b}
+.conquestSector{z-index:1;align-self:center;justify-self:center;width:100%;min-height:78px;max-width:116px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#30382e;border:1px solid #59634f;color:#d9dfd0;border-radius:3px;cursor:pointer;box-shadow:0 3px 8px #0005}
+.conquestSector:disabled{cursor:default;opacity:.72}
+.conquestSector b{font-size:10px;line-height:1.1;text-align:center}
+.conquestSector small{font-size:8px;color:#aab19f;text-transform:uppercase}
+.conquestSector em{font-style:normal;font-size:7px;letter-spacing:.08em;color:#aeb5a4}
+.conquestSector .sectorIcon{font-size:17px;line-height:18px;color:#c5b77c}
+.conquestSector.player{background:#344333;border-color:#8c9b68}
+.conquestSector.enemy{background:#492e2b;border-color:#a35d50}
+.conquestSector.neutral{background:#343b3d;border-color:#647174}
+.conquestSector.available{border:2px solid #e1c36f;box-shadow:0 0 0 2px #d7b95b25,0 4px 12px #0008}
+.conquestSector.headquarters{min-height:90px}
+.conquestSector.enemy-hq{background:#572d28;border-color:#d27a59}
+.conquestLegend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 5px 2px;color:#aeb5a4;font-size:9px;letter-spacing:.1em}
+.conquestLegend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:#6e8b61}
+.conquestLegend .neutralDot:before{background:#7b898b}.conquestLegend .enemyDot:before{background:#b45c4e}.conquestLegend .availableDot:before{background:#e0c16a}
+.conquestTarget{min-height:180px;background:#171d18;border:1px solid #394336;padding:12px}
+.conquestTarget>p{color:#9fa99a;font-size:12px;line-height:1.6}
+.targetTop{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.targetTop small,.targetDetails small{color:#9ca58f;font-size:9px;letter-spacing:.12em}
+.targetTop h2{font-size:19px;margin:5px 0;color:#e6dfc9}
+.targetTop p{font-size:10px;color:#9da797;margin:0;text-transform:uppercase}
+.targetReward{white-space:nowrap;color:#e4c779;font-size:13px;font-weight:800}
+.targetDetails{display:grid;gap:10px;margin-top:14px}
+.targetDetails>div{border-top:1px solid #303a30;padding-top:8px;display:grid;gap:3px}
+.targetDetails b{font-size:12px;color:#d8dece}
+.targetDetails p{font-size:10px;color:#939d8d;margin:0}
+.conquestSelected{font-size:9px;letter-spacing:.12em;color:#c8b779;padding:11px 2px}
+.conquestAttack{width:100%;margin:0 0 8px}
+.conquestAttack:disabled,.conquestRebuild:disabled{opacity:.4;cursor:not-allowed}
+.conquestRebuild{width:100%;padding:10px;background:#2b3429;border:1px solid #69724f;color:#d9d2b5;font-size:10px;letter-spacing:.08em}
+.conquestOutcome{padding:10px 0;color:#d9c47c;font-size:11px;line-height:1.5}
+.conquestLogWrap{border-top:1px solid #3d4738;padding-top:10px;margin-top:8px}
+.conquestLogWrap>b{font-size:9px;letter-spacing:.14em;color:#d1bd7a}
+.conquestLog{max-height:150px;overflow:auto}
+.conquestLog p{font-size:10px;color:#aab2a2;line-height:1.4;margin:7px 0}
+.conquestRules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-bottom:25px}
+.conquestRules>div{background:#222820;border:1px solid #3c4637;padding:12px}
+.conquestRules b{font-size:10px;color:#d7c17b;letter-spacing:.12em}
+.conquestRules p{font-size:11px;line-height:1.5;color:#aab2a2;margin:6px 0 0}
+@media(max-width:900px){.conquestLayout{grid-template-columns:1fr}.conquestHeader{display:block}.conquestHeaderActions{margin-top:12px}.conquestRules{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.conquestStats{grid-template-columns:repeat(2,minmax(0,1fr))}.conquestStats>div:last-child{grid-column:span 2}.conquestRules{grid-template-columns:1fr}.conquestFactionLine{width:100%;margin:4px 0}.conquestHeader h1{font-size:29px}.conquestHeaderActions button{font-size:9px;padding:8px}.conquestMapPanel,.conquestSidePanel{padding:9px}}

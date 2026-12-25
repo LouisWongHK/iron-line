@@ -15,7 +15,7 @@
       },
       "signatureWeapons": [
         "AK-74",
-        "Stugna-P",
+        "Stugna-P (specialist ATGM team)",
         "RPK-74"
       ],
       "featureUnit": "Baba Yaga heavy UAV crew",
@@ -52,8 +52,8 @@
       },
       "signatureWeapons": [
         "AK-12",
-        "Kornet",
-        "PKM"
+        "Kornet (specialist ATGM team)",
+        "PKP"
       ],
       "featureUnit": "TOS-1A support vehicle",
       "structure": {
@@ -90,7 +90,7 @@
       },
       "signatureWeapons": [
         "T91",
-        "Kestrel",
+        "Kestrel (specialist anti-tank rocket team)",
         "T75"
       ],
       "featureUnit": "Coastal defence squad",
@@ -128,7 +128,8 @@
       },
       "signatureWeapons": [
         "QBZ-191",
-        "HJ-12",
+        "HJ-12 (specialist ATGM team)",
+        "PF-89 (specialist two-launcher rocket team)",
         "QJY-201"
       ],
       "featureUnit": "Amphibious infantry",
@@ -166,7 +167,7 @@
       },
       "signatureWeapons": [
         "Tavor",
-        "SPIKE",
+        "SPIKE (specialist ATGM team)",
         "Negev"
       ],
       "featureUnit": "Reconnaissance pair",
@@ -206,7 +207,7 @@
       "signatureWeapons": [
         "AK-pattern rifle",
         "RPG family",
-        "Kornet"
+        "Kornet (guided support team)"
       ],
       "featureUnit": "Observer pair",
       "structure": {
@@ -244,7 +245,7 @@
       },
       "signatureWeapons": [
         "Khaybar family",
-        "Dehlavieh",
+        "Dehlavieh (specialist ATGM team)",
         "Shahed family"
       ],
       "featureUnit": "Uncrewed systems team",
@@ -284,7 +285,7 @@
       },
       "signatureWeapons": [
         "M4A1",
-        "Javelin",
+        "Javelin (specialist ATGM team)",
         "M240"
       ],
       "featureUnit": "Mechanised infantry squad",

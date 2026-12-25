@@ -343,3 +343,13 @@ button{min-height:38px}
  .squadMember{padding:4px}
  .squadControlRow button{min-height:32px;font-size:9px}
 }
+
+/* National fire-team tactics v1 */
+#squadTactics{max-height:46vh}
+.squadMemberTeam{color:#e6c86f!important;font-weight:800;letter-spacing:.08em}
+.squadTraits{color:#9eb0a0!important;font-size:8px!important}
+@media(max-width:620px){
+ #squadTactics{max-height:43vh}
+ .squadMembers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .squadMemberTeam,.squadTraits{font-size:8px!important}
+}

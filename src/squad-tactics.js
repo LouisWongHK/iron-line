@@ -115,9 +115,10 @@
     const title = document.createElement("strong");
     title.textContent = "SQUAD STATUS";
     const strength = document.createElement("span");
-    const alphaCount=u.m.filter(m=>m.fireteam==="alpha"||m.fireteam==="hq").length;
+    const alphaCount=u.m.filter(m=>m.fireteam==="alpha").length;
     const bravoCount=u.m.filter(m=>m.fireteam==="bravo").length;
-    strength.textContent = u.rescueTask ? L("RESCUE IN PROGRESS","救援行動中") : u.m.length+" / "+roster+" · A "+alphaCount+" / B "+bravoCount;
+    const hqCount=u.m.filter(m=>m.fireteam==="hq").length;
+    strength.textContent = u.rescueTask ? L("RESCUE IN PROGRESS","救援行動中") : u.m.length+" / "+roster+" · A "+alphaCount+(hqCount?" / HQ "+hqCount:"")+" / B "+bravoCount;
     header.append(title,strength); card.appendChild(header);
 
     const men = document.createElement("div");
@@ -134,7 +135,7 @@
       fill.className=m.hp/m.max>.6?"healthy":m.hp/m.max>.3?"wounded":"critical";
       bar.appendChild(fill);
       const team = document.createElement("small"); team.className="squadMemberTeam";
-      team.textContent = (m.team==="hq"?L("SQUAD HQ","班部"):m.team==="alpha"?"ALPHA":"BRAVO")+(m.team==="hq"?"":" TEAM")+(m.traits.experience>=2?" · VETERAN":"");
+      team.textContent = (m.team==="hq"?L("SQUAD HQ","班部"):m.team==="alpha"?"ALPHA":"BRAVO")+(m.team==="hq"?"":" TEAM")+(m.fireteamLeader?" · TL":"")+(m.traits.experience>=2?" · VETERAN":"");
       const detail = document.createElement("small");
       detail.textContent = m.pin>=55 ? "PINNED · "+m.pose.toUpperCase()
         : m.reload>0 ? "RELOADING · "+m.pose.toUpperCase()

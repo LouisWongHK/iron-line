@@ -360,3 +360,40 @@ button{min-height:38px}
 #squadTactics [hidden]{display:none!important}
 @media(max-width:620px){#squadTactics{top:auto;bottom:calc(154px + env(safe-area-inset-bottom));max-height:28vh;width:min(330px,calc(100vw - 12px));right:6px;padding:6px}#squadTactics header{min-height:28px}.squadMembers{max-height:19vh;overflow:auto}}
 @media(orientation:landscape) and (max-height:520px){#squadTactics{top:48px;bottom:auto;right:6px;max-height:38vh;width:min(300px,42vw)}#squadTactics .squadMembers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Mobile repair: keep the deployment command bar above the bottom unit dock. */
+@media(max-width:620px) and (orientation:portrait){
+  #cbar{top:auto;bottom:calc(178px + env(safe-area-inset-bottom));left:6px;right:6px;max-height:22vh;overflow:auto;align-content:flex-end}
+  #cbar button{flex:1 1 82px;min-width:0;min-height:34px;padding:6px 5px;font-size:10px}
+  body:has(#hud[style*="display: block"]) .languageToggle{display:none}
+  #sel{height:88px;min-height:88px}
+  .card{height:62px;flex-basis:56px}
+  .card canvas{height:35px}
+}
+@media(max-width:900px) and (orientation:landscape) and (max-height:520px){
+  #hud .top{top:3px;left:4px;right:4px}
+  .bars{padding:2px 4px;gap:4px}
+  .side{font-size:8px;letter-spacing:.5px}
+  .flag{width:22px;height:15px}
+  #info{margin-top:1px;padding:2px 4px;font-size:9px}
+  #info button{min-height:28px;padding:3px 6px;font-size:10px}
+  #battleIntel,#mini{display:none}
+  #cbar{top:76px;bottom:auto;left:5px;right:5px;gap:4px;flex-wrap:wrap;justify-content:center}
+  #cbar button{min-height:30px;padding:4px 7px;font-size:10px}
+  .dock{height:94px;display:flex;gap:5px;align-items:stretch;padding:3px 4px}
+  .strip{width:39%;max-width:none;margin:0;gap:3px}
+  #supBox{width:48px;padding:2px}
+  #supBox b{font-size:17px}
+  #sel{height:58px;min-height:58px;padding:3px;overflow:auto}
+  #sel .nm{font-size:9px}
+  #sel .wp{font-size:8px}
+  #sel .acts{gap:2px}
+  #sel .acts button{min-height:24px;padding:2px 4px;font-size:8px}
+  #side2{width:44px;gap:2px}
+  #side2 button{min-height:26px;padding:2px;font-size:8px}
+  .cards{flex:1;gap:3px}
+  .card{height:84px;flex:0 0 51px}
+  .card canvas{height:48px}
+  #squadTactics{top:44px;bottom:auto;right:5px;width:min(290px,38vw);max-height:34vh}
+  body:has(#hud[style*="display: block"]) .languageToggle{display:none}
+}

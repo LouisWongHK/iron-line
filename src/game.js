@@ -810,7 +810,7 @@ let selectedCampaignId="kyiv-2022";
 const campaignKey=()=>selectedCampaignId==="taiwan-defence"?"taiwan":"ukraine";
 const campaignSaveKey=()=>selectedCampaignId==="taiwan-defence"?"taiwan":selectedCampaignId==="kyiv-2022"?"ukraine":"campaign:"+selectedCampaignId;
 const selectedCampaignData=()=>{const data=window.IRON_LINE_DATA?.campaigns;return data?[...data.ukraineCampaigns,data.taiwanCampaign].find(x=>x.id===selectedCampaignId)||data.ukraineCampaigns[0]:null;};
-const campSave=()=>{save.campaigns=save.campaigns||{};if(selectedCampaignId==="kyiv-2022"&&!save.campaigns.ukraine&&save.camp)save.campaigns.ukraine=save.camp;const key=campaignSaveKey(),C=save.campaigns[key]||(save.campaigns[key]=fresh());C.units=C.units||{};C.requisition=C.requisition??3;C.roster=C.roster||[];C.history=C.history||[];return C;};
+const campSave=()=>{save.campaigns=save.campaigns||{};if(selectedCampaignId==="kyiv-2022"&&!save.campaigns.ukraine&&save.camp)save.campaigns.ukraine=save.camp;const key=campaignSaveKey(),C=save.campaigns[key]||(save.campaigns[key]=fresh());C.n=C.n??1;C.stars=Array.isArray(C.stars)?C.stars:[0,0,0];C.perks=Array.isArray(C.perks)?C.perks:[];C.bmd=!!C.bmd;C.units=C.units||{};C.requisition=C.requisition??3;C.roster=C.roster||[];C.history=C.history||[];return C;};
 function renderCampaignCatalogue(){
  const root=$("campaignCatalogue");if(!root)return;const data=window.IRON_LINE_DATA?.campaigns;
  if(!data){const errors=window.IRON_LINE_DATA?.errors||[];root.textContent=errors.length?uiText("Campaign data failed to load: "+errors.join(" · "),"戰役資料載入失敗："+errors.join(" · ")):uiText("Loading campaign catalogue…","正在載入戰役資料…");return}

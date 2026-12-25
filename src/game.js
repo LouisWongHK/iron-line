@@ -16,7 +16,7 @@ const MAGAZINES={
  coax:{size:200,reload:5}
 };
 function magazineState(m,wi,wname){
- const spec=MAGAZINES[wname];if(!spec)return null;
+ const spec=wname==="lmg"&&m.s==="rpk"?{size:45,reload:3.4}:MAGAZINES[wname];if(!spec)return null;
  m.magSize=m.magSize||[];m.ammo=m.ammo||[];m.reloadTimer=m.reloadTimer||[];
  if(!Number.isFinite(m.magSize[wi]))m.magSize[wi]=spec.size;
  if(!Number.isFinite(m.ammo[wi]))m.ammo[wi]=spec.size;

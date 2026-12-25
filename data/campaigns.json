@@ -112,7 +112,8 @@
           "id": "hostomel",
           "title": "Hostomel: Contested Airfield",
           "focus": "Defend a critical airfield perimeter amid an airborne assault; teach deployment, reconnaissance and anti-air response.",
-          "historicalNote": "Inspired by the fighting around Antonov Airport; the player-led tactical group and its characters are fictional."
+          "historicalNote": "Inspired by the fighting around Antonov Airport; the player-led tactical group and its characters are fictional.",
+          "casualtyStar": "No more than 12 KIA"
         },
         {
           "id": "irpin-line",

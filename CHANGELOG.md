@@ -1,3 +1,11 @@
+## v0.16.0 — Tactical Warfare & Intelligent AI
+- Restores the merged v0.15.0 Conquest interface and module while retaining the later Armory additions from main.
+- Replaces Local Versus with 2 vs 2: one player and an AI teammate against two independent AI commanders.
+- Adds commander personalities, lane assessment and role-aware reinforcement choices.
+- Adds destructible fieldworks, persistent rubble/crater damage, artillery impact feedback and vehicle damage smoke.
+- Adds finite specialist ammunition and mission-cycle wounded recovery.
+- Adds mission-specific campaign terrain profiles and tactical suppression reactions.
+
 ## v0.13.0 — Individual infantry combat doctrine and national equipment
 - Rebuilt standard, assault and special-forces infantry loadouts across all eight factions, with nation-specific rifles and different LMG, grenade-launcher, RPG / anti-armour and medic roles.
 - Added distinct individual weapon profiles for UAR-15, HK416, M27 and national service rifles. Every soldier's damage continues to derive from that soldier's own weapon profile rather than a squad-wide attack statistic.

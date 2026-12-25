@@ -1,7 +1,7 @@
 # IRON LINE v0.10.0 — 2030 Campaign & Faction Design
 
 ## Scope
-Both the Ukraine and Taiwan campaign theatres are set in a fictional 2030 alternate-history timeline. Ukraine arcs draw inspiration from documented battles in 2022–2025; the Taiwan campaign is entirely hypothetical and is not a prediction. Campaign progression is saved independently for each theatre.
+Ukraine is grounded in the historical 2022–2025 Russo-Ukrainian War; Taiwan is a separate hypothetical 2030 campaign. Campaign progress, rosters and Barracks upgrades are saved independently.
 
 The machine-readable catalogue is in `data/campaigns.json`. It contains five Ukraine campaign arcs, a separate eight-chapter Field School tutorial and a three-stage hypothetical Taiwan campaign. Catalogue entries are not automatically playable: each stage is labelled in the campaign UI according to its runtime status.
 
@@ -15,7 +15,14 @@ The Ukraine arcs cover major phases and battles from 2022–2025:
 
 Stages are fictional tactical composites inspired by real events. Do not invent quotes, personal service records or dialogue and attribute them to historical individuals. The Taiwan campaign is hypothetical fiction, not a prediction or a claim about actual future events.
 
-## 2030 setting and independent campaign progression\n- Ukraine and Taiwan each use a separate persistent campaign save, including roster, upgrades, requisition, history and stage unlocks.\n- Legacy `save.camp` data migrates into the Ukraine campaign save.\n- Taiwan has three playable scenario templates: Coastal Warning, Urban Resilience and Island Countermove. The first two use the capture-point runtime; the final stage uses the clearance runtime.\n- Taiwan campaign forces are ROC vs PLA. All scenarios are fictional.\n\n## Runtime status on this branch
+## Separate campaign timelines and progression
+- Ukraine campaign arcs are set in the historical 2022–2025 Russo-Ukrainian War.
+- Taiwan has a separate hypothetical 2030 campaign; it is not a prediction.
+- Each campaign has an independent persistent save, roster, requisition, history and stage unlocks.
+- Legacy `save.camp` data migrates into the Ukraine campaign save.
+- Taiwan has three playable scenario templates. All named characters, dialogue and mission outcomes are fictional.
+
+## Runtime status on this branch
 ### Playable Kyiv / Hostomel arc
 - **Stage 1 — Hostomel: Contested Airfield:** playable. Four enemy waves, helicopter landings, reconnaissance and specialist anti-air abstraction.
 - **Stage 2 — The Irpin Line:** playable. Three crossing-approach objectives, defensive enemy positions, counterattacks and an eight-minute reinforcement deadline. The tactical layout and player characters are fictionalised; this is not a reconstruction of a specific engagement.
@@ -57,3 +64,14 @@ The Donbas, 2022 counteroffensives, 2023 attrition / southern front, 2024–2025
 - Institute for the Study of War, *Russia has Failed to Break Ukraine* (24 February 2025): https://understandingwar.org/sites/default/files/Russia%20has%20Failed%20to%20Break%20Ukraine%20PDF.pdf
 - Associated Press, *A timeline of territorial shifts in Russia's war on Ukraine*: https://apnews.com/article/9eb40089dfb402d273b47b7930199d89
 \n\n## National force identity\n- Ukraine: FPV crew, Baba Yaga heavy UAV team, Bradley / Leopard armour, plus a clearly fictional Hong Kong Volunteer Recon Team.\n- Russia: TOS-1A heavy thermobaric rocket launcher and Russian RPG / ATGM teams.\n- Taiwan: M1A2T Abrams, CM-34 and ROC infantry.\n- China: amphibious ZBD-05, PHL-16 fire support and RPG / ATGM teams.\n- RPG teams can switch between anti-armour and thermobaric ammunition. Infantry have close-range fragmentation and smoke grenade commands.\n\n## Two independent upgrade economies\n- Campaign: persistent Barracks progression, unit XP and requisition stored separately per campaign.\n- Custom Battle: temporary field requisitions earned and spent during a single battle; never written into campaign saves.\n
+
+## Custom Battle global upgrades
+- Custom Battle uses temporary field requisitions; these reset when the battle ends.
+- Global Unit Upgrades apply to every friendly unit, including units deployed after purchase.
+- Combined-Arms Combat Drills improve accuracy and suppression recovery; grenade and smoke training apply to infantry and specialist teams.
+- Campaign Barracks training remains a separate persistent progression system.
+
+## Mission openings and tutorial UX
+- Ukraine's three playable opening missions use short schematic animated maps, radio dialogue and synthetic ambience, all skippable.
+- Live tutorial guidance is positioned relative to the command bar, highlights the next action and temporarily suspends enemy simulation until the player completes the step or skips the tutorial.
+- The Hostomel night mission uses a lighter night overlay and larger friendly light pools while preserving enemy concealment.

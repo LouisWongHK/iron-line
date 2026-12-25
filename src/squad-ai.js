@@ -108,7 +108,7 @@
 
   function startBoundPhase(u,team) {
     const group=membersOf(u,team),other=team==="alpha"?"bravo":"alpha";
-    if(!group.length){u.teamAI={mode:"hold"};return}
+    if(!group.length){u.teamAI={mode:"hold"};u.order="hold";return}
     const x=average(group,"x"),used=u.aiUsedCovers||[];
     const cover=pickTeamCover(u,team,"forward",used);
     const target=cover?coverPosition(cover,direction(u)):clamp(x+direction(u)*10,3,LEN-3);
@@ -172,7 +172,7 @@
       startBoundPhase(u,first);
     } else if(mode==="retreat"){
       u.cover=null;u.charge=false;u.retreatUsedCovers=[];u.order="hold";
-      startRetreatPhase(u,"alpha");
+      startRetreatPhase(u,membersOf(u,"alpha").length?"alpha":"bravo");
     } else {
       u.order="hold";u.cover=u.cover||null;u.teamAI={mode:"hold"};
       for(const team of ["alpha","bravo"])holdTeam(u,team,u.cover);

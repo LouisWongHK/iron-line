@@ -594,7 +594,7 @@ function effects(dt){
  G.fx=G.fx.filter(f=>f.t>0);if(G.fx.length>900){let n=G.fx.length-900;G.fx=G.fx.filter(f=>f.type==='body'||f.type==='wreck'||n--<=0)}}
 function bot(dt){const e=1-G.me,P=G.P[e];
  
- for(const u of G.U){if(u.p!==e||u.K.armor)continue;
+ for(const u of G.U){if(u.p!==e||u.K.armor||u.aiCommander)continue;
   const pin=squadPin(u),contact=G.U.some(o=>o.p!==e&&o.lane===u.lane&&Math.abs(o.x-u.x)<34);
   if(!u.cover&&!u.dig&&(pin>34||contact&&u.k==="mg")){
    // Score usable cover by distance, protection and tactical direction.
@@ -604,7 +604,7 @@ function bot(dt){const e=1-G.me,P=G.P[e];
   }
   if(u.k==="eng"&&u.mines&&!u.lay&&!u.dig&&!u.repairTarget&&u.x>40&&u.x<LEN-40&&R()<dt*.08)startMines(u);
   else if(u.k==="eng"&&u.order==="hold"&&!u.lay&&!u.dig&&!u.cover&&!contact)advance(u)}
- for(const u of G.U){if(u.p!==e||!u.cover)continue;u.botT-=dt;if(u.botT<=0){const friends=G.U.filter(o=>o.p===e&&o.lane===u.lane).length;if(friends>1||R()<.55||(G.mode==="defend"&&!G.counter))advance(u);else u.botT=5}}
+ for(const u of G.U){if(u.p!==e||!u.cover||u.aiCommander)continue;u.botT-=dt;if(u.botT<=0){const friends=G.U.filter(o=>o.p===e&&o.lane===u.lane).length;if(friends>1||R()<.55||(G.mode==="defend"&&!G.counter))advance(u);else u.botT=5}}
  const tendency=G.aiTendency||AI_LEVELS[G.aiLevel]||AI_LEVELS[1];
  const rawRoll=(lane=1)=>{
   if(P.key==="ru"&&G.t>48&&R()<.055)return "tos";
@@ -771,7 +771,8 @@ function escapeUpgradeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({
 function applyUnitUpgrade(P,id){if(!UNIT_UPGRADE_IDS.has(id))return false;P.up[id]=1;return true}
 function throwFrag(u){if(!u||u.K.armor||(u.fragCd||0)>0)return false;const foes=G.U.filter(o=>o.p!==u.p&&!o.K.armor&&o.lane===u.lane).flatMap(o=>o.m.filter(m=>m.hp>0).map(m=>({m,d:Math.abs(m.x-u.x)}))).filter(x=>x.d<=17).sort((a,b)=>a.d-b.d);if(!foes.length)return false;const target=foes[0].m;G.bombs.push({x:target.x,y:target.y,t:.82,r:3.2,d:68,p:u.p,grenade:true});u.fragCd=G.P[u.p].up.grenadeTraining?16:20;toast(uiText("FRAGMENTATION GRENADE!","投擲破片手榴彈！"),850);panel();return true}
 function throwSmoke(u){if(!u||u.K.armor||(u.smokeCd||0)>0)return false;const x=clamp(u.x+G.P[u.p].dir*2,4,LEN-4),y=LANES[u.lane],radius=G.P[u.p].up.smokeTraining?10.5:9;G.smokeZones=G.smokeZones||[];G.smokeZones.push({x,y,r:radius,t:18});for(let n=0;n<24;n++)smoke(x+(R()-.5)*6,y+(R()-.5)*2,.2+R()*1.8,2+R()*2,4+R()*4,"#77766c",.6);u.smokeCd=G.P[u.p].up.smokeTraining?25:30;toast(uiText("SMOKE SCREEN DEPLOYED","已施放煙幕"),1000);panel();return true}
-function panel(){const el=$("sel");if(!G)return;const u=G.U.find(u=>u.id===G.sel);el.innerHTML="";
+function playerCanCommand(u){return !!(u&&G&&u.p===G.me&&!(G.mode==="duo"&&u.aiControlled))}
+function panel(){const el=$("sel");if(!G)return;let u=G.U.find(u=>u.id===G.sel);el.innerHTML="";if(u&&!playerCanCommand(u)){G.sel=null;u=null}
  const div=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;el.appendChild(d);return d};
  if(!u){div("nm",uiText("Select a squad","選擇部隊"));div("wp",uiText("Tap a squad to see its weapons and give orders.","點選部隊以查看裝備及下達命令"));return}
  const P=G.P[u.p],names={rifle:["Infantry squad","步槍班"],mg:["Heavy gun team","重機槍組"],eng:["Sapper section","戰鬥工兵組"],at:["Javelin team","標槍反裝甲組"],drone:["FPV crew","FPV 無人機組"],sniper:["Sniper pair","狙擊手組"],ifv:["Infantry fighting vehicle","步兵戰車"],tank:["Main battle tank","主戰車"]},coverNames={trench:["Trench","戰壕"],bags:["Sandbags","沙包掩體"],wall:["Ruined wall","殘垣牆壁"],ruin:["Collapsed building","倒塌建築"],logs:["Log barricade","木材路障"],crater:["Shell crater","彈坑"],teeth:["Concrete blocks","混凝土障礙物"]};

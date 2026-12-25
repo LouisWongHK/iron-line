@@ -16,6 +16,7 @@ Object.assign(WP,{
  t91:{...WP.rifle,a:.56,cd:1.2,sup:5},qbz191:{...WP.rifle,a:.57,cd:1.22,sup:5},
  tavor:{...WP.rifle,a:.59,cd:1.25,sup:5},akpattern:{...WP.rifle,a:.49,cd:1.4,sup:4},
  khaybar:{...WP.rifle,a:.54,cd:1.3,sup:5},m4a1:{...WP.rifle,a:.58,cd:1.22,sup:5},
+ at4:{...WP.rpg,r:42,s:14,h:92,a:.68,cd:7.2,n:1,sp:2.2,sup:25},
  stugna:{...WP.atgm,r:82,h:215,a:.86,cd:11},kornet:{...WP.atgm,r:88,h:235,a:.88,cd:10.5},
  javelin:{...WP.atgm,r:84,h:225,a:.9,cd:11.5},hj12:{...WP.atgm,r:80,h:220,a:.86,cd:11.5},
  spike:{...WP.atgm,r:92,h:245,a:.91,cd:12},dehlavieh:{...WP.atgm,r:86,h:230,a:.87,cd:11},

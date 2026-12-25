@@ -663,7 +663,7 @@ function wire(w){const x=sx(w.x),out=[];if(x<-40||x>W+40)return out;for(let i=0;
 const renderQueue=[];
 const sortByDepth=(a,b)=>a.y-b.y;
 function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5)*sh,oy=(R()-.5)*sh*.6;cx.fillStyle="#22201a";cx.fillRect(0,0,W,H);cx.translate(ox,oy);
- const bx=(cam.x-W/2/S-X0)*S;cx.drawImage(bg,bx*BGS,0,W*BGS,bg.height,0,TOP-SKY-cam.y*S,W,bg.height/BGS);
+ if(!bg||!bg.height)paint();if(!bg||!bg.height)return;const bx=(cam.x-W/2/S-X0)*S;cx.drawImage(bg,bx*BGS,0,W*BGS,bg.height,0,TOP-SKY-cam.y*S,W,bg.height/BGS);
  for(const p of[0,1]){const x=sx(p?LEN:0);cx.strokeStyle=G.P[p].D.tag+"88";cx.setLineDash([6,8]);cx.lineWidth=2;cx.beginPath();cx.moveTo(x,sy(2));cx.lineTo(x,sy(DEPTH));cx.stroke();cx.setLineDash([])}
  const L=renderQueue;L.length=0;for(const c of G.covers)L.push(...prop(c));for(const w of G.wire)L.push(...wire(w));
  for(const n of G.mines){if(n.p!==G.me&&G.mode!=="pvp")continue;const x=sx(n.x),y=sy(n.y);cx.fillStyle="#2b2e1c";cx.beginPath();cx.ellipse(x,y,U*.6,U*.28,0,0,TAU);cx.fill();cx.strokeStyle="#e3b94f99";cx.lineWidth=1;cx.stroke()}
@@ -844,7 +844,7 @@ function campStart(i){const key=campaignKey(),campaign=selectedCampaignData(),st
 function campMap(){const mapSets={"kyiv-2022":["hostomel","irpin","hangars","irpin"],"donbas-2022":["sievierodonetsk","sievierodonetsk","sievierodonetsk"],"liberation-2022":["kharkiv","kharkiv","kharkiv"],"attrition-2023":["bakhmut","bakhmut","bakhmut"],"eastern-front-2024-25":["bakhmut","kharkiv","sievierodonetsk"],"taiwan-defence":["taiwan","sievierodonetsk","taiwan"]},mapList=mapSets[G.campaignId]||mapSets["kyiv-2022"],mapId=mapList[Math.min(G.campaignStage,mapList.length-1)],preset=MAP_PRESETS[mapId]||MAP_PRESETS.hostomel,cov=(type,x,lane)=>G.covers.push({type,x,lane,id:G.covers.length});
  for(const [t,x,ls] of preset.rows)for(const l of ls)cov(t,x,+l);G.nextCover=G.covers.length;
  for(const x of preset.wires)for(let l=0;l<3;l++)if((l+x)%3!==1)G.wire.push({x,lane:l});
- const wrecks=[[],[["t90",138,4],["leo",100,37],["t90",196,27]],[["t90",100,3],["leo",170,38],["t90",226,15]]][i];
+ const wreckSets=[[],[["t90",138,4],["leo",100,37],["t90",196,27]],[["t90",100,3],["leo",170,38],["t90",226,15]]],wrecks=wreckSets[Math.min(Math.max(0,G.campaignStage|0),wreckSets.length-1)]||[];
  for(const [v,x,y] of wrecks){const spr=VEH[v]?v:Object.keys(VEH)[0];G.fx.push({type:"wreck",veh:spr,x,y,dir:x%2?1:-1,t:1e9,smk:R()})}}
 /* ---- scenery ---- */
 function paintCamp(){const out=window.IRON_LINE_CAMP_RENDERER.paintCampScene({G,X0,X1,S,SKY,DEPTH,viewH,cam,DPR,mk,rnd,poly,disc,crater,trench,stain,LANES,R,LEN,TAU});bg=out.bg;bgx=out.bgx;BGS=out.BGS;grain=out.grain;}

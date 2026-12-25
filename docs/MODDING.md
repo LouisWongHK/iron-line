@@ -3,7 +3,7 @@
 ## Runtime layout
 - `index.html`: application shell and ordered script loading.
 - `src/i18n.js`: English / Hong Kong Traditional Chinese localisation.
-- `src/data-loader.js`: asynchronous JSON loading with safe fallbacks.
+- `src/data-loader.js`: asynchronous JSON loading with safe fallbacks, including the v0.9 campaign catalogue (`window.IRON_LINE_DATA.campaigns`).
 - `src/unit-development.js`: unit progression catalogue, separate from battle simulation.
 - `src/render-primitives.js`: dependency-free canvas and weapon drawing helpers shared by the renderer (`mk`, `rnd`, `poly`, `limb`, `disc`, `gun`, `spriteCache`, `proneSprite`, `soldierSprite`, `vehicleSprite`, `crater`, `trench`, `stain`). Loaded before `src/camp-renderer.js` and `src/game.js`.
 - `src/camp-renderer.js`: campaign background scene renderer (`paintCampScene`). Receives game state, viewport values and drawing helpers explicitly; returns the background canvas/context and grain tile. Each renderer keeps a one-scene cache keyed by viewport geometry and relevant map state (covers, scars and blood), rebuilding only when those inputs change.

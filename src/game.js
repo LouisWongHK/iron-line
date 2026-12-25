@@ -33,7 +33,7 @@ ua:{name:"Ukraine",unitPriceScale:1,supplyScale:1,unitCostScale:{rifle:.90,mg:1.
 ru:{name:"Russia",unitPriceScale:.94,supplyScale:.92,unitCostScale:{rifle:.82,mg:.95,eng:1.30,rpg:.92,atgm:1.08},unitUnlockScale:{rifle:.85,eng:1.22},eng:["Armoured assault engineer section",[M("ak12","ak","Assault engineer (leader)",{hp:54,max:54,damageReduction:.16}),M("pkm","pkm","Assault engineer / gunner",{hp:54,max:54,damageReduction:.16}),M("ak12","ak","Assault engineer",{hp:54,max:54,damageReduction:.16}),M("ak12","ak","Assault engineer",{hp:54,max:54,damageReduction:.16}),M("ak12","ak","Assault engineer",{hp:54,max:54,damageReduction:.16}),M("ak12","ak","Assault engineer",{hp:54,max:54,damageReduction:.16})]],short:"RUSSIA",tag:"#ff6b52",fire:["152 mm artillery","FAB glide bomb"],veh:{ifv:["bmp","BMP-3","gun100"],tank:["t90","T-90M","cannon"],tos:["tos","TOS-1A Solntsepyok","tos"]},
  rifle:["Motor rifle squad",[M("ak12","ak","AK-12 (leader)"),M("lmg","rpk","RPK-74"),M("pkm","pkm","PKM"),M("rpg","rpg","RPG-7V"),M("gl","gp","AK + GP-25"),M("rifle","ak","AK-74M"),M("rifle","ak","Motor rifleman")]],
  mg:["PKP team",[M("pkp","pkm","PKP machine gun"),M("pkm","pkm","PKM"),M("rifle","ak","AK-74M")]],
- rpg:["RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","ak","Assistant / security"),M("rifle","ak","Assistant / security")]],
+ rpg:["Thermobaric RPG team",[M("thermo","rpg","Thermobaric rocket operator"),M("rifle","ak","Assistant / security"),M("rifle","ak","Assistant / security")]],
  atgm:["ATGM team",[M("kornet","kornet","Kornet guided missile"),M("rifle","ak","Assistant / security"),M("rifle","ak","Assistant / security")]],
  drone:["FPV crew",[M("fpv","remote","FPV pilot"),M("rifle","ak","AK-74M"),M("rifle","ak","AK-12")]],sniper:["Marksman pair",[M("dmr","dmr","SVD"),M("rifle","ak","AK-74M")]]},
 tw:{name:"Taiwan (ROC)",unitPriceScale:1.05,supplyScale:1,unitCostScale:{rifle:1.02,mg:1.08,eng:1.02,sniper:1.45,atgm:1.08},unitUnlockScale:{sniper:1.50},eng:["Engineer section",[M("rifle","t91","Sapper (leader)"),M("rifle","t91","Sapper"),M("rifle","t91","Sapper"),M("rifle","t91","Sapper")]],short:"TAIWAN",tag:"#4fd2f0",fire:["155 mm artillery","HIMARS strike"],veh:{ifv:["cm34","CM-34 Clouded Leopard","auto"],tank:["abrams","M1A2T Abrams","cannon"]},
@@ -45,7 +45,7 @@ tw:{name:"Taiwan (ROC)",unitPriceScale:1.05,supplyScale:1,unitCostScale:{rifle:1
 cn:{name:"China (PLA)",unitPriceScale:.86,supplyScale:.84,unitCostScale:{rifle:.96,mg:1.05,rpg:1.25,atgm:1.28,drone:.90},unitUnlockScale:{rpg:1.22,atgm:1.30},eng:["Engineer section",[M("rifle","qbz","Sapper (leader)"),M("rifle","qbz","Sapper"),M("rifle","qbz","Sapper"),M("rifle","qbz","Sapper")]],short:"CHINA",tag:"#ff6b52",fire:["Naval gunfire","PHL-16 rockets"],veh:{ifv:["zbd","ZBD-05 amphibious IFV","auto"],tank:["ztd","ZTD-05 assault gun","gun100"]},
  rifle:["Amphibious squad",[M("qbz191","qbz","QBZ-191 (leader)"),M("lmg","lmg","QJB-201"),M("lmg","lmg","QJB-201"),M("rifle","qbz","Rifleman"),M("dmr","dmr","QBU-191"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191 rifleman"),M("gl","gp","Grenadier / QBZ-191")]],
  mg:["QJY-201 team",[M("qjy201","pkm","QJY-201"),M("qjy201","pkm","QJY-201"),M("rifle","qbz","QBZ-191")]],
- rpg:["Anti-tank rocket team",[M("rpg","rpg","PF-89 launcher 1"),M("rpg","rpg","PF-89 launcher 2"),M("rifle","qbz","Assistant / ammunition bearer 1"),M("rifle","qbz","Assistant / ammunition bearer 2"),M("rifle","qbz","Security / spotter")]],
+ rpg:["Thermobaric rocket team",[M("thermo","rpg","Thermobaric rocket operator 1"),M("thermo","rpg","Thermobaric rocket operator 2"),M("rifle","qbz","Assistant / ammunition bearer 1"),M("rifle","qbz","Assistant / ammunition bearer 2"),M("rifle","qbz","Security / spotter")]],
  atgm:["ATGM section",[M("hj12","hj","HJ-12 launcher 1"),M("hj12","hj","HJ-12 launcher 2"),M("rifle","qbz","Assistant / ammunition bearer 1"),M("rifle","qbz","Assistant / ammunition bearer 2"),M("rifle","qbz","Spotter / security")]],
  drone:["Drone crew",[M("fpv","remote","FPV pilot"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191")]],sniper:["Sniper pair",[M("dmr","dmr","QBU-202"),M("rifle","qbz","QBZ-191")]]},
 
@@ -360,7 +360,7 @@ function voiceTick(dt){
 
 function start(){const mode=pick.mode,me=0;
  const side=i=>{const key=i===0?pick.player:pick.enemy,a=(ASSIGNMENTS[key]||[]).find(x=>x[0]===(i===0?pick.assignment:(ASSIGNMENTS[key]||[])[0]?.[0]));return {key,D:SIDES[key],assignment:a?.[3]||{},morale:100,sup:mode==="defend"?420:380,supplyScale:SIDES[key].supplyScale||1,cd:{},up:{},xp:0,pts:0,dir:i?-1:1}};
- const ai=AI_LEVELS[pick.ai]||AI_LEVELS[1];G={t:0,mode,custom:true,me,theatre:pick.theatre,map:pick.map,P:[side(0),side(1)],stats:[blankCombatStats(),blankCombatStats()],personnel:[],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:ai.wave,counter:false,uid:0,ai:ai.cadence,aiLevel:pick.ai,aiCadence:ai.cadence,aiWave:ai.wave,aiTendency:ai,cas:[],mines:[],blood:[],helis:[],saved:[0,0],voice:{idle:8+R()*5,contact:false,cas:0,stress:0}};
+ const ai=AI_LEVELS[pick.ai]||AI_LEVELS[1];G={t:0,mode,custom:true,fowEnabled:mode!=="pvp",me,theatre:pick.theatre,map:pick.map,P:[side(0),side(1)],stats:[blankCombatStats(),blankCombatStats()],personnel:[],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:ai.wave,counter:false,uid:0,ai:ai.cadence,aiLevel:pick.ai,aiCadence:ai.cadence,aiWave:ai.wave,aiTendency:ai,cas:[],mines:[],blood:[],helis:[],saved:[0,0],voice:{idle:8+R()*5,contact:false,cas:0,stress:0}};
  G.P[1].sup=ai.supply;buildMap(pick.theatre);layout();cam.y=0;cam.x=clampCam(FRONT);
  hideScreens();$("end").style.display="none";$("hud").style.display="block";$("upg").style.display="none";$("dock2").style.display=mode==="pvp"?"block":"none";$("pause").textContent="Pause";
  $("n1").textContent=G.P[0].D.short;$("n2").textContent=G.P[1].D.short;drawFlag($("f1"),G.P[0].key);drawFlag($("f2"),G.P[1].key);
@@ -370,8 +370,9 @@ function start(){const mode=pick.mode,me=0;
 function deck(p,el){el.innerHTML="";const P=G.P[p],list=[];
  (G.camp?((G.campaignKey==="israel-palestine"||G.campaignKey==="iran-usa")?KEYS:G.M.units.concat(G.bmd?["ifv"]:[])):KEYS).forEach(k=>{if(!hasUnit(P.D,normalizeUnitKey(k)))return;const key=normalizeUnitKey(k);if(!G.camp&&(!save.own.includes(key)||!loadoutFor(P.key).includes(key)))return;list.push({k:key,name:unitDisplayName(P.D,key),size:KINDS[key].armor?"1 vehicle":P.D[key][1].length+" personnel",cost:G.camp&&key==="ifv"?0:scaledSupplyCost(P,KINDS[key].cost,P.D.unitCostScale?.[key]||1)})});
  P.D.fire.forEach((n,i)=>(!G.camp||G.M.fires.includes(i))&&(G.camp||loadoutFor(P.key).includes("fire"+i))&&list.push({k:"fire"+i,name:n,cost:scaledSupplyCost(P,i?350:220)}));
- for(const c of list){const b=document.createElement("button");b.className="card";b.title=c.name+(c.size?" · "+c.size:"");b.appendChild(icon(G.camp&&c.k==="ifv"?"ru":P.key,c.k,80,46));b.insertAdjacentHTML("beforeend","<span>"+c.name+(c.size?" · "+c.size:"")+"</span><em>"+c.cost+"</em><u></u>");
-  b.onclick=()=>{G.armed[p]=G.armed[p]===c.k?null:c.k;if(G.armed[p])toast(c.k[0]==="f"?"TAP THE TARGET":"TAP A LANE",900)};el.appendChild(b);c.el=b}
+ const nd=NATIONAL_DOCTRINE[P.key];if(nd){const built=G.structures?.filter(st=>st.p===p).length||0;list.push({k:"facility",name:nd.structureName+" · REAR",cost:scaledSupplyCost(P,nd.cost,1+built*.42),built,cap:nd.facilityLimit||1})}
+ for(const c of list){const b=document.createElement("button");b.className="card"+(c.k==="facility"?" facilityCard":"");b.title=c.name+(c.size?" · "+c.size:"");if(c.k==="facility"){b.innerHTML="<span>▦ "+c.name+"</span><em>"+(c.built>=c.cap?"LIMIT":c.cost+" SUP")+"</em><u></u>"}else{b.appendChild(icon(G.camp&&c.k==="ifv"?"ru":P.key,c.k,80,46));b.insertAdjacentHTML("beforeend","<span>"+c.name+(c.size?" · "+c.size:"")+"</span><em>"+c.cost+"</em><u></u>")}
+  b.onclick=()=>{G.armed[p]=G.armed[p]===c.k?null:c.k;if(G.armed[p])toast(c.k==="facility"?"CLICK A REAR-AREA POSITION TO BUILD":"TAP THE TARGET OR LANE",1100)};el.appendChild(b);c.el=b}
  decks[p]=list}
 function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)return null;const K=KINDS[k];if(!K)return null;if(!free){const doctrine=P.assignment||{},cat=K.armor?"vehicle":(["rifle","mg","eng","rpg","atgm","sniper"].includes(k)?"infantry":"support"),factor=cat==="vehicle"?(doctrine.vehicleCost||1):cat==="infantry"?(doctrine.infantryCost||1):(doctrine.supportCost||1),unitCost=scaledSupplyCost(P,K.cost,factor*(P.D.unitCostScale?.[k]||1));if(P.sup<unitCost||P.cd[k]>0)return null;P.sup-=unitCost;P.cd[k]=K.cd}
  const x=at!==undefined?at:(P.dir>0?(G.camp&&G.spawnX!==undefined?G.spawnX:12):LEN-12),u={id:++G.uid,p,k,K,lane,x,m:[],order:"adv",cover:null,skip:new Set(),charge:false,botT:0,mines:k==="eng"?2:0};
@@ -416,7 +417,7 @@ function splash(x,y,r,soft,hard,by,friendly){for(const u of G.U.slice()){if(!fri
  pinArea(x,y,r*3,Math.min(75,18+r*7),friendly?-1:by)}
 function smokeObscures(x1,y1,x2,y2){if(!G.smokeZones)return false;return G.smokeZones.some(z=>{const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy||1,t=clamp(((z.x-x1)*dx+(z.y-y1)*dy)/l,0,1),px=x1+t*dx,py=y1+t*dy;return Math.hypot(z.x-px,(z.y-py)*1.2)<z.r&&z.t>0})}
 function findTarget(u,m,w){const P=G.P[u.p];let best=null,bu=null,bs=1e9;
- for(const e of G.U){if(e.p===u.p||(G.camp&&G.M.night&&u.p===0&&!e.seen))continue;if(Math.abs(e.lane-u.lane)>1)continue;
+ for(const e of G.U){if(e.p===u.p||(G.fowEnabled&&!isUnitSpotted(u.p,e)))continue;if(Math.abs(e.lane-u.lane)>1)continue;
   for(const t of e.m){if(t.hp<=0||t.x<-3||t.x>LEN+3)continue;if(smokeObscures(m.x,m.y,t.x,t.y))continue;if(t.veh&&!w.h)continue;const dx=Math.abs(t.x-m.x),dy=Math.abs(t.y-m.y);const d=dx+dy*.6;if(d>w.r*(m.nationRange||1)*(m.unitRange||1)*(u.cover?1.08:1)*(u.k==="rifle"&&P.up.rifleOptics?1.15:1))continue;
    let sc=d+R()*7;if(t.veh)sc-=w.h>=20?100:0;if(Math.abs(e.lane-u.lane))sc+=8;if(sc<bs){bs=sc;best=t;bu=e}}}
  return best?{t:best,u:bu}:null}
@@ -686,7 +687,7 @@ function panel(){const el=$("sel");if(!G)return;const u=G.U.find(u=>u.id===G.sel
   btn(uiText("⛏ Dig","⛏ 挖掘"),()=>{startDig(u);if(G.camp&&G.deploy)instantWork(u);panel()},!!u.dig,!!u.cover);
   if(u.k==="eng")btn(uiText("✸ Mines ","✸ 地雷 ")+u.mines,()=>{startMines(u);if(G.camp&&G.deploy)instantWork(u);panel()},!!u.lay,!u.mines);
   btn(uiText("» Charge","» 衝鋒"),()=>{u.charge=!u.charge;if(u.charge)advance(u);else panel()},u.charge);
-  if(u.k==="rpg"){btn(uiText("AMMO · ","彈藥 · ")+(u.rpgMode==="thermo"?uiText("THERMOBARIC","溫壓彈"):uiText("ANTI-ARMOUR","反裝甲彈")),()=>{u.rpgMode=u.rpgMode==="thermo"?"anti":"thermo";u.m.forEach(m=>{if(m.w[0]==="rpg"||m.w[0]==="thermo")m.w[0]=u.rpgMode==="thermo"?"thermo":"rpg"});panel()},u.rpgMode==="thermo");}
+  if(u.k==="rpg"){const ammo=document.createElement("small"),thermo=P.key==="ru"||P.key==="cn";ammo.textContent=thermo?uiText("FIXED AMMO · THERMOBARIC · ANTI-INFANTRY","固定彈藥 · 溫壓彈 · 反步兵"):uiText("FIXED AMMO · ANTI-ARMOUR","固定彈藥 · 反裝甲");acts.appendChild(ammo)}
   const nearbyEnemy=G.U.some(o=>o.p!==u.p&&o.lane===u.lane&&o.m.some(m=>m.hp>0&&Math.abs(m.x-u.x)<=17));
   btn(uiText("✹ FRAG GRENADE","✹ 破片手榴彈"),()=>throwFrag(u),false,!nearbyEnemy||(u.fragCd||0)>0);
   btn(uiText("▧ SMOKE GRENADE","▧ 煙霧彈"),()=>throwSmoke(u),false,(u.smokeCd||0)>0);
@@ -802,9 +803,8 @@ function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5
  for(const f of G.fx){if(f.type==="body")L.push({y:f.y-.3,f:()=>drawProne(f.fac,"dead","",false,sx(f.x),sy(f.y),f.dir,Math.min(1,f.t/8))});
   else if(f.type==="heliwreck")L.push({y:f.y,f:()=>{shadow(sx(f.x),sy(f.y),U*5);drawHelicopter(sx(f.x),sy(f.y),f.dir,0,true)}});
   else if(f.type==="wreck")L.push({y:f.y,f:()=>{shadow(sx(f.x),sy(f.y),VEH[f.veh].hull*.55*PPM*S);drawVehicle(f.veh,sx(f.x),sy(f.y),f.dir,0,false,true)}})}
- for(const u of G.U){const P=G.P[u.p],trenchy=u.cover&&u.cover.type==="trench";
+ for(const u of G.U){if(G.fowEnabled&&u.p!==G.me&&!isUnitSpotted(G.me,u))continue;const P=G.P[u.p],trenchy=u.cover&&u.cover.type==="trench";
   for(const m of u.m){const x=sx(m.x);if(x<-S*24||x>W+S*24)continue;
-   if(G.camp&&G.M.night&&u.p===1&&!u.seen)continue;
    L.push({y:m.y,f:()=>{const y=sy(m.y),dir=m.face||P.dir;
     if(m.veh){const integrity=clamp(m.hp/(m.max||1),0,1),damage=integrity<=.34?2:integrity<=.68?1:0;shadow(x,y,VEH[m.veh].hull*.55*PPM*S);drawVehicle(m.veh,x-(m.flash>.08?dir*2:0),y+(m.moving?Math.sin(m.walk*3)*.7:0),dir,m.moving?Math.floor(m.walk*2)%3:0,m.flash>0,false,damage,m.kitTier||0);return}
     if(!trenchy&&!m.res&&((m.pin||0)>55||m.stance==="prone")){shadow(x,y,U*1.6);drawProne(P.key,"fire",m.s,m.flash>.07,x,y,dir);drawVeterancy(m,x,y-U*1.8);if(m.hit>0)disc(cx,x,y-U,U*.35,"#b8321ecc");return}
@@ -816,7 +816,7 @@ function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5
  L.sort(sortByDepth);for(const o of L)o.f();
  window.IRON_LINE_DYNAMIC_EFFECTS.draw({cx,G,sx,sy,U,W,H,TAU,LANES,arc,limb,puff});
  // squad markers
- G.hot=[];for(const u of G.U){if(G.camp&&G.M.night&&u.p===1&&!u.seen)continue;const P=G.P[u.p],xs=u.m.map(m=>m.x),mid=xs.reduce((a,b)=>a+b)/xs.length,x=sx(mid),y=sy(Math.min(...u.m.map(m=>m.y)))-(u.K.armor?VEH[u.m[0].veh].top*PPM*S+8:U*5.2);if(x<-30||x>W+30)continue;
+ G.hot=[];for(const u of G.U){if(G.fowEnabled&&u.p!==G.me&&!isUnitSpotted(G.me,u))continue;const P=G.P[u.p],xs=u.m.map(m=>m.x),mid=xs.reduce((a,b)=>a+b)/xs.length,x=sx(mid),y=sy(Math.min(...u.m.map(m=>m.y)))-(u.K.armor?VEH[u.m[0].veh].top*PPM*S+8:U*5.2);if(x<-30||x>W+30)continue;
   const hp=u.m.reduce((a,m)=>a+m.hp,0)/(u.K.armor?u.m[0].max:42*P.D[u.k][1].length);
   cx.fillStyle="#100e08cc";cx.fillRect(x-17,y,34,5);cx.fillStyle=P.D.tag;cx.fillRect(x-16,y+1,32*clamp(hp,0,1),3);
   drawRoleBadge(u,x,y);
@@ -893,6 +893,7 @@ function tap(px,py){const wx=(px-W/2)/S+cam.x,wy=(py-TOP)/S+cam.y;$("upg").style
  let p=G.me;if(G.mode==="pvp")p=G.armed[0]&&G.armed[1]?(wx<LEN/2?0:1):G.armed[1]?1:0;
  const k=G.armed[p];
  if(k){if(G.pause)return;
+  if(k==="facility"){if(buildNationalStructure(p,wx,wy))G.armed[p]=null;return}
   if(G.camp&&G.deploy&&k[0]!=="f"){if(deployAt(k,wx,wy)){if(k==="ifv")G.bmd=false;G.armed[p]=null}else toast(uiText("INSUFFICIENT SUPPLIES","補給不足"),800);return}
   if(G.camp&&G.deploy){toast(uiText("ARTILLERY IS AVAILABLE AFTER THE BATTLE STARTS","開戰後才能呼叫炮火支援"),800);return}
   if(k[0]==="f"){if(fireSupport(p,+k[4],clamp(wx,0,LEN),clamp(wy,2,DEPTH-1)))G.armed[p]=null;else toast("NOT READY",700)}
@@ -983,7 +984,7 @@ function campStart(i){const key=campaignKey(),campaign=selectedCampaignData(),st
  const pair=key==="israel-palestine"?{il:"ps",ps:"il"}:key==="iran-usa"?{ir:"us",us:"ir"}:null,playerKey=pair?(pair[selectedCampaignFaction]?selectedCampaignFaction:Object.keys(pair)[0]):key==="taiwan"?"tw":"ua",enemyKey=pair?pair[playerKey]:key==="taiwan"?"cn":"ru",playerData=Object.assign({},SIDES[playerKey],{veh:Object.assign({},SIDES[playerKey].veh)}),enemyData=Object.assign({},SIDES[enemyKey],{veh:Object.assign({},SIDES[enemyKey].veh)});
  if(key==="ukraine"){enemyData.short="VDV";enemyData.name="VDV";playerData.veh.ifv=[SIDES.ru.veh.ifv[0],uiText("Captured BMD-2","繳獲 BMD-2"),SIDES.ru.veh.ifv[2]];}
  const side=(k,D,dir,sup)=>({key:k,D,morale:100,sup,cd:{},up:{},xp:0,pts:0,dir,supplyScale:D.supplyScale||1});
- G={t:0,mode:"campaign",campaignKey:key,campaignId:selectedCampaignId,campaignStage:i,me:0,theatre:key==="taiwan"?"taiwan":"donbas",camp:true,M,P:[side(playerKey,playerData,1,M.sup),side(enemyKey,enemyData,-1,0)],stats:[blankCombatStats(),blankCombatStats()],personnel:[],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:0,counter:false,uid:0,ai:3,cas:[],mines:[],blood:[],saved:[0,0],
+ G={t:0,mode:"campaign",fowEnabled:true,campaignKey:key,campaignId:selectedCampaignId,campaignStage:i,me:0,theatre:key==="taiwan"?"taiwan":"donbas",camp:true,M,P:[side(playerKey,playerData,1,M.sup),side(enemyKey,enemyData,-1,0)],stats:[blankCombatStats(),blankCombatStats()],personnel:[],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:0,counter:false,uid:0,ai:3,cas:[],mines:[],blood:[],saved:[0,0],
   deploy:true,tutorial:selectedCampaignId==="kyiv-2022"&&i===0&&!localStorage.getItem("ironLineLiveTutorialComplete")?{active:true,step:0}:null,difficulty:selectedDifficulty,enemyScale:D.enemy,used:new Set(),recs:[],evac:[],helis:[],flags:[],helidown:0,recon:M.recon,flare:0,spawnX:undefined,medic:C.perks.includes("medic"),bmd:selectedCampaignId==="kyiv-2022"&&i===2&&C.bmd,intel:0};
  for(const p of C.perks){if(p==="ammo")G.P[0].sup+=250;else if(p!=="medic")G.P[0].up[p]=1}
  buildMap();layout();cam.y=0;cam.x=clampCam(i===0?75:i===1?95:55);
@@ -1293,15 +1294,19 @@ window.addEventListener("ironline:languagechange",()=>{const visible=id=>$(id)?.
 /* ---------- v0.11.7 national doctrine, field works and veterancy ---------- */
 const NATIONAL_DOCTRINE={
  // All multipliers are explicit gameplay abstractions, not national capability ratings.
- ua:{accuracy:1.18,rate:1.06,reload:1.08,nerve:1.16,range:1.10,damage:1.02,coverReduction:.12,coverAccuracy:.04,counterAttack:1.10,facilityLimit:3,structure:"droneWorkshop",structureName:"Drone workshop",cost:280,interval:42},
- ru:{accuracy:1.04,rate:1.10,reload:1.12,nerve:1.08,range:1.02,damage:1.02,closeCombat:1.12,facilityLimit:2,structure:"missileSilo",structureName:"Missile command post",cost:340,interval:52},
- tw:{accuracy:1.22,rate:1.07,reload:1.08,nerve:1.16,range:1.16,damage:1.02,coverReduction:.22,coverAccuracy:.10,engineerWork:1.45,facilityLimit:3,structure:"coastalBunker",structureName:"Coastal defence bunker",cost:260,interval:0},
- cn:{accuracy:1.10,rate:1.08,reload:1.15,nerve:1.06,range:1.10,damage:1.03,facilityLimit:2,structure:"forwardHQ",structureName:"Forward command post",cost:300,interval:0},
- il:{accuracy:1.23,rate:1.06,reload:1.08,nerve:1.18,range:1.13,damage:1.02,facilityLimit:2,structure:"sensorPost",structureName:"Recon sensor post",cost:300,interval:0},
- ps:{accuracy:.95,rate:1.04,reload:1.03,nerve:.96,range:.97,damage:.98,facilityLimit:1,structure:"tunnelNetwork",structureName:"Tunnel network",cost:220,interval:38},
- ir:{accuracy:1.06,rate:1.09,reload:1.14,nerve:1.06,range:1.05,damage:1.01,facilityLimit:2,structure:"rocketBattery",structureName:"Rocket support cell",cost:320,interval:46},
- us:{accuracy:1.20,rate:1.07,reload:1.08,nerve:1.18,range:1.12,damage:1.03,vehicleHealth:1.20,vehicleArmour:.12,facilityLimit:3,structure:"supplyDepot",structureName:"Forward supply depot",cost:360,interval:0}
+ ua:{accuracy:1.18,rate:1.06,reload:1.08,nerve:1.16,range:1.10,damage:1.02,coverReduction:.12,coverAccuracy:.04,counterAttack:1.10,facilityLimit:3,vision:1.22,structure:"droneWorkshop",structureName:"Drone workshop",cost:280,interval:42},
+ ru:{accuracy:1.04,rate:1.10,reload:1.12,nerve:1.08,range:1.02,damage:1.02,closeCombat:1.12,facilityLimit:2,vision:1.00,structure:"missileSilo",structureName:"Missile command post",cost:340,interval:52},
+ tw:{accuracy:1.22,rate:1.07,reload:1.08,nerve:1.16,range:1.16,damage:1.02,coverReduction:.22,coverAccuracy:.10,engineerWork:1.45,facilityLimit:3,vision:1.25,structure:"coastalBunker",structureName:"Coastal defence bunker",cost:260,interval:0},
+ cn:{accuracy:1.10,rate:1.08,reload:1.15,nerve:1.06,range:1.10,damage:1.03,facilityLimit:2,vision:1.08,structure:"forwardHQ",structureName:"Forward command post",cost:300,interval:0},
+ il:{accuracy:1.23,rate:1.06,reload:1.08,nerve:1.18,range:1.13,damage:1.02,facilityLimit:2,vision:1.22,structure:"sensorPost",structureName:"Recon sensor post",cost:300,interval:0},
+ ps:{accuracy:.95,rate:1.04,reload:1.03,nerve:.96,range:.97,damage:.98,facilityLimit:1,vision:.94,structure:"tunnelNetwork",structureName:"Tunnel network",cost:220,interval:38},
+ ir:{accuracy:1.06,rate:1.09,reload:1.14,nerve:1.06,range:1.05,damage:1.01,facilityLimit:2,vision:1.18,structure:"rocketBattery",structureName:"Rocket support cell",cost:320,interval:46},
+ us:{accuracy:1.20,rate:1.07,reload:1.08,nerve:1.18,range:1.12,damage:1.03,vehicleHealth:1.20,vehicleArmour:.12,facilityLimit:3,vision:1.12,structure:"supplyDepot",structureName:"Forward supply depot",cost:360,interval:0}
 };
+function unitVisionRange(u){const base={rifle:31,mg:36,eng:30,rpg:34,atgm:38,drone:86,babayaga:100,hkvol:88,sniper:78,ifv:47,tank:52,tos:50}[u.k]||30;const key=G?.P?.[u.p]?.key,vision=(NATIONAL_DOCTRINE?.[key]?.vision)||1;return base*vision}
+function isUnitSpotted(observer,target){if(!G?.fowEnabled||observer===target?.p)return true;if(!target)return false;const conceal=(target.cover?.type?0.68:1)*((target.k==="sniper"||target.k==="hkvol")?0.72:1);if((G.structures||[]).some(st=>st.p===observer&&st.type==="sensorPost"&&Math.abs(st.x-target.x)<112&&Math.abs(st.lane-target.lane)<=1))return true;return G.U.some(v=>v.p===observer&&v.m.some(m=>m.hp>0)&&Math.abs(v.lane-target.lane)<=1&&(Math.abs(v.x-target.x)+Math.abs(v.lane-target.lane)*13)<=unitVisionRange(v)*conceal)}
+let fogLayer=null;
+function drawFogOverlay(){if(!G?.fowEnabled)return;if(!fogLayer||fogLayer.width!==Math.ceil(W)||fogLayer.height!==Math.ceil(H))fogLayer=mk(Math.ceil(W),Math.ceil(H));const g=fogLayer.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,fogLayer.width,fogLayer.height);g.globalCompositeOperation="source-over";g.fillStyle="rgba(7,10,12,.78)";g.fillRect(0,0,fogLayer.width,fogLayer.height);g.globalCompositeOperation="destination-out";for(const u of G.U)if(u.p===G.me&&u.m.some(m=>m.hp>0)){const x=sx(u.x),y=sy(LANES[u.lane]),r=unitVisionRange(u)*PPM*S;if(x+r<0||x-r>W||y+r<0||y-r>H)continue;const grad=g.createRadialGradient(x,y,r*.45,x,y,r);grad.addColorStop(0,"rgba(0,0,0,1)");grad.addColorStop(.72,"rgba(0,0,0,.88)");grad.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2)}g.globalCompositeOperation="source-over";cx.save();cx.setTransform(DPR,0,0,DPR,0,0);cx.drawImage(fogLayer,0,0);cx.restore()}
 function drawVeterancy(m,x,y){
  const stars=Math.max(0,Math.min(3,m?.vetStars|0));if(!stars)return;
  cx.save();cx.font="bold "+clamp(U*.95,8,12)+"px sans-serif";cx.textAlign="center";cx.textBaseline="middle";
@@ -1328,6 +1333,7 @@ const baseSpawnForDoctrine=spawn;
 spawn=function(p,k,lane,free,at){
  const u=baseSpawnForDoctrine(p,k,lane,free,at);if(!u)return u;
  const P=G.P[p],n=NATIONAL_DOCTRINE[P.key]||NATIONAL_DOCTRINE.ua;
+ if(u.k==="rpg"&&(P.key==="ru"||P.key==="cn"))for(const m of u.m)if(m.w[0]==="rpg")m.w[0]="thermo";
  for(const m of u.m){
   m.nationAcc=n.accuracy;m.nationRate=n.rate;m.nationReload=n.reload||1;m.nationRange=n.range||1;m.nationNerve=n.nerve;m.nationDamage=n.damage||1;
   m.coverDamageReduction=n.coverReduction||0;m.nationCoverAccuracy=n.coverAccuracy||0;
@@ -1342,36 +1348,26 @@ spawn=function(p,k,lane,free,at){
 };
 const baseAdvanceForNationalDoctrine=advance;
 advance=function(u){const fromCover=!!u?.cover;baseAdvanceForNationalDoctrine(u);if(fromCover&&G?.P?.[u.p]?.key==="ua")u.counterAttackT=8};
-function buildNationalStructure(u){
- if(!G||!u||u.k!=="eng")return false;
- G.structures=G.structures||[];
- const P=G.P[u.p],d=NATIONAL_DOCTRINE[P.key];if(!d)return false;
- const built=G.structures.filter(s=>s.p===u.p).length,cap=d.facilityLimit||1;
- if(built>=cap){toast("NATIONAL FACILITY LIMIT REACHED · "+cap,1300);return false}
- const cost=scaledSupplyCost(P,d.cost,1+built*.42);
- if(P.sup<cost){toast("INSUFFICIENT SUPPLIES · "+cost,1200);return false}
- P.sup-=cost;
- const x=clamp(u.x+P.dir*(3+built*4),8,LEN-8),st={id:"ns"+u.p+"_"+(built+1),p:u.p,key:P.key,type:d.structure,name:d.structureName,x,lane:(u.lane+built)%3,hp:100,timer:d.interval||0};
- G.structures.push(st);
- if(st.type==="coastalBunker"||st.type==="tunnelNetwork"){
-  G.covers=G.covers||[];G.nextCover=G.nextCover||G.covers.length;
-  const type=st.type==="coastalBunker"?"bunker":"building";
-  G.covers.push({type,x:x-P.dir*2,lane:u.lane,id:G.nextCover++,national:true});
- }
- toast(d.structureName.toUpperCase()+" ESTABLISHED · −"+cost+" SUPPLIES",1800);
- if(G.sel===u.id)panel();return true;
+function placeNationalStructure(p,x,lane){
+ G.structures=G.structures||[];const P=G.P[p],d=NATIONAL_DOCTRINE[P.key];if(!d)return false;
+ const built=G.structures.filter(st=>st.p===p).length,cap=d.facilityLimit||1;if(built>=cap){toast("NATIONAL FACILITY LIMIT REACHED · "+cap,1300);return false}
+ const cost=scaledSupplyCost(P,d.cost,1+built*.42);if(P.sup<cost){toast("INSUFFICIENT SUPPLIES · "+cost,1200);return false}
+ P.sup-=cost;const st={id:"ns"+p+"_"+(built+1),p,key:P.key,type:d.structure,name:d.structureName,x:clamp(x,8,LEN-8),lane,hp:100,timer:d.interval||0};G.structures.push(st);
+ if(st.type==="coastalBunker"||st.type==="tunnelNetwork"){G.covers=G.covers||[];G.nextCover=G.nextCover||G.covers.length;const type=st.type==="coastalBunker"?"bunker":"building";G.covers.push({type,x:st.x-P.dir*2,lane,id:G.nextCover++,national:true})}
+ toast(d.structureName.toUpperCase()+" ESTABLISHED · −"+cost+" SUPPLIES",1800);if(typeof decks!=="undefined"&&decks[p])deck(p,$(p===0?"cards":"cards2"));panel();return true;
+}
+function buildNationalStructure(p,worldX,worldY){
+ if(!G||!G.P[p])return false;const P=G.P[p],rearMin=P.dir>0?8:LEN-36,rearMax=P.dir>0?36:LEN-8;
+ if(worldX<rearMin||worldX>rearMax){toast("FACILITIES MUST BE BUILT IN YOUR REAR AREA",1400);return false}
+ const lane=LANES.reduce((best,y,i)=>Math.abs(y-worldY)<Math.abs(LANES[best]-worldY)?i:best,0);return placeNationalStructure(p,worldX,lane);
 }
 function updateNationalStructures(dt){
  if(!G||G.deploy)return;
  G.structures=G.structures||[];
- // The opposing AI establishes its national facility once it has an engineer and enough reserve.
+ // AI builds from its rear reserve; no engineer unit or front-line construction order is required.
  if(G.mode!=="pvp"&&G.t>24&&G.t>=(G.nationalAiBuildT||0)){
-  for(let p=0;p<2;p++)if(p!==G.me){
-   const P=G.P[p],d=NATIONAL_DOCTRINE[P.key],built=G.structures.filter(s=>s.p===p).length,eng=G.U.find(u=>u.p===p&&u.k==="eng");
-   if(d&&eng&&built<(d.facilityLimit||1)){
-    const cost=scaledSupplyCost(P,d.cost,1+built*.42);
-    if(P.sup>=cost){P.sup-=cost;G.structures.push({id:"ns"+p+"_"+(built+1),p,key:P.key,type:d.structure,name:d.structureName,x:clamp(eng.x+P.dir*(3+built*4),8,LEN-8),lane:(eng.lane+built)%3,hp:100,timer:d.interval||0});G.nationalAiBuildT=G.t+18;break}
-   }
+  for(let p=0;p<2;p++)if(p!==G.me){const P=G.P[p],d=NATIONAL_DOCTRINE[P.key],built=G.structures.filter(st=>st.p===p).length;
+   if(d&&built<(d.facilityLimit||1)){const lane=[0,1,2].sort((a,b)=>G.U.filter(u=>u.p===p&&u.lane===a).length-G.U.filter(u=>u.p===p&&u.lane===b).length)[0];if(placeNationalStructure(p,P.dir>0?22:LEN-22,lane)){G.nationalAiBuildT=G.t+18;break}}
   }
  }
  for(const st of G.structures){
@@ -1438,17 +1434,7 @@ function drawNationalStructures(){
  }
  cx.restore();
 }
-const basePanelForNational=panel;
-panel=function(){
- basePanelForNational();
- const u=G?.U?.find(q=>q.id===G.sel);if(!u||u.k!=="eng")return;
- const root=$("sel"),acts=root?.querySelector(".acts");if(!acts)return;
- const P=G.P[u.p],d=NATIONAL_DOCTRINE[P.key];if(!d)return;
- const built=G.structures?.filter(s=>s.p===u.p).length||0,cap=d.facilityLimit||1,cost=scaledSupplyCost(P,d.cost,1+built*.42);
- const b=document.createElement("button");
- b.textContent=built>=cap?"✓ FACILITY LIMIT · "+built+"/"+cap:"BUILD · "+d.structureName+" · "+(built+1)+"/"+cap+" · "+cost;
- b.disabled=built>=cap||P.sup<cost;b.onclick=()=>buildNationalStructure(u);acts.appendChild(b);
-};
+
 const baseFireSupportForDoctrine=fireSupport;
 fireSupport=function(p,i,x,y){
  const start=G?.bombs?.length||0,ok=baseFireSupportForDoctrine(p,i,x,y);if(!ok||i!==1)return ok;
@@ -1479,7 +1465,7 @@ buildMap=function(t){
 const baseStepForNational=step;
 step=function(dt){baseStepForNational(dt);if(G?.U)for(const u of G.U)u.counterAttackT=Math.max(0,(u.counterAttackT||0)-dt);updateNationalStructures(dt)};
 const baseRenderForNational=render;
-render=function(){baseRenderForNational();drawNationalStructures()};
+render=function(){baseRenderForNational();drawNationalStructures();drawFogOverlay()};
 const baseRenderArmoryForDoctrine=renderArmory;
 renderArmory=function(){
  baseRenderArmoryForDoctrine();

@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "note": "These are gameplay roster baselines, not claims that every unit in a national army uses one fixed squad size. Actual establishments vary by formation, period, mission and manning. National roster sizes and role mixes are game balancing choices; each nation's force structure is represented as a configurable scenario rather than a universal real-world template.",
+  "version": "1.2.0",
+  "note": "Squad and specialist team sizes are IRON LINE gameplay roster configurations. National force structures vary by formation, mission, period and manning; these data are not universal real-world establishment claims.",
   "factions": {
     "ua": {
       "display": "Ukraine",
@@ -23,8 +23,15 @@
         "machineGun": 3,
         "rpg": 3,
         "atgm": 3,
-        "drone": 3,
+        "drone": 5,
         "sniperRecon": 2
+      },
+      "specialist_loadouts": {
+        "drone": {
+          "people": 5,
+          "operators": 2,
+          "systems": 2
+        }
       }
     },
     "ru": {
@@ -44,12 +51,18 @@
         "rifle": 2
       },
       "specialist_team_sizes": {
-        "engineer": 4,
+        "engineer": 6,
         "machineGun": 3,
         "rpg": 3,
         "atgm": 3,
         "drone": 3,
         "sniperRecon": 2
+      },
+      "specialist_loadouts": {
+        "engineer": {
+          "people": 6,
+          "description": "Assault engineers with heavier protective equipment and increased gameplay durability."
+        }
       }
     },
     "tw": {
@@ -75,7 +88,14 @@
         "rpg": 3,
         "atgm": 3,
         "drone": 3,
-        "sniperRecon": 2
+        "sniperRecon": 4
+      },
+      "specialist_loadouts": {
+        "sniperRecon": {
+          "people": 4,
+          "precisionRifles": 2,
+          "spotters": 2
+        }
       }
     },
     "cn": {
@@ -98,10 +118,22 @@
       "specialist_team_sizes": {
         "engineer": 4,
         "machineGun": 3,
-        "rpg": 3,
-        "atgm": 3,
+        "rpg": 5,
+        "atgm": 5,
         "drone": 3,
         "sniperRecon": 2
+      },
+      "specialist_loadouts": {
+        "rpg": {
+          "people": 5,
+          "launchers": 2,
+          "launcherType": "PF-89"
+        },
+        "atgm": {
+          "people": 5,
+          "launchers": 2,
+          "launcherType": "HJ-12"
+        }
       }
     },
     "il": {
@@ -174,8 +206,15 @@
         "machineGun": 3,
         "rpg": 3,
         "atgm": 2,
-        "drone": 2,
+        "drone": 5,
         "sniperRecon": 2
+      },
+      "specialist_loadouts": {
+        "drone": {
+          "people": 5,
+          "operators": 2,
+          "systems": 2
+        }
       }
     },
     "us": {
@@ -196,11 +235,18 @@
       "historical_context": "Nine-person gameplay squad; actual squad strength depends on formation and mission.",
       "specialist_team_sizes": {
         "engineer": 4,
-        "machineGun": 3,
+        "machineGun": 6,
         "rpg": 3,
         "atgm": 3,
         "drone": 2,
         "sniperRecon": 2
+      },
+      "specialist_loadouts": {
+        "machineGun": {
+          "people": 6,
+          "machineGuns": 2,
+          "weapon": "M240"
+        }
       }
     }
   },

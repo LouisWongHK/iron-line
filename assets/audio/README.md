@@ -1,27 +1,37 @@
-# IRON LINE battlefield audio sources
+# IRON LINE battlefield audio assets
 
-This folder records candidate field recordings for the next sampled-audio pass. The current v0.10.5 audio engine uses procedural Web Audio synthesis so the game has immediate, spatialised sound without downloading third-party binaries.
+## Default battlefield ambience
 
-## Candidate clips
+The audio engine is configured to use these two downloaded local clips as its default layered battlefield bed when the files are present:
 
-All pages below currently label the individual sound as free under the Pixabay Content License. Re-check the individual page and license before downloading or shipping; keep a copy of the license/source metadata with each imported file.
+1. **Ambient gunfire** — HeyHar (Freesound), 2:20  
+   https://pixabay.com/sound-effects/film-special-effects-ambientgunfire-24696/
+   Save as `ambientgunfire-24696.mp3`.
 
-| Intended use | Clip / creator | Source |
-|---|---|---|
-| Continuous distant battlefield bed | Ambient Gunfire — HeyHar (Freesound) | https://pixabay.com/sound-effects/film-special-effects-ambientgunfire-24696/ |
-| Close combat / gunfight layer | Battle, War Zone Gun Fight — alanmcki (Freesound) | https://pixabay.com/sound-effects/film-special-effects-battle-war-zone-gun-fight-32155/ |
-| Artillery impacts | Artillery Gunfire — qubodup (Freesound) | https://pixabay.com/sound-effects/film-special-effects-artillery-gunfire-14607/ |
-| General combat mix | Firefight — TheBuilder15 (Freesound) | https://pixabay.com/sound-effects/film-special-effects-firefight-70199/ |
-| General battle layer | War Sound Effect — adamsmith3 | https://pixabay.com/sound-effects/film-special-effects-war-sound-effect-179574/ |
-| Distant gunfire / artillery echo | Distant Gunfire — TheStoryRug | https://pixabay.com/sound-effects/film-special-effects-distant-gunfire-355500/ |
-| Tank cannon layer | War Tank — MagiaZ | https://pixabay.com/sound-effects/city-war-tank-481284/ |
-| Short gunfire bursts | Guns Battle — SoundReality | https://pixabay.com/sound-effects/film-special-effects-guns-battle-525008/ |
+2. **Weapon ambience — WWII battlefield 01** — imagne_impossible, 1:30  
+   https://pixabay.com/sound-effects/film-special-effects-weapon-ambience-world-war-ii-battlefield-01-153373/
+   Save as `weapon-ambience-153373.mp3`.
 
-## Import rules
+Both individual Pixabay pages currently state that the clips are free under the Pixabay Content License. Re-check each page and the license when downloading, and retain this source record. These MP3 binaries are not yet in this repository because the current GitHub file integration cannot download binary media directly from Pixabay. Until the two files are placed in this folder, the audio engine falls back to its procedural distant-fire ambience.
 
-- Do not commit a clip until its page and license have been checked individually.
-- Do not redistribute any downloaded clip as a standalone asset pack.
-- Prefer short, loop-safe ambience and several varied one-shot recordings over one long repeated recording.
-- Normalise loudness, trim silence, and retain the original source URL, creator, download date and license note.
-- Use separate buses for music, sound effects and ambience; attenuate and pan battlefield events by world position.
-- Do not add synthetic or AI-generated troop voice acting. Text radio callouts may remain.
+## Add the two default ambience files
+
+Download each clip using its Pixabay page's **Free download** control, then place the MP3s in this folder with the exact filenames above. Commit them with the game branch. The audio engine will automatically load them after the player enables audio.
+
+## Weapon audio
+
+Rifle, machine-gun and cannon shots have separate procedural sound profiles, transient attack, low-frequency body and short battlefield echo. They remain available even when the optional ambience recordings are absent.
+
+## Particle engine
+
+The game vendors Proton v7.1.5 for particle simulation:
+- Project: https://github.com/drawcall/Proton
+- License: MIT, included at `src/vendor/PROTON-LICENSE.txt`
+- Integration: Proton handles particle motion/lifetime; IRON LINE's custom renderer draws world-space effects through the battlefield camera.
+
+## Asset rules
+
+- Do not redistribute Pixabay recordings as a standalone sound pack.
+- Keep the original source URL, creator, download date and license note.
+- Prefer varied short one-shots for rifle, MG and cannon layers if additional recorded samples are added later.
+- Keep Music, SFX and Ambience on separate volume buses.

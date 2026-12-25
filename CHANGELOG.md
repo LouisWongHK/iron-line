@@ -1,8 +1,8 @@
 ## v0.16.0 — Tactical Warfare & Intelligent AI
 - Restores the merged v0.15.0 Conquest interface and module while retaining the later Armory additions from main.
 - Replaces Local Versus with 2 vs 2: one player and an AI teammate against two independent AI commanders.
-- Adds commander personalities, lane assessment and role-aware reinforcement choices.
-- Adds destructible fieldworks, persistent rubble/crater damage, artillery impact feedback and vehicle damage smoke.
+- Adds commander personalities, lane assessment, threat-responsive reinforcement and autonomous squad orders; AI teammate squads cannot be directly selected or commanded by the player.
+- Adds destructible walls, ruins, sandbags, logs and anti-vehicle obstacles. Trenches withstand ordinary blast damage and may show surface wear without being removed. Persistent rubble/crater damage, artillery impact feedback and vehicle damage smoke.
 - Adds finite specialist ammunition and mission-cycle wounded recovery.
 - Adds mission-specific campaign terrain profiles and tactical suppression reactions.
 

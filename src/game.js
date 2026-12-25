@@ -841,7 +841,7 @@ function campStart(i){const key=campaignKey(),campaign=selectedCampaignData(),st
  toast(uiText("DEPLOYMENT PHASE: Select units → tap the map to position them. Press START when ready.","佈防階段：選擇部隊 → 點擊地圖部署。準備好後按「開戰」。"),4200);
  try{ac=ac||new AudioContext();ac.resume()}catch(e){}}
 /* ---- maps ---- */
-function campMap(){const mapSets={"kyiv-2022":["hostomel","irpin","hangars","irpin"],"donbas-2022":["sievierodonetsk","sievierodonetsk","sievierodonetsk"],"liberation-2022":["kharkiv","kharkiv","kharkiv"],"attrition-2023":["bakhmut","bakhmut","bakhmut"],"eastern-front-2024-25":["bakhmut","kharkiv","sievierodonetsk"],"taiwan-defence":["taiwan","sievierodonetsk","taiwan"]},mapId=(mapSets[G.campaignId]||mapSets["kyiv-2022"])[Math.min(G.campaignStage,2)],preset=MAP_PRESETS[mapId]||MAP_PRESETS.hostomel,cov=(type,x,lane)=>G.covers.push({type,x,lane,id:G.covers.length});
+function campMap(){const mapSets={"kyiv-2022":["hostomel","irpin","hangars","irpin"],"donbas-2022":["sievierodonetsk","sievierodonetsk","sievierodonetsk"],"liberation-2022":["kharkiv","kharkiv","kharkiv"],"attrition-2023":["bakhmut","bakhmut","bakhmut"],"eastern-front-2024-25":["bakhmut","kharkiv","sievierodonetsk"],"taiwan-defence":["taiwan","sievierodonetsk","taiwan"]},mapList=mapSets[G.campaignId]||mapSets["kyiv-2022"],mapId=mapList[Math.min(G.campaignStage,mapList.length-1)],preset=MAP_PRESETS[mapId]||MAP_PRESETS.hostomel,cov=(type,x,lane)=>G.covers.push({type,x,lane,id:G.covers.length});
  for(const [t,x,ls] of preset.rows)for(const l of ls)cov(t,x,+l);G.nextCover=G.covers.length;
  for(const x of preset.wires)for(let l=0;l<3;l++)if((l+x)%3!==1)G.wire.push({x,lane:l});
  const wrecks=[[],[["t90",138,4],["leo",100,37],["t90",196,27]],[["t90",100,3],["leo",170,38],["t90",226,15]]][i];

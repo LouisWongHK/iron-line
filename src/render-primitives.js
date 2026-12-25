@@ -136,7 +136,7 @@ function helicopterSprite(frame=0,crashed=false,ppm=1){
 const VEH={leo:{col:"#66704a",hull:7.7,muzzle:[7.1,2.15],top:3.0},t90:{col:"#56603c",hull:6.86,muzzle:[6.15,1.85],top:2.95},
  abrams:{col:"#5f6a45",hull:7.9,muzzle:[5.85,2.05],top:2.95},ztd:{col:"#5b6e62",hull:9.5,muzzle:[5.0,2.35],top:3.1},
  bradley:{col:"#69724b",hull:6.55,muzzle:[3.45,2.42],top:3.05},bmp:{col:"#57603f",hull:7.14,muzzle:[4.25,1.88],top:2.45},
- cm34:{col:"#576b42",hull:7.0,muzzle:[3.6,2.62],top:3.2},zbd:{col:"#5d7064",hull:9.5,muzzle:[3.5,2.4],top:3.0}};
+ cm34:{col:"#576b42",hull:7.0,muzzle:[3.6,2.62],top:3.2},zbd:{col:"#5d7064",hull:9.5,muzzle:[3.5,2.4],top:3.0},tos:{col:"#5b6241",hull:7.2,muzzle:[5.4,3.1],top:3.25}};
 function vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage=0){const key="v"+type+frame+(flash?1:0)+(wreck?"x":"")+"d"+damage+"@"+ppm;if(spriteCache[key])return spriteCache[key];
  const V=VEH[type],c=mk(16*ppm,5*ppm),g=c.getContext("2d");g.scale(ppm,ppm);g.translate(7,4.8);g.lineJoin="round";g.strokeStyle="#15160e";g.lineWidth=.045;
  const base=V.col,dk="#3b422c",lt="#848a60",black="#1b1b15",P=(a,f)=>poly(g,a,f),box=(x,y,w,h,f)=>P([x,-y,x+w,-y,x+w,-y-h,x,-y-h],f);
@@ -198,6 +198,7 @@ function vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage=0){const key="v"+ty
   gun(.7,1.9,4.25,.105,false);ln(.8,1.7,3.6,1.7,.075,black);
   P([-1.35,-1.55,-1.15,-2.03,-.45,-2.24,.45,-2.2,1.05,-1.9,1.2,-1.55],base);
   sight(-.3,2.22,.38,.22);box(-3.3,1.55,1.3,.14,dk);for(let i=0;i<3;i++)ln(-1.0+i*.16,1.8,-.9+i*.16,1.98,.09,black);ant(-1.1,2.05)}
+ else if(type==="tos"){tracks(-3.15,3.12,6,.36);P([-3.5,-.92,-3.45,-1.62,2.65,-1.62,3.45,-1.05,3.2,-.78,-3.4,-.78],base);for(let i=0;i<6;i++)box(-3.25+i*1.02,.8,.95,.42,i%2?base:"#4c5438");P([-1.4,-1.62,-1.3,-2.35,-.2,-2.5,1.2,-2.4,1.75,-1.62],base);box(-.85,3.12,3.65,1.85,"#434a32");for(let row=0;row<3;row++)for(let col=0;col<6;col++){const x=-.52+col*.56,y=2.88-row*.53;circ(x,y,.17,"#25271e");circ(x,y,.105,"#73765a",false)}box(-1.3,2.5,.45,.28,dk);sight(-.35,2.62,.42,.3);ant(-2.9,2.1)}
  else{for(const x of[-2.45,-1.05,.55,1.95])wheel(x,.62,.62,true); // CM-34 8x8
   P([-3.5,-.95,-3.5,-2.15,-3.2,-2.28,1.45,-2.28,3.5,-1.5,3.35,-1.05,2.75,-.85,2.6,-1.25,1.3,-1.25,1.1,-.9,-.2,-.9,-.4,-1.25,-1.7,-1.25,-1.9,-.9],base);
   P([1.5,-2.24,3.4,-1.52,3.25,-1.46,1.4,-2.16],lt);for(let i=0;i<4;i++)box(-3.3+i*1.1,1.45,1.0,.6,i%2?"#4f6239":base);

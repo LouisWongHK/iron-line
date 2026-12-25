@@ -5,7 +5,7 @@
   const DOCTRINE={ua:{size:10,label:"10-person gameplay baseline"},ru:{size:7,label:"7-person gameplay baseline"},tw:{size:9,label:"9-person gameplay baseline"},cn:{size:9,label:"9-person gameplay baseline"}};
   const EXTRA={ua:[["rifle","ak","Rifleman"],["rifle","m4","Rifleman"],["rifle","ak","Rifleman"],["rifle","m4","Rifleman"]],ru:[["rifle","ak","Rifleman"]],tw:[["rifle","t91","Rifleman"],["rifle","t91","Rifleman"],["rifle","t91","Rifleman"]],cn:[["rifle","qbz","Rifleman"],["rifle","qbz","Rifleman"]]};
   function buildRoster(P,k,entry){
-    const source=(entry?.[1]||[]).map(m=>({...m}));
+    let source=(entry?.[1]||[]).map(m=>({...m}));
     if(k!=="rifle")return source;
     const size=DOCTRINE[P?.key]?.size||source.length;
     if(P?.key==="tw"&&source.length>=6){const o=source;source=[o[0],o[1],o[3],o[5],{w:"rifle",s:"t91",n:"Squad leader"},o[2],o[4],{w:"rifle",s:"t91",n:"Rifleman"},{w:"rifle",s:"t91",n:"Rifleman"}];}

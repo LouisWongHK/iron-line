@@ -1,3 +1,10 @@
+## v0.10.8 — Audio hooks and campaign expansion foundation
+- Added local Pixabay sample hooks for artillery support and wounded-soldier groans; procedural audio remains the fallback until the MP3 files are added.
+- Kept ambientgunfire as the primary recorded battlefield ambience source.
+- Reduced battle-map thumbnail height and tightened the responsive map picker grid.
+- Updated the visible build label to v0.10.8.
+- Added the regional campaign, faction identity, progression and supply design specification. The new campaigns are not yet playable; runtime campaign and faction support remains follow-up work.
+
 # IRON LINE — Development changelog
 
 ## v0.10.2 — Campaign and gameplay stability repair

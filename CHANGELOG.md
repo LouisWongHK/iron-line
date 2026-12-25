@@ -6,7 +6,7 @@
 - Added distinct class visuals for assault, recon and special forces, plus a medic armband. Squad Status now shows each member's weapon, weapon damage and protection percentage.
 - Added `docs/V0.13.0_INDIVIDUAL_INFANTRY_DOCTRINE.md`.
 
-Validation: pending static and browser checks.
+Validation: JavaScript syntax parsing passed for game, rendering, squad tactics, squad AI and the new doctrine module. All 25 distinct weapon keys used by the new loadouts resolve to existing or newly-added weapon profiles; all eight faction loadout definitions were checked. Browser playtesting, mid-battle stability, AI behaviour and balance remain outstanding.
 
 ## v0.12.1 — National Infantry, Reconnaissance & Special Forces
 - Added three new infantry tiers for all eight nations: assault infantry, reconnaissance infantry and special forces, alongside the existing standard infantry.

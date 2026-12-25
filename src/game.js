@@ -90,6 +90,7 @@ const scaledSupplyCost=(P,base,factor=1)=>Math.max(5,Math.floor((base*(P?.supply
 const FIRE_SUPPORT_PROFILES={barrage:{cost:220,cooldown:26,count:7,spreadX:16,spreadY:8,delay:2,interval:.38,radius:4.2,damage:80},precision:{cost:350,cooldown:45,count:1,spreadX:0,spreadY:0,delay:3.2,interval:0,radius:9,damage:260},salvo:{cost:300,cooldown:36,count:12,spreadX:22,spreadY:10,delay:1.8,interval:.24,radius:3.6,damage:68},drone:{cost:280,cooldown:34,count:3,spreadX:7,spreadY:5,delay:1.4,interval:.9,radius:5.2,damage:125}};
 const fireProfileFor=(P,i)=>FIRE_SUPPORT_PROFILES[P?.D?.fireProfiles?.[i]]||FIRE_SUPPORT_PROFILES[i===0?"barrage":"precision"];
 const fireSupportCost=(P,i)=>scaledSupplyCost(P,fireProfileFor(P,i).cost,P?.assignment?.supportCost||1);
+const unitSupplyCost=(P,k)=>{const K=KINDS[k];if(!K)return 0;const doctrine=P?.assignment||{},cat=K.armor?"vehicle":(["rifle","assault","recon","sf","mg","eng","rpg","atgm","sniper"].includes(k)?"infantry":"support"),factor=cat==="vehicle"?(doctrine.vehicleCost||1):cat==="infantry"?(doctrine.infantryCost||1):(doctrine.supportCost||1);return scaledSupplyCost(P,K.cost,factor*(P?.D?.unitCostScale?.[k]||1))};
 const COVER={trench:{n:"Trench",dmg:.3,acc:1.15},bunker:{n:"Reinforced bunker",dmg:.2,acc:1.2},building:{n:"Concrete building",dmg:.36,acc:1.12},bags:{n:"Sandbags",dmg:.45,acc:1.12},wall:{n:"Ruined wall",dmg:.5,acc:1.08},ruin:{n:"Collapsed building",dmg:.48,acc:1.1},logs:{n:"Log barricade",dmg:.55,acc:1.08},crater:{n:"Shell crater",dmg:.65,acc:1},teeth:{n:"Concrete blocks",dmg:.55,acc:1.05}};
 const normalizeUnitKey=k=>k==="at"?"atgm":k;
 const hasUnit=(S,k)=>{const K=KINDS[k];if(!S||!K)return false;if(K.armor){const v=S.veh?.[k];return Array.isArray(v)&&v.length>=3}const e=S[k];return Array.isArray(e)&&Array.isArray(e[1])&&e[1].length>0};
@@ -456,7 +457,7 @@ function showUnitTip(c,el,ms=0){const d=unitCardMeta(c.k,c.name);clearTimeout(ti
 function deck(p,el){el.innerHTML="";hideUnitTip();const P=G.P[p],list=[];
  const campaignUnits=!G.camp?KEYS:(G.M.units||[]).concat(G.bmd?["ifv"]:[]);
  const campaignUnlocks=[];
- (G.camp?campaignUnits.concat(campaignUnlocks):KEYS).forEach(k=>{if(!hasUnit(P.D,normalizeUnitKey(k)))return;const key=normalizeUnitKey(k);if(!G.camp&&(!save.own.includes(key)||!loadoutFor(P.key).includes(key)))return;list.push({k:key,name:unitDisplayName(P.D,key),size:KINDS[key].armor?"1 vehicle":P.D[key][1].length+" personnel",cost:G.camp&&key==="ifv"?0:scaledSupplyCost(P,KINDS[key].cost,P.D.unitCostScale?.[key]||1)})});
+ (G.camp?campaignUnits.concat(campaignUnlocks):KEYS).forEach(k=>{if(!hasUnit(P.D,normalizeUnitKey(k)))return;const key=normalizeUnitKey(k);if(!G.camp&&(!save.own.includes(key)||!loadoutFor(P.key).includes(key)))return;list.push({k:key,name:unitDisplayName(P.D,key),size:KINDS[key].armor?"1 vehicle":P.D[key][1].length+" personnel",cost:unitSupplyCost(P,key)})});
  P.D.fire.forEach((n,i)=>(!G.camp||(G.M.fires||[]).includes(i))&&(G.camp||loadoutFor(P.key).includes("fire"+i))&&list.push({k:"fire"+i,name:n,cost:fireSupportCost(P,i)}));
  const nd=NATIONAL_DOCTRINE[P.key];if(nd){const built=G.structures?.filter(st=>st.p===p).length||0;list.push({k:"facility",name:nd.structureName+" · REAR",cost:scaledSupplyCost(P,nd.cost,1+built*.42),built,cap:nd.facilityLimit||1})}
  el.style.setProperty("--cols",Math.ceil(list.length/2));
@@ -469,7 +470,7 @@ function deck(p,el){el.innerHTML="";hideUnitTip();const P=G.P[p],list=[];
   b.onpointerenter=e=>{if(e.pointerType==="mouse")showUnitTip(c,b)};b.onpointerleave=e=>{if(e.pointerType==="mouse")hideUnitTip()};b.onfocus=()=>{if(b.matches(":focus-visible"))showUnitTip(c,b)};b.onblur=hideUnitTip;
   el.appendChild(b);c.el=b}
  decks[p]=list}
-function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)return null;const K=KINDS[k];if(!K)return null;let supplyPaid=0;if(!free){const doctrine=P.assignment||{},cat=K.armor?"vehicle":(["rifle","assault","recon","sf","mg","eng","rpg","atgm","sniper"].includes(k)?"infantry":"support"),factor=cat==="vehicle"?(doctrine.vehicleCost||1):cat==="infantry"?(doctrine.infantryCost||1):(doctrine.supportCost||1),unitCost=scaledSupplyCost(P,K.cost,factor*(P.D.unitCostScale?.[k]||1));if(P.sup<unitCost||P.cd[k]>0)return null;supplyPaid=unitCost;P.sup-=unitCost;P.cd[k]=K.cd}
+function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)return null;const K=KINDS[k];if(!K)return null;let supplyPaid=0;if(!free){const unitCost=unitSupplyCost(P,k);if(P.sup<unitCost||P.cd[k]>0)return null;supplyPaid=unitCost;P.sup-=unitCost;P.cd[k]=K.cd}
  const vehicleProfile=K.armor?(P.D.veh?.[k]?.[3]||{}):null;
  const x=at!==undefined?at:(P.dir>0?(G.camp&&G.spawnX!==undefined?G.spawnX:12):LEN-12),u={id:++G.uid,p,k,K,lane,x,m:[],order:k==="spg"?"hold":"adv",cover:null,skip:new Set(),charge:false,botT:0,mines:k==="eng"?2:0,vehicleProfile,supplyPaid};
  const add=(o)=>u.m.push(Object.assign({x:x-P.dir*R()*3,pin:0,y:LANES[lane]+(R()-.5)*3,cool:R()*2,flash:0,walk:R()*6,moving:false,hit:0,wcool:[R()*2,R()*2]},o));

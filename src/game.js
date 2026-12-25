@@ -344,6 +344,22 @@ function voiceSay(p,kind,unit){
    cynic:["Another order… hope supplies actually arrive.","又一份命令……希望這次真的有補給。"],
    patriot:["We are defending our home.","我們正在保衛自己的家園。"],
    joker:["When this is over, I am taking a long holiday.","戰爭結束後，我要放個長假。"]
+  ,idealistic:["There has to be a better way than this.","一定有比戰爭更好的解決方法。"],
+   quiet:["No point wasting words. Watch the line.","不必多說，留意防線。"],
+   medic:["Stay with me. I still have work to do.","撐住，我還有工作要做。"],
+   bookworm:["I had a book waiting on my desk.","我的書桌上還有一本未看完的書。"],
+   musician:["I promised I'd play that song again.","我答應過會再奏一次那首歌。"],
+   optimist:["We'll see the morning. We always do.","我們會看到明天的早晨，一定會。"],
+   worrier:["I should have written home yesterday.","我昨天就應該寫信回家。"],
+   stoic:["Breathe. One thing at a time.","呼吸，一件事一件事處理。"],
+   peacemaker:["I hope they find a way to stop this.","希望他們終有辦法讓這一切停止。"],
+   mechanic:["Listen to that engine. She's still got life.","聽聽引擎聲，它還能繼續跑。"],
+   dreamer:["After this, I want to see the mountains.","這一切結束後，我想去看看群山。"],
+   protector:["Stay behind me. That's an order.","躲在我身後，這是命令。"],
+   hothead:["Come on then!","來吧！"],
+   storyteller:["This will make one hell of a story.","這一定會成為一個驚人的故事。"],
+   leader:["Keep them together. Nobody gets left behind.","保持隊形，任何人都不能被留下。"],
+   homesick:["I miss the sound of my own street.","我想念家鄉街道的聲音。"]
   };const chosen=thought[record.personality]||thought.family;let en=chosen[0],zh=chosen[1];
    if(memory.comradesLost>0){en="I won't forget the ones who never made it home.";zh="我不會忘記那些再也沒能回家的人。"}
    else if(memory.wounds>0){en="I've been wounded. Still here.";zh="我受過傷，但我還在這裡。"}
@@ -1208,7 +1224,7 @@ function campFinish(w){if(G.over)return;G.over=true;const game=G,M=G.M,i=G.campa
  // Persist personnel outcomes even after a failed attempt: the battlefield has consequences.
  for(const r of C.roster)if(r.rest)r.rest=0;
  const merged=new Map();for(const r of all)merged.set(r.id,r);C.roster=[...merged.values()];
- for(const r of used){ensureSoldierRecord(r);const mem=r.memory;mem.deployments++;mem.lastMission=i;mem.comradesLost+=dead.length;if(dead.includes(r)){r.dead=true;r.rest=0;mem.kia++;mem.lastOutcome="KIA"}else if(ev.includes(r)){r.rest=1;mem.wounds++;mem.lastOutcome="WIA / EVACUATED"}else{r.xp++;r.rest=0;mem.survived++;mem.lastOutcome="SURVIVED";if(r.xp>=2)r.veteran=true}}
+ for(const r of used){ensureSoldierRecord(r);const mem=r.memory;mem.deployments++;mem.lastMission=i;mem.comradesLost+=dead.length;if(dead.includes(r)){r.dead=true;r.rest=0;mem.kia++;mem.lastOutcome="KIA";assignLastWords(r)}else if(ev.includes(r)){r.rest=1;mem.wounds++;mem.lastOutcome="WIA / EVACUATED"}else{r.xp++;r.rest=0;mem.survived++;mem.lastOutcome="SURVIVED";if(r.xp>=2)r.veteran=true}}
  const deployedKinds=[...new Set(G.U.filter(u=>u.p===0&&(u.K.armor||(G.used.size&&u.m.some(m=>m.rid&&G.used.has(m.rid))))).map(u=>u.k).filter(k=>UNIT_DEVELOPMENT[k]))];
  for(const k of deployedKinds){const ur=unitRecord(C,k);ur.xp+=(win?2:1);const thresholds=[0,0,3,7,12,18];while(ur.level<5&&ur.xp>=thresholds[ur.level+1]){ur.level++;toast(UNIT_DEVELOPMENT[k].name+" PROMOTED · LEVEL "+ur.level,1800)}}
  C.requisition=(C.requisition??3)+(win?2:1)+n+(win&&dead.length===0?2:dead.length<=3?1:0);
@@ -1216,7 +1232,7 @@ function campFinish(w){if(G.over)return;G.over=true;const game=G,M=G.M,i=G.campa
  const report={mission:i,result:win?"MISSION COMPLETE":"MISSION FAILED",time:Math.round(G.t),kia:dead.length,wounded:ev.length,personnel:used.length,enemy:G.P[1].pts||0,stars:win?n:0,lowCasualtyBonus:win?(dead.length===0?2:dead.length<=3?1:0):0,date:new Date().toISOString()};
  C.history=C.history||[];C.history.push(report);C.history=C.history.slice(-12);save.coins+=win?120:45;
  const mvpCandidates=(game.personnel||[]).filter(m=>m.combatOwner===0&&m.rid&&m.combatStats).map(m=>({m,score:(m.combatStats.kills||0)*100+(m.combatStats.vehicleKills||0)*180+(m.combatStats.damage||0)*.12})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
- C.mvpRecords=C.mvpRecords||[];mvpCandidates.forEach((x,rank)=>{const record=C.roster.find(r=>r.id===x.m.rid);C.mvpRecords.push({soldierId:x.m.rid,name:record?.name||x.m.combatName||"Unknown",unit:x.m.squadKind||"rifle",faction:record?.faction||G.P[0].key,kills:x.m.combatStats.kills||0,vehicleKills:x.m.combatStats.vehicleKills||0,damage:Math.round(x.m.combatStats.damage||0),rank:rank+1,mission:M.nameEn||M.name,campaignId:G.campaignId,date:new Date().toISOString()})});C.mvpRecords=C.mvpRecords.slice(-60);persist();
+ C.mvpRecords=C.mvpRecords||[];mvpCandidates.forEach((x,rank)=>{const record=C.roster.find(r=>r.id===x.m.rid);C.mvpRecords.push({soldierId:x.m.rid,name:record?.name||x.m.combatName||"Unknown",unit:x.m.squadKind||"rifle",faction:record?.faction||G.P[0].key,sex:record?.sex||"Unknown",birthYear:record?.birthYear||null,age:record?soldierAge(record):null,lastWords:record?.lastWords||null,kills:x.m.combatStats.kills||0,vehicleKills:x.m.combatStats.vehicleKills||0,damage:Math.round(x.m.combatStats.damage||0),rank:rank+1,mission:M.nameEn||M.name,campaignId:G.campaignId,date:new Date().toISOString()})});C.mvpRecords=C.mvpRecords.slice(-60);persist();
  setTimeout(()=>{if(G!==game)return;$('hud').style.display='none';$('end').style.display='block';$('cbar').style.display='none';const zh=uiText("en","zh")==="zh";
   $('eTitle').textContent=win?uiText("MISSION COMPLETE","任務完成"):uiText("AFTER ACTION REPORT · MISSION FAILED","戰後報告 · 任務失敗");
   const names=a=>a.map(r=>r.name).join(zh?"、":", ")||(zh?"無":"None");
@@ -1359,7 +1375,13 @@ function unitTypeMark(k){return ({rifle:"♟",mg:"▤",eng:"⚒",atgm:"◎",rpg:
 function renderPersonnel(){
  const C=campSave(),el=$("personnelContent");if(!el)return;
  if(!C.roster.length){el.textContent="No personnel records yet. Soldiers are registered as units deploy during the campaign.";return}
- el.innerHTML=C.roster.map(r=>{ensureSoldierRecord(r);const m=r.memory,trait={family:"Family man",veteran:"Old hand",young:"Young recruit",cynic:"Cynic",patriot:"Patriot",joker:"Barracks humour"}[r.personality]||"Soldier";let memory=r.dead?"Their service ended here.":m.comradesLost>0?"Remembers "+m.comradesLost+" comrade(s) lost in action.":m.wounds>0?"Wounded in action "+m.wounds+" time(s); still serving.":m.deployments>1?"Returned to the line after "+m.deployments+" deployments.":m.deployments===1?"First combat deployment recorded.":"No combat record yet.";return '<div class="rosterEntry"><b>'+r.name+'</b> · '+(r.dead?"KILLED IN ACTION":r.rest?"WOUNDED · RESTING":"ACTIVE")+'<small>Role: '+r.k+' · '+trait+' · XP: '+r.xp+' · Deployments: '+m.deployments+'</small><small>MEMORY: '+memory+'</small></div>'}).join("");
+ el.innerHTML="";C.roster.forEach(r=>{ensureSoldierRecord(r);const card=document.createElement("article");card.className="rosterEntry"+(r.dead?" fallenEntry":"");
+  const name=document.createElement("b");name.textContent=r.name+" · "+(r.dead?"KILLED IN ACTION":r.rest?"WOUNDED · RESTING":"ACTIVE");
+  const bio=document.createElement("small");bio.textContent=personalityLabel(r)+" · "+r.sex+" · Born "+r.birthYear+" · Age "+soldierAge(r);
+  const detail=document.createElement("small");detail.textContent="Role: "+r.k+" · XP: "+r.xp+" · Deployments: "+r.memory.deployments;
+  const memory=document.createElement("small");memory.textContent="MEMORY: "+(r.dead?"Service ended in action.":r.memory.comradesLost>0?"Remembers "+r.memory.comradesLost+" fallen comrade(s).":r.memory.wounds>0?"Wounded "+r.memory.wounds+" time(s); still serving.":r.memory.deployments>1?"Returned to the line after "+r.memory.deployments+" deployments.":"No combat record yet.");
+  card.append(name,bio,detail,memory);if(r.dead&&r.lastWords){const quote=document.createElement("p");quote.className="lastWords";quote.textContent="LAST WORDS · “"+lastWordsText(r)+"”";card.appendChild(quote)}el.appendChild(card);
+ });
 }
 function renderRemembrance(){
  const stats=$("remembranceStats"),mvpRoot=$("mvpContent"),fallenRoot=$("fallenContent"),rollRoot=$("serviceRollContent");if(!stats||!mvpRoot||!fallenRoot||!rollRoot)return;
@@ -1367,16 +1389,41 @@ function renderRemembrance(){
  const data=window.IRON_LINE_DATA?.campaigns,allCampaigns=[...(data?.ukraineCampaigns||[]),data?.taiwanCampaign,data?.israelPalestineCampaign,data?.iranUsaCampaign].filter(Boolean),records=[],mvps=[];
  for(const [key,C] of Object.entries(save.campaigns||{})){
   const campaignId=key.startsWith("campaign:")?key.slice(9):(key==="ukraine"?"kyiv-2022":key==="taiwan"?"taiwan-defence":key),campaign=allCampaigns.find(c=>c.id===campaignId),campaignLabel=labels[key]||campaign?.title||campaignId.toUpperCase();
-  (C.roster||[]).forEach(r=>{ensureSoldierRecord(r);records.push({r,campaignLabel,campaignId})});
+  (C.roster||[]).forEach(r=>{r.campaignId=r.campaignId||campaignId;ensureSoldierRecord(r);records.push({r,campaignLabel,campaignId})});
   (C.mvpRecords||[]).forEach(m=>mvps.push({...m,campaignLabel}));
  }
+ (save.customPersonnel||[]).forEach(r=>{ensureSoldierRecord(r);records.push({r,campaignLabel:"CUSTOM BATTLE · "+(r.battleLabel||"FREE BATTLE"),campaignId:"custom"})});
+ (save.customMvpRecords||[]).forEach(m=>mvps.push({...m,campaignLabel:m.campaignLabel||"CUSTOM BATTLE"}));
  const fallen=records.filter(x=>x.r.dead),active=records.filter(x=>!x.r.dead),kiaCount=fallen.length,wiaCount=records.filter(x=>!x.r.dead&&x.r.rest).length;
- stats.innerHTML="";[[records.length,"PERSONNEL RECORDED"],[kiaCount,"FALLEN IN SERVICE"],[wiaCount,"WOUNDED / RESTING"],[mvps.length,"MVP COMMENDATIONS"]].forEach(([n,label])=>{const card=document.createElement("div");card.className="remembranceStat";const b=document.createElement("b");b.textContent=String(n);const s=document.createElement("small");s.textContent=label;card.append(b,s);stats.appendChild(card)});
- const makeCard=(r,campaignLabel,status,kind)=>{const article=document.createElement("article");article.className="remembranceCard "+kind;const portrait=icon(r.faction||"ua",r.k||"rifle",88,54);portrait.className="remembrancePortrait";portrait.setAttribute("aria-label",(r.k||"rifle")+" unit portrait");const body=document.createElement("div"),name=document.createElement("b"),meta=document.createElement("small"),detail=document.createElement("p"),memory=document.createElement("small"),m=r.memory||{},trait={family:"Family man",veteran:"Old hand",young:"Young recruit",cynic:"Cynic",patriot:"Patriot",joker:"Barracks humour"}[r.personality]||"Soldier";name.textContent=r.name||"Unknown soldier";meta.textContent=(r.k||"rifle").toUpperCase()+" · "+campaignLabel+" · "+status;detail.textContent="XP "+(r.xp||0)+" · "+trait+" · "+(m.deployments||0)+" deployments · "+(m.survived||0)+" survived";memory.textContent="Memory: "+(m.wounds||0)+" WIA · "+(m.kia||0)+" KIA · "+(m.comradesLost||0)+" comrades lost · "+(m.lastOutcome||"No combat record");body.append(name,meta,detail,memory);article.append(portrait,body);return article};
+ stats.innerHTML="";[[records.length,"PERSONNEL RECORDED"],[active.length,"ACTIVE / RESERVE"],[kiaCount,"FALLEN IN SERVICE"],[wiaCount,"WOUNDED / RESTING"],[mvps.length,"MVP COMMENDATIONS"]].forEach(([n,label])=>{const card=document.createElement("div");card.className="remembranceStat";const b=document.createElement("b");b.textContent=String(n);const s=document.createElement("small");s.textContent=label;card.append(b,s);stats.appendChild(card)});
+ const makeCard=(r,campaignLabel,status,kind)=>{
+  const article=document.createElement("article");article.className="remembranceCard "+kind;
+  const portrait=icon(r.faction||"ua",r.k||"rifle",88,54);portrait.className="remembrancePortrait";portrait.setAttribute("aria-label",(r.k||"rifle")+" unit portrait");
+  const body=document.createElement("div"),name=document.createElement("b"),meta=document.createElement("small"),detail=document.createElement("p"),bio=document.createElement("small"),memory=document.createElement("small"),m=r.memory||{};
+  name.textContent=r.name||"Unknown soldier";meta.textContent=(r.k||"rifle").toUpperCase()+" · "+campaignLabel+" · "+status;
+  detail.textContent="XP "+(r.xp||0)+" · "+personalityLabel(r)+" · "+(m.deployments||0)+" deployments · "+(m.survived||0)+" survived";
+  bio.textContent=r.sex+" · Born "+r.birthYear+" · Age "+soldierAge(r)+" at time of service";
+  memory.textContent="Memory: "+(m.wounds||0)+" WIA · "+(m.kia||0)+" KIA · "+(m.comradesLost||0)+" comrades lost · "+(m.lastOutcome||"No combat record");
+  body.append(name,meta,detail,bio,memory);if(r.dead&&r.lastWords){const quote=document.createElement("p");quote.className="lastWords";quote.textContent="LAST WORDS · “"+lastWordsText(r)+"”";body.appendChild(quote)}
+  article.append(portrait,body);return article;
+ };
  const empty=(root,msg)=>{const p=document.createElement("p");p.className="remembranceEmpty";p.textContent=msg;root.appendChild(p)};
- mvpRoot.innerHTML="";mvps.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));if(!mvps.length)empty(mvpRoot,"No MVP commendations recorded yet. Complete a campaign mission to earn the first entry.");else mvps.slice(0,30).forEach(m=>{const article=document.createElement("article");article.className="remembranceCard mvp";const portrait=icon(m.faction||"ua",m.unit||"rifle",88,54);portrait.className="remembrancePortrait";const body=document.createElement("div"),name=document.createElement("b"),meta=document.createElement("small"),detail=document.createElement("p"),battle=document.createElement("small");name.textContent=m.name||"Unknown soldier";meta.textContent="MVP #"+(m.rank||1)+" · "+m.campaignLabel;detail.textContent=(m.unit||"rifle").toUpperCase()+" · "+(m.kills||0)+" kills · "+(m.vehicleKills||0)+" vehicle kills · "+(m.damage||0)+" damage";battle.textContent=m.mission||"Campaign mission";body.append(name,meta,detail,battle);article.append(portrait,body);mvpRoot.appendChild(article)});
- fallenRoot.innerHTML="";if(!fallen.length)empty(fallenRoot,"No fallen personnel recorded. Every soldier's service record will remain here if they are lost.");else fallen.sort((a,b)=>(b.r.memory?.lastMission||0)-(a.r.memory?.lastMission||0)).forEach(x=>fallenRoot.appendChild(makeCard(x.r,x.campaignLabel,"KILLED IN ACTION","fallen")));
- rollRoot.innerHTML="";if(!records.length)empty(rollRoot,"No personnel have been deployed yet. The roll of service will grow as your campaign progresses.");else records.forEach(x=>rollRoot.appendChild(makeCard(x.r,x.campaignLabel,x.r.dead?"KILLED IN ACTION":x.r.rest?"WOUNDED / RESTING":"ACTIVE","service")));
+ mvpRoot.innerHTML="";mvps.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+ if(!mvps.length)empty(mvpRoot,"No MVP commendations recorded yet. Complete a campaign mission or custom battle to earn the first entry.");
+ else mvps.slice(0,100).forEach(m=>{
+  const record=records.find(x=>String(x.r.id)===String(m.soldierId))?.r,article=document.createElement("article");article.className="remembranceCard mvp";
+  const portrait=icon(m.faction||"ua",m.unit||"rifle",88,54);portrait.className="remembrancePortrait";
+  const body=document.createElement("div"),name=document.createElement("b"),meta=document.createElement("small"),detail=document.createElement("p"),bio=document.createElement("small"),battle=document.createElement("small");
+  name.textContent=m.name||"Unknown soldier";meta.textContent="MVP #"+(m.rank||1)+" · "+m.campaignLabel;
+  detail.textContent=(m.unit||"rifle").toUpperCase()+" · "+(m.kills||0)+" kills · "+(m.vehicleKills||0)+" vehicle kills · "+(m.damage||0)+" damage";
+  const sex=m.sex||record?.sex,birthYear=m.birthYear||record?.birthYear,age=m.age??(record?soldierAge(record):null);
+  bio.textContent=(sex||"Unknown sex")+(birthYear?" · Born "+birthYear:"")+(age!==null?" · Age "+age:"");
+  battle.textContent=m.mission||"Campaign mission";body.append(name,meta,detail,bio,battle);
+  const finalWords=m.lastWords||record?.lastWords;if(finalWords){const quote=document.createElement("p");quote.className="lastWords";quote.textContent="LAST WORDS · “"+uiText(finalWords.en,finalWords.zh)+"”";body.appendChild(quote)}
+  article.append(portrait,body);mvpRoot.appendChild(article);
+ });
+ fallenRoot.innerHTML="";if(!fallen.length)empty(fallenRoot,"No fallen personnel recorded. Every soldier's service record will remain here if they are lost.");else fallen.sort((a,b)=>String(b.r.lastBattleDate||b.r.memory?.lastMission||"").localeCompare(String(a.r.lastBattleDate||a.r.memory?.lastMission||""))).forEach(x=>fallenRoot.appendChild(makeCard(x.r,x.campaignLabel,"KILLED IN ACTION","fallen")));
+ rollRoot.innerHTML="";if(!records.length)empty(rollRoot,"No personnel have been deployed yet. The roll of service will grow as your campaign and custom battles progress.");else records.forEach(x=>rollRoot.appendChild(makeCard(x.r,x.campaignLabel,x.r.dead?"KILLED IN ACTION":x.r.rest?"WOUNDED / RESTING":"ACTIVE","service")));
 }
 // Mobile Safari-safe title-screen navigation. Keep both native click and pointer/touch activation.
 function enterTheatre(){try{showScreen("mainMenu");}catch(err){console.error("IRON LINE navigation error:",err);}}

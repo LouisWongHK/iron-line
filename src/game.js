@@ -63,7 +63,7 @@ const MAP_PRESETS={
  ,"danshui-beach":{name:"淡水 River and Coast",sub:"Fictional Taiwan campaign · estuary, beach frontage and riverside warehouses",rows:[["logs",30,"02"],["bags",52,"1"],["teeth",76,"012"],["wall",98,"02"],["crater",122,"1"],["bags",146,"02"],["logs",170,"1"],["trench",194,"012"],["wall",218,"02"],["bags",240,"1"]],wires:[84,160,220]}
  ,"hong-kong":{name:"Hong Kong Harbour Crossroads",sub:"Fictional alternate-history campaign · harbourfront, container yards and steep urban terrain",rows:[["wall",30,"012"],["ruin",50,"02"],["bags",70,"1"],["logs",92,"02"],["ruin",114,"012"],["wall",136,"1"],["bags",158,"02"],["ruin",180,"012"],["crater",202,"1"],["wall",224,"02"],["bags",242,"1"]],wires:[62,130,194]}
  ,"tiananmen-square":{name:"Tiananmen Square",sub:"Fictional alternate-history crisis · broad civic plaza and surrounding urban approaches",rows:[["wall",34,"02"],["bags",58,"1"],["ruin",82,"02"],["crater",106,"1"],["wall",130,"02"],["bags",154,"1"],["ruin",178,"02"],["logs",202,"1"],["wall",226,"02"],["bags",244,"1"]],wires:[92,166,222]}
-;
+};
 const MODES={defend:["Endless Defence","Survive unlimited enemy waves. The pressure escalates every wave."],skirmish:["Free Battle","Fight an adaptive AI opponent with any nation matchup."],pvp:["Local Versus","Two players command opposing forces on the same device."]};
 let save={coins:1000,own:[]};
 try{const s=JSON.parse(localStorage.getItem("ironline"));if(s&&Array.isArray(s.own))save=s}catch(e){}

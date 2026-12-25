@@ -879,9 +879,9 @@ const WAVES=[{t:6,heli:[H_(128,1,["rifle"])],ground:[["rifle",2]]},
  {t:50,heli:[H_(116,2,["rifle","mg"])],ground:[["rifle",1]],strafe:0},
  {t:100,heli:[H_(46,0,["rifle"]),H_(134,2,["at"])],ground:[["rifle",1],["eng",1],["mg",0],["rifle",2]],strafe:1},
  {t:155,heli:[H_(122,0,["rifle"]),H_(122,2,["rifle"]),H_(56,1,["mg"])],ground:[["ifv",1],["rifle",2],["ifv",0],["rifle",1],["mg",2]],strafe:2}];
-function launch(w){const seen=new Set();w.heli.forEach((h,j)=>{const key=h.x+":"+h.lane;if(seen.has(key))return;seen.add(key);G.helis.push(Object.assign({id:"mi8-"+G.wave+"-"+j,px:LEN+30+j*26,t:0,done:false,hover:0,down:false},h))});
+function launch(w){if(G.campaignId==="kyiv-2022"){const seen=new Set();w.heli.forEach((h,j)=>{const key=h.x+":"+h.lane;if(seen.has(key))return;seen.add(key);G.helis.push(Object.assign({id:"mi8-"+G.wave+"-"+j,px:LEN+30+j*26,t:0,done:false,hover:0,down:false},h))})}
  (w.ground||[]).forEach(([k,l],j)=>foe(k,l,LEN-18-j*7,false,true));
- if(w.strafe!==undefined){for(let s=0;s<5;s++)G.bombs.push({x:68+s*5,y:LANES[w.strafe],t:4+s*.25,r:3.2,d:55,p:1});toast(uiText("MI-8 ROCKET ATTACK! WATCH FOR THE RED IMPACT ZONE","Mi-8 火箭攻擊！留意紅色攻擊區域"),2200)}else toast(uiText("HELICOPTER! VDV AIR ASSAULT INBOUND","直升機！VDV 正在空降"),2200)}
+ if(G.campaignId==="kyiv-2022"&&w.strafe!==undefined){for(let s=0;s<5;s++)G.bombs.push({x:68+s*5,y:LANES[w.strafe],t:4+s*.25,r:3.2,d:55,p:1});toast(uiText("MI-8 ROCKET ATTACK! WATCH FOR THE RED IMPACT ZONE","Mi-8 火箭攻擊！留意紅色攻擊區域"),2200)}else if(G.campaignId==="kyiv-2022")toast(uiText("HELICOPTER! VDV AIR ASSAULT INBOUND","直升機！VDV 正在空降"),2200);else toast(uiText("ENEMY GROUND ASSAULT INBOUND","敵軍地面攻勢即將到達"),2200)}
 function campBot(dt){for(const u of G.U){if(u.p!==1||!u.attack||!u.cover)continue;u.botT-=dt;if(u.botT<=0)advance(u)}}
 function campStep(dt){const M=G.M,me=G.P[0],i=M.id;G.P[1].morale=Math.max(G.P[1].morale,5);G.flare=Math.max(0,G.flare-dt);G.intel=Math.max(0,G.intel-dt);
  const mine=G.U.filter(u=>u.p===0),foes=G.U.filter(u=>u.p===1);

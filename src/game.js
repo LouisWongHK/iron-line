@@ -487,12 +487,12 @@ function casualties(dt){scanT-=dt;const scan=scanT<=0;if(scan)scanT=.5;
   if(m.moving)m.walk+=dt*7}
  G.cas=G.cas.filter(c=>!c.gone)}
 /* ---------- digging and mines ---------- */
-function startDig(u){if(u.K.armor||u.cover||u.dig)return false;const x=u.m.reduce((a,m)=>a+m.x,0)/u.m.length;
+function startDig(u){if(u.K.armor||u.cover||u.dig)return false;u.repairTarget=null;const x=u.m.reduce((a,m)=>a+m.x,0)/u.m.length;
  if(x<2||x>LEN-2){toast("MOVE ONTO THE FIELD FIRST",900);return false}
  if(G.covers.some(c=>c.lane===u.lane&&Math.abs(c.x-x)<4)){toast("TOO CLOSE TO OTHER COVER",900);return false}
  u.order="hold";u.x=x;u.lay=null;u.dig={t:0,need:u.k==="eng"?7:22};if(G.camp&&G.M.id===0&&u.p===0)fieldGuideEvent("cover");return true}
 function cancelWork(u){u.dig=null;u.lay=null}
-function startMines(u){if(u.k!=="eng"||!u.mines||u.lay||u.dig)return false;if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="hold";u.x=u.m.reduce((a,m)=>a+m.x,0)/u.m.length;u.lay={t:0,need:5};return true}
+function startMines(u){if(u.k!=="eng"||!u.mines||u.lay||u.dig)return false;u.repairTarget=null;if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="hold";u.x=u.m.reduce((a,m)=>a+m.x,0)/u.m.length;u.lay={t:0,need:5};return true}
 function work(u,dt){if(u.repairTarget){const target=G.U.find(o=>o.id===u.repairTarget&&o.p===u.p&&o.K.armor),vehicle=target?.m.find(m=>m.veh&&m.hp>0);if(!vehicle){u.repairTarget=null;if(u.order==="repair")u.order="hold";if(G.sel===u.id)panel();return}const workers=u.m.filter(m=>m.hp>0&&!m.res&&(m.pin||0)<60&&!m.moving).length,threat=G.U.some(o=>o.p!==u.p&&o.lane===target.lane&&Math.abs(o.x-vehicle.x)<14&&o.m.some(m=>m.hp>0));if(Math.abs(u.x-vehicle.x)<=9&&!threat&&workers){vehicle.hp=Math.min(vehicle.max,vehicle.hp+workers*1.6*dt);u.repairHudT=(u.repairHudT||0)-dt;if(u.repairHudT<=0){u.repairHudT=.65;if(G.sel===u.id)panel()}if(vehicle.hp>=vehicle.max-0.01){vehicle.hp=vehicle.max;u.repairTarget=null;u.order="hold";toast(uiText("VEHICLE REPAIRS COMPLETE","裝甲載具維修完成"),1400);if(G.sel===u.id)panel()}}return}const job=u.dig||u.lay;if(!job)return;const busy=u.m.filter(m=>!m.res&&(m.pin||0)<60&&!m.moving).length/(u.m.length||1);job.t+=dt*busy*(1+(u.m[0]?.unitWork||0));
  if(busy>0&&R()<dt*5){const m=u.m[R()*u.m.length|0];G.fx.push({type:"dirt",x:m.x+(R()-.5)*2,y:m.y,z:.3,vx:(R()-.5)*3,vz:5+R()*3,t:.5,s:.22})}
  if(job.t<job.need)return;if(u.lay&&G.mines.filter(n=>n.p===u.p).length>=20){u.lay=null;if(u.p===G.me)toast("NO MORE MINES IN RESERVE",900);return}const d=G.P[u.p].dir;

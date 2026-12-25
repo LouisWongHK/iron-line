@@ -19,7 +19,7 @@ assert.match(game,/if\(game\.conquestBattle\).*else\{save\.coins\+=win\?100:35/s
 assert.match(game,/G\.conquestBattle\?"CONQUEST · SECTOR BATTLE"/,"Conquest HUD must not say Free Battle");
 assert.match(game,/\[\.\.\.new Set\(\(G\.M\.units\|\|\[\]\)\.concat\(G\.bmd\?\["ifv"\]:\[\]\)\)\]/,"Campaign unit cards must be deduplicated");
 assert.match(game,/squadMaxHp=u\.m\.reduce\(\(a,m\)=>a\+Math\.max\(1,m\.max\|\|42\),0\)/,"Squad health must use actual member max HP");
-assert.match(game,/u\.aiControlled\?"#58aaff":P\.D\.tag/,"AI squads must use blue health bars");
+assert.match(game,/const aiAlly=u\.aiControlled&&u\.p===G\.me;cx\.fillStyle=aiAlly\?"#58aaff":P\.D\.tag/,"Only the AI teammate must use blue health bars");
 assert.match(tactical,/aiEconomy=G\.aiEconomy\|\|\{supply:520,cap:1100,regen:7\.5,cooldowns:\{\}\}/,"Guardian must have an independent supply pool");
 assert.match(tactical,/pool\.supply=P\.sup;pool\.cooldowns=P\.cd;P\.sup=playerSupply;P\.cd=playerCooldowns/,"Guardian deployment must not consume player supply or cooldowns");
 assert.match(tactical,/G\.aiEconomy\.supply=Math\.min\(G\.aiEconomy\.cap,G\.aiEconomy\.supply\+G\.aiEconomy\.regen\*dt\)/,"Guardian supply must regenerate independently");

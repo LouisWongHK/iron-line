@@ -16,11 +16,11 @@ const armoryCss = read("../assets/css/armory.css");
 const trench = read("../src/trench-command.js");
 const trenchCss = read("../assets/css/trench-command.css");
 
-const loadOrder = ["src/game-data.js?v=0.18.1", ...moduleNames.map(name => \`src/\${name}.js?v=0.18.3\`), "src/input.js?v=0.18.3", "src/game.js?v=0.18.3"];
+const loadOrder = ["src/game-data.js?v=0.18.1", ...moduleNames.map(name => "src/" + name + ".js?v=0.18.3"), "src/input.js?v=0.18.3", "src/game.js?v=0.18.3"];
 let previousIndex = -1;
 for (const asset of loadOrder) {
   const currentIndex = html.indexOf(asset);
-  assert.ok(currentIndex > previousIndex, \`Script load order is incorrect at \${asset}\`);
+  assert.ok(currentIndex > previousIndex, "Script load order is incorrect at " + asset);
   previousIndex = currentIndex;
 }
 assert.ok(game.split("\n").length < 100, "game.js must remain a small runtime bootstrap");

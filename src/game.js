@@ -282,7 +282,7 @@ function start(){const mode=pick.mode,me=0;
  const tx=G.covers.filter(c=>c.type==="trench");[0,1].forEach(p=>{if(mode==="defend"&&p!==me)return;const c=tx.find(c=>c.lane===1&&(p?c.x>LEN/2:c.x<LEN/2)),startX=c?c.x:(p?LEN-22:22),u=spawn(p,"rifle",1,true,startX);if(c)dig(u,c);u.m.forEach(m=>{const q=slot(u,m,u.m.indexOf(m));m.x=q.x;m.y=q.y})});
  toast(mode==="defend"?"ENDLESS DEFENCE · WAVE 0":"FIGHT!");try{ac=ac||new AudioContext();ac.resume();window.IRON_LINE_AUDIO?.init()}catch(e){}}
 function deck(p,el){el.innerHTML="";const P=G.P[p],list=[];
- (G.camp?G.M.units.concat(G.bmd?["ifv"]:[]):KEYS).forEach(k=>{if(!hasUnit(P.D,normalizeUnitKey(k)))return;const key=normalizeUnitKey(k);list.push({k:key,name:unitDisplayName(P.D,key),cost:G.camp&&key==="ifv"?0:KINDS[key].cost})});
+ (G.camp?G.M.units.concat(G.bmd?["ifv"]:[]):KEYS).forEach(k=>{if(!hasUnit(P.D,normalizeUnitKey(k)))return;const key=normalizeUnitKey(k);list.push({k:key,name:unitDisplayName(P.D,key),cost:G.camp&&key==="ifv"?0:Math.round(KINDS[key].cost*(P.costScale||1))})});
  P.D.fire.forEach((n,i)=>(!G.camp||G.M.fires.includes(i))&&list.push({k:"fire"+i,name:n,cost:i?350:220}));
  for(const c of list){const b=document.createElement("button");b.className="card";b.title=c.name;b.appendChild(icon(G.camp&&c.k==="ifv"?"ru":P.key,c.k,80,46));b.insertAdjacentHTML("beforeend","<span>"+c.name+"</span><em>"+c.cost+"</em><u></u>");
   b.onclick=()=>{G.armed[p]=G.armed[p]===c.k?null:c.k;if(G.armed[p])toast(c.k[0]==="f"?"TAP THE TARGET":"TAP A LANE",900)};el.appendChild(b);c.el=b}

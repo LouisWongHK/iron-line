@@ -92,7 +92,7 @@ function enemyCounterattack(){
  if(neighbours("hq").filter(id=>owner(id)==="enemy").length>=2){setOwner("hq","enemy");state.defeated=true;addLog(t("Enemy forces break through to Ironhold HQ.","敵軍突破防線並攻陷鐵堡總部。"));}
 }
 function advanceTurn(){
- state.turn++;state.supply+=income();
+ state.turn++;state.supply+=Math.max(40,income());
  if(state.turn%3===0)enemyCounterattack();
  if(owner("hq")!=="player")state.defeated=true;
  persist();render();

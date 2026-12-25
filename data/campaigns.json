@@ -273,22 +273,44 @@
     "disclaimer": "Entirely hypothetical 2030 scenario. This campaign is fictional and is not a prediction of future events or a claim that a conflict has occurred.",
     "stages": [
       {
-        "id": "coastal-warning",
-        "title": "Coastal Warning",
-        "focus": "Mobilise local defence, protect key approaches and identify hostile landing threats."
+        "id": "taoyuan-airport",
+        "title": "Taoyuan International Airport — First Warning",
+        "focus": "Protect terminal approaches and evacuation corridors across runway service roads, cargo aprons and perimeter infrastructure.",
+        "mapId": "taoyuan-airport"
       },
       {
-        "id": "urban-resilience",
-        "title": "Urban Resilience",
-        "focus": "Coordinate territorial defence, engineers and evacuation priorities in a fictional urban scenario."
+        "id": "taipei-city",
+        "title": "Taipei City — Urban Resilience",
+        "focus": "Manage short sightlines and damaged transport corridors while preserving routes for civilians and emergency services.",
+        "mapId": "taipei-city"
       },
       {
-        "id": "island-countermove",
-        "title": "Island Countermove",
-        "focus": "Preserve reserves, coordinate joint elements and secure a final objective without unnecessary losses."
+        "id": "danshui-beach",
+        "title": "淡水 — River and Coast",
+        "focus": "Secure the estuary approaches and beach frontage while coordinating mobile reserves and mortar support.",
+        "mapId": "danshui-beach"
+      },
+      {
+        "id": "hong-kong",
+        "title": "Hong Kong — Harbour Crossroads",
+        "focus": "A fictional alternate-history scenario across harbourfront infrastructure, container terminals and dense urban terrain.",
+        "mapId": "hong-kong"
+      },
+      {
+        "id": "tiananmen-square",
+        "title": "Tiananmen Square (天安門廣場) — The Final Crisis",
+        "focus": "A fully fictional alternate-history crisis focused on de-escalation, civilian protection and preserving personnel.",
+        "mapId": "tiananmen-square"
       }
     ],
-    "setting": "Fictional future scenario set in 2030"
+    "setting": "Fictional future scenario set in 2030; the Hong Kong and Tiananmen Square stages are alternate-history settings.",
+    "historicalFocus": [
+      "Taoyuan International Airport",
+      "Taipei City",
+      "淡水",
+      "Hong Kong",
+      "Tiananmen Square"
+    ]
   },
   "briefingFormat": {
     "style": "military command briefing with sequential speaker cards",

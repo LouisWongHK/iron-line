@@ -198,7 +198,7 @@
       if(!u.teamAI)initSquad(u);
       if(u.order==="retreat"&&u.teamAI.mode!=="retreat")setMode(u,"retreat");
       if(u.order==="adv"&&u.teamAI.mode!=="bound")setMode(u,"bound");
-      if(G.camp&&u.order==="hold"&&u.teamAI.mode==="bound"&&u.x>=LEN-3)setMode(u,"hold");
+      if(G.camp&&u.order==="hold"&&u.teamAI.mode==="bound"&&((direction(u)>0&&u.x>=LEN-3)||(direction(u)<0&&u.x<=3)))setMode(u,"hold");
       const state=u.teamAI;
       if(!state)continue;
       if(state.mode==="bound"||state.mode==="retreat"){
@@ -214,6 +214,7 @@
           const enemy=G.P[1-u.p];enemy.morale-=u.m.length*4;u.m.forEach(m=>m.hp=0);u.order="hold";u.teamAI={mode:"hold"};toast(G.P[u.p].D.short+" BREAKS THROUGH",1500);
         }
       } else if(state.mode==="rescue"){
+        u.x=average(u.m,"x");
         const casualty=G.cas.find(c=>!c.gone&&c.uid===u.id);
         const active=!!casualty;
         if(casualty&&state.rescuer){
@@ -225,6 +226,7 @@
           u.rescueTask=null;u.resumeOrder=null;setMode(u,resume);
         }
       } else if(state.mode==="hold"){
+        u.x=average(u.m,"x");
         // Seek nearby usable cover if the squad is exposed and under pressure.
         for(const m of u.m){
           if(m.hp<=0)continue;

@@ -788,7 +788,7 @@ const MIS=[
 {id:0,name:"第一關 · 守住跑道",nameEn:"01 · HOLD THE RUNWAY",sub:"2022年2月24日 早上 · VDV 直升機機降",subEn:"24 February 2022 · Morning · VDV helicopter assault",units:["rifle","mg","eng","rpg","atgm"],fires:[0],sup:620,inc:4.8,deploy:100,recon:2,
  brief:"俄軍空降兵（VDV）乘直升機突襲霍斯托梅利嘅安托諾夫機場，想開一條空中走廊直指基輔。守住跑道，擊退四波進攻。小心：有直升機會喺你背後落兵。RPG 組及 ATGM 組可嘗試攔截低空直升機，但命中率及射程各有不同。",
  briefEn:"Russian VDV airborne troops assault Antonov Airport by helicopter, seeking an air corridor toward Kyiv. Hold the runway and repel four attack waves. Watch your rear: helicopters may land troops behind your line. RPG and ATGM teams can attempt to engage low-flying helicopters, with different ranges and hit probabilities.",
- stars:["守住機場","陣亡 10 人或以下","以 RPG 或 ATGM 擊落最少 1 架直升機"],starsEn:["Hold the airfield","No more than 10 KIA","Down at least one helicopter with an RPG or ATGM team"]},
+ stars:["守住機場","陣亡 12 人或以下","以 RPG 或 ATGM 擊落最少 1 架直升機"],starsEn:["Hold the airfield","No more than 12 KIA","Down at least one helicopter with an RPG or ATGM team"]},
 {id:1,name:"第二關 · 伊爾平防線",nameEn:"02 · THE IRPIN LINE",sub:"2022年3月 · 基輔西北側接近地帶",subEn:"March 2022 · North-western approaches to Kyiv",units:["rifle","mg","eng","rpg","atgm","drone","babayaga","hkvol","sniper"],fires:[0,1],sup:680,inc:5.2,deploy:85,recon:2,
  brief:"【虛構戰術情境】俄軍正試圖沿基輔西北側推進。你要守住三個關鍵接近地帶：步兵進入黃色標記區域，清除附近敵軍後便可建立控制。每奪回一處，部署線便向前推進，但敵軍會反撲。八分鐘後敵方增援縱隊抵達；未能控制全部三處便告失敗。",
  briefEn:"FICTIONALISED TACTICAL SCENARIO — Russian forces are pressing along the north-western approaches to Kyiv. Secure three key crossing approaches: move infantry into each marked zone and clear nearby defenders to establish control. Each position advances your deployment line, but triggers an enemy counterattack. An opposing reinforcement column arrives after eight minutes; all three positions must be secured before then.",
@@ -946,7 +946,7 @@ function campFinish(w){if(G.over)return;G.over=true;const game=G,M=G.M,i=G.campa
  const alive=new Set(),hurtS=new Set(G.evac);for(const u of G.U)if(u.p===0)for(const m of u.m)if(m.rid&&m.hp>0)alive.add(m.rid);for(const c of G.cas)if(c.p===0&&!c.gone&&c.m.rid)hurtS.add(c.m.rid);
  const all=C.roster.concat(G.recs),used=all.filter(r=>G.used.has(r.id));const dead=used.filter(r=>!alive.has(r.id)&&!hurtS.has(r.id)),ev=used.filter(r=>!alive.has(r.id)&&hurtS.has(r.id));
  const vets=C.roster.filter(r=>G.used.has(r.id)&&r.xp>=2);
- const taiwan=G.campaignKey==="taiwan";const got=!win?[false,false,false]:taiwan?(i===0?[true,dead.length<=10,G.t<=360]:i===1?[true,G.t<=360,dead.length<=6]:[true,dead.length<=6,!vets.some(r=>dead.includes(r))]):[true,[dead.length<=10,G.t<=360,dead.length<=3][i],[G.helidown>=1,dead.length<=4,!vets.some(r=>dead.includes(r))][i]];
+ const taiwan=G.campaignKey==="taiwan";const got=!win?[false,false,false]:taiwan?(i===0?[true,dead.length<=12,G.t<=360]:i===1?[true,G.t<=360,dead.length<=6]:[true,dead.length<=6,!vets.some(r=>dead.includes(r))]):[true,[dead.length<=12,G.t<=360,dead.length<=3][i],[G.helidown>=1,dead.length<=4,!vets.some(r=>dead.includes(r))][i]];
  const n=got.filter(Boolean).length;
  // Persist personnel outcomes even after a failed attempt: the battlefield has consequences.
  for(const r of C.roster)if(r.rest)r.rest=0;

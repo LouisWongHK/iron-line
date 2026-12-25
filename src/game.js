@@ -872,15 +872,7 @@ function drawDeploymentGuides(){
 }
 
 /* ---------- input ---------- */
-let drag=null,pinch=null,deployPointer={x:W/2,y:H/2};const pts=new Map();
-const spread=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
-cv.onpointerdown=e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId);if(pts.size===2){pinch={d:spread()||1,z:zoom};drag=null}else if(pts.size===1)drag={x:e.clientX,y:e.clientY,c:cam.x,cy:cam.y,moved:false}};
-cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(G?.armed?.[G.me])deployPointer={x:e.clientX,y:e.clientY};if(!G)return;
- if(pinch&&pts.size===2){const z=pinch.z*spread()/pinch.d;if(Math.abs(z-zoom)>.08)setZoom(z);return}
- if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>8)drag.moved=true;if(drag.moved){cam.x=clampCam(drag.c-dx/S);cam.y=drag.cy-dy/S;clampY()}};
-cv.onpointerup=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!drag||!G||G.over){drag=null;return}if(!drag.moved)tap(e.clientX,e.clientY);drag=null};
-cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=null;drag=null};
-cv.addEventListener("wheel",e=>{if(!G)return;e.preventDefault();setZoom(zoom*(e.deltaY<0?1.12:1/1.12))},{passive:false});
+let deployPointer={x:W/2,y:H/2};
 function tap(px,py){deployPointer={x:px,y:py};const wx=(px-W/2)/S+cam.x,wy=(py-TOP)/S+cam.y;$("upg").style.display="none";
  let p=G.me;if(G.mode==="pvp")p=G.armed[0]&&G.armed[1]?(wx<LEN/2?0:1):G.armed[1]?1:0;
  const k=G.armed[p];
@@ -894,8 +886,7 @@ function tap(px,py){deployPointer={x:px,y:py};const wx=(px-W/2)/S+cam.x,wy=(py-T
  const chev=(G.hot||[]).find(h=>Math.hypot(h.x-px,h.y-py)<18&&!(G.mode==="duo"&&h.u?.aiControlled));if(chev){if(!G.pause)advance(chev.u);return}
  let hit=null,bd=30;for(const u of G.U){if(u.p!==G.me&&G.mode!=="pvp")continue;if(G.mode==="duo"&&u.aiControlled)continue;for(const m of u.m){const d=m.veh?Math.hypot(Math.max(0,Math.abs(sx(m.x)-px)-VEH[m.veh].hull*.5*PPM*S),sy(m.y)-1.4*PPM*S-py):Math.hypot(sx(m.x)-px,sy(m.y)-U*2-py);if(d<bd){bd=d;hit=u}}}
  if(window.IRON_LINE_TRENCH?.tap?.(hit,wx,wy,p))return;G.sel=hit?hit.id:null;panel();if(hit&&hit.p===0&&G.camp)fieldGuideEvent("select")}
-mini.onpointerdown=e=>{const r=mini.getBoundingClientRect();cam.x=clampCam((e.clientX-r.left)/r.width*LEN)};
-addEventListener("keydown",e=>{if(!G)return;if(e.key==="Escape"&&G.armed?.[G.me]){G.armed[G.me]=null;hideUnitTip();toast(uiText("DEPLOYMENT CANCELLED","已取消部署"),850);e.preventDefault();return}if(e.key==="ArrowLeft")cam.x=clampCam(cam.x-4);if(e.key==="ArrowRight")cam.x=clampCam(cam.x+4);if(e.key==="+"||e.key==="=")setZoom(zoom*1.15);if(e.key==="-")setZoom(zoom/1.15)});cv.addEventListener("contextmenu",e=>{if(G?.armed?.[G.me]){e.preventDefault();G.armed[G.me]=null;hideUnitTip();toast(uiText("DEPLOYMENT CANCELLED","已取消部署"),850)}});
+window.IRON_LINE_INPUT.install({canvas:cv,minimap:mini,getGame:()=>G,getCamera:()=>cam,getScale:()=>S,getZoom:()=>zoom,setZoom,clampCam,clampY,mapLength:()=>LEN,onTap:(x,y)=>tap(x,y),setDeployPointer:(x,y)=>{deployPointer={x,y}},cancelDeployment:()=>{G.armed[G.me]=null;hideUnitTip();toast(uiText("DEPLOYMENT CANCELLED","已取消部署"),850)}});
 $("zIn").onclick=()=>setZoom(zoom*1.2);$("zOut").onclick=()=>setZoom(zoom/1.2);
 $("start").onclick=()=>{$("cbar").style.display="none";start()};$("pause").onclick=()=>{G.pause=!G.pause;$("pause").textContent=G.pause?"Resume":"Pause"};
 $("snd").onclick=()=>{mute=!mute;window.IRON_LINE_AUDIO?.setMuted(mute);$("snd").textContent=mute?"Muted":"Sound"};

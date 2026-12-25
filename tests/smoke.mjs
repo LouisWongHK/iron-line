@@ -68,4 +68,16 @@ assert.match(html, /src\/trench-command\.js\?v=0\.17\.0/,
 assert.match(html, /trench-command\.css\?v=0\.17\.0/,
   "The trench command stylesheet must load");
 
-console.log("IRON LINE smoke checks passed (27 assertions).");
+
+assert.match(game, /drawDeploymentGuides\(\)/,
+  "Selected deployment cards must show valid battlefield lanes and cover positions");
+assert.match(game, /deploymentFailureReason\(k,wx,wy,p\)/,
+  "Rejected deployment must explain the reason");
+assert.match(game, /e\.key==="Escape"&&G\.armed\?\.\[G\.me\]/,
+  "Escape must cancel a selected deployment card");
+assert.match(game, /addEventListener\("contextmenu"/,
+  "Right-click must cancel deployment without placing a unit");
+assert.match(cssText, /\.card\.on\{border:2px solid/,
+  "Selected deployment cards must have a prominent visual state");
+
+console.log("IRON LINE smoke checks passed (32 assertions).");

@@ -102,10 +102,11 @@
         name:m.res?.name || m.label || ("SOLDIER "+(i+1)),
         hp:Math.max(0,m.hp), max:m.max || 42,
         pin:m.pin || 0, pose:posture(u,m), loaded:state.loaded,
-        reserve:state.reserve, reload:state.reload, weapon
+        reserve:state.reserve, reload:state.reload, weapon,
+        team:m.fireteam||"alpha", traits:m.traits||{}
       };
     });
-    const signature = JSON.stringify([u.id,u.stance,u.fire,roster,members]);
+    const signature = JSON.stringify([u.id,u.stance,u.fire,roster,u.teamAI?.mode,u.teamAI?.movingTeam,u.rescueTask,members]);
     if (signature === lastSignature) return;
     lastSignature = signature;
     card.replaceChildren();
@@ -114,7 +115,7 @@
     const title = document.createElement("strong");
     title.textContent = "SQUAD STATUS";
     const strength = document.createElement("span");
-    strength.textContent = u.m.length+" / "+roster+" EFFECTIVE";
+    strength.textContent = u.rescueTask ? L("RESCUE IN PROGRESS","救援行動中") : u.m.length+" / "+roster+" "+L("EFFECTIVE","現役");
     header.append(title,strength); card.appendChild(header);
 
     const men = document.createElement("div");
@@ -130,11 +131,15 @@
       const fill = document.createElement("i"); fill.style.width=(Math.max(0,Math.min(1,m.hp/m.max))*100)+"%";
       fill.className=m.hp/m.max>.6?"healthy":m.hp/m.max>.3?"wounded":"critical";
       bar.appendChild(fill);
+      const team = document.createElement("small"); team.className="squadMemberTeam";
+      team.textContent = (m.team==="alpha"?"ALPHA":"BRAVO")+" TEAM"+(m.traits.experience>=2?" · VETERAN":"");
       const detail = document.createElement("small");
       detail.textContent = m.pin>=55 ? "PINNED · "+m.pose.toUpperCase()
         : m.reload>0 ? "RELOADING · "+m.pose.toUpperCase()
         : m.pose.toUpperCase()+" · "+m.loaded+" / "+m.reserve+" RDS";
-      item.append(top,bar,detail); men.appendChild(item);
+      const trait = document.createElement("small"); trait.className="squadTraits";
+      trait.textContent = L("REACTION ","反應 ")+Math.round((m.traits.reaction||1)*100)+" · "+L("DISCIPLINE ","紀律 ")+Math.round((m.traits.discipline||1)*100);
+      item.append(top,bar,team,detail,trait); men.appendChild(item);
     });
     card.appendChild(men);
 
@@ -147,7 +152,12 @@
     const fireRow = document.createElement("div"); fireRow.className="squadControlRow";
     [["free","FIRE AT WILL"],["hold","HOLD FIRE"]]
       .forEach(([key,label])=>makeButton(fireRow,label,u.fire===key,()=>{u.fire=key}));
-    controls.append(postureLabel,postureRow,fireLabel,fireRow);
+    const teamLabel = document.createElement("small"); teamLabel.textContent=L("FIRE TEAM ORDERS","火力小組命令");
+    const teamRow = document.createElement("div"); teamRow.className="squadControlRow";
+    const mode=u.teamAI?.mode||"hold";
+    [["bound",L("AUTO BOUND","交替掩護")],["hold",L("HOLD POSITION","原地堅守")],["retreat",L("TACTICAL WITHDRAW","分組撤退")]]
+      .forEach(([key,label])=>makeButton(teamRow,label,mode===key,()=>window.IRON_LINE_SQUAD_AI?.setMode(u,key)));
+    controls.append(postureLabel,postureRow,fireLabel,fireRow,teamLabel,teamRow);
     card.appendChild(controls);
   }
 

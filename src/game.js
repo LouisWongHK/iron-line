@@ -470,7 +470,7 @@ function deck(p,el){el.innerHTML="";hideUnitTip();const P=G.P[p],list=[];
   b.onpointerenter=e=>{if(e.pointerType==="mouse")showUnitTip(c,b)};b.onpointerleave=e=>{if(e.pointerType==="mouse")hideUnitTip()};b.onfocus=()=>{if(b.matches(":focus-visible"))showUnitTip(c,b)};b.onblur=hideUnitTip;
   el.appendChild(b);c.el=b}
  decks[p]=list}
-function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)return null;const K=KINDS[k];if(!K)return null;let supplyPaid=0;if(!free){const unitCost=unitSupplyCost(P,k);if(P.sup<unitCost||P.cd[k]>0)return null;supplyPaid=unitCost;P.sup-=unitCost;P.cd[k]=K.cd}
+function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)return null;const K=KINDS[k];if(!K)return null;if(G.conquestBattle&&p===0&&!free&&(G.conquestSquadsUsed||0)>=(G.conquestSquadLimit||8)){toast(uiText("RESERVE LIMIT REACHED · REBUILD SQUADS AT HQ","已達預備隊上限 · 請返回總部重建小隊"),1800);return null}let supplyPaid=0;if(!free){const unitCost=unitSupplyCost(P,k);if(P.sup<unitCost||P.cd[k]>0)return null;supplyPaid=unitCost;P.sup-=unitCost;P.cd[k]=K.cd}
  const vehicleProfile=K.armor?(P.D.veh?.[k]?.[3]||{}):null;
  const x=at!==undefined?at:(P.dir>0?(G.camp&&G.spawnX!==undefined?G.spawnX:12):LEN-12),u={id:++G.uid,p,k,K,lane,x,m:[],order:k==="spg"?"hold":"adv",cover:null,skip:new Set(),charge:false,botT:0,mines:k==="eng"?2:0,vehicleProfile,supplyPaid};
  const add=(o)=>u.m.push(Object.assign({x:x-P.dir*R()*3,pin:0,y:LANES[lane]+(R()-.5)*3,cool:R()*2,flash:0,walk:R()*6,moving:false,hit:0,wcool:[R()*2,R()*2]},o));
@@ -481,7 +481,7 @@ function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)r
  const doctrine=P.assignment||{};for(const m of u.m){if(!m.veh){m.unitAcc=(m.unitAcc||0)+(doctrine.infantryAccuracy||0);m.unitDamage=(m.unitDamage||0)+(doctrine.infantryDamage||0);m.unitNerve=(m.unitNerve||0)+(doctrine.infantryNerve||0)}else m.unitDamage=(m.unitDamage||0)+(doctrine.vehicleDamage||0)}
  const st=G.stats?.[p];if(st){st.squadsDeployed++;if(K.armor)st.vehiclesDeployed++;else{st.personnelCommitted+=u.m.length}}
  for(const m of u.m)if(!m.veh){m.squadKind=k;m.combatOwner=p;m.combatSide=P.D.name;m.combatStats=m.combatStats||{kills:0,vehicleKills:0,damage:0};m.combatName=m.rid?m.label:(m.label+" · "+unitDisplayName(P.D,k)+" "+u.id);G.personnel?.push(m)}
- G.U.push(u);if(G.camp&&p===0&&G.M.id===0&&G.deploy)fieldGuideEvent("deploy");return u}
+ G.U.push(u);if(G.conquestBattle&&p===0&&!free)G.conquestSquadsUsed=(G.conquestSquadsUsed||0)+1;if(G.camp&&p===0&&G.M.id===0&&G.deploy)fieldGuideEvent("deploy");return u}
 function dig(u,c){u.cover=c;u.x=c.x-G.P[u.p].dir*(c.type==="trench"?.1:1.7);u.botT=9+R()*9}
 function advance(u){cancelWork(u);u.repairTarget=null;u.retreatX=null;u.retreatCover=null;if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";panel();if(G?.camp&&u.p===0)fieldGuideEvent("advance")}
 function slot(u,m,i){const n=u.m.length,d=G.P[u.p].dir,ly=LANES[u.lane];if(m.veh)return{x:u.x,y:ly+1};
@@ -1678,7 +1678,7 @@ window.IRON_LINE_CONQUEST_BRIDGE={
   pick.theatre="open";pick.map=config.map||"desert-outpost";pick.player=config.player||"ua";pick.enemy=config.enemy||"ru";pick.mode="skirmish";pick.ai=1;
   pick.assignment=(ASSIGNMENTS[pick.player]||[])[0]?.[0]||"";
   start();
-  G.conquestBattle=true;G.conquestSectorId=config.sectorId||"";
+  G.conquestBattle=true;G.conquestSectorId=config.sectorId||"";G.conquestSquadLimit=Math.max(2,config.squadLimit||8);G.conquestSquadsUsed=0;
   G.P[0].sup=Math.max(180,config.supply||420);G.P[1].sup=Math.max(220,config.enemySupply||360);
   panel();
  }

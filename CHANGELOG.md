@@ -1,3 +1,13 @@
+## v0.13.0 — Individual infantry combat doctrine and national equipment
+- Rebuilt standard, assault and special-forces infantry loadouts across all eight factions, with nation-specific rifles and different LMG, grenade-launcher, RPG / anti-armour and medic roles.
+- Added distinct individual weapon profiles for UAR-15, HK416, M27 and national service rifles. Every soldier's damage continues to derive from that soldier's own weapon profile rather than a squad-wide attack statistic.
+- Differentiated infantry tiers through individual health, protection, movement speed and nerve: standard infantry are more fragile; assault infantry have modest protection; recon are faster but lightly protected; special forces have the strongest protection, discipline and health.
+- Added combat medics to premium national formations. Casualty rescue prefers an available medic in the same lane and medical treatment is faster; the one-rescuer and same-lane rescue rules remain intact.
+- Added distinct class visuals for assault, recon and special forces, plus a medic armband. Squad Status now shows each member's weapon, weapon damage and protection percentage.
+- Added `docs/V0.13.0_INDIVIDUAL_INFANTRY_DOCTRINE.md`.
+
+Validation: pending static and browser checks.
+
 ## v0.12.1 — National Infantry, Reconnaissance & Special Forces
 - Added three new infantry tiers for all eight nations: assault infantry, reconnaissance infantry and special forces, alongside the existing standard infantry.
 - Added 24 nation-specific formations with distinct national names, squad sizes and weapon combinations.

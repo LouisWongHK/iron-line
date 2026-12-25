@@ -343,3 +343,9 @@ button{min-height:38px}
  .squadMember{padding:4px}
  .squadControlRow button{min-height:32px;font-size:9px}
 }
+
+/* v1.1 soldier magazine and reload controls */
+.soldierAmmo{display:block;margin-top:3px;color:#d8c99a;font-size:8px;line-height:1.3;white-space:normal}
+.squadMember>button{width:100%;min-height:22px;margin-top:4px;padding:2px 4px;background:#343d2c;border:1px solid #77704a;color:#f0e6c9;font-size:8px;font-weight:800;letter-spacing:.08em}
+.squadMember>button:disabled{opacity:.45;cursor:default}
+.squadMember>button:not(:disabled):active{background:#596344}

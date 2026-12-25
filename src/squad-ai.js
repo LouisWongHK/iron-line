@@ -79,7 +79,9 @@
   function holdTeam(u,team,coverOverride=null) {
     const group=membersOf(u,team);
     group.forEach(m=>{
+      G._coverOwner=u;
       const c=coverOverride||m.aiCover||(u.cover||nearestCover(m.x,u.lane,direction(u),"near"));
+      G._coverOwner=null;
       const close=c&&Math.abs(m.x-coverPosition(c,direction(u)))<4;
       if(c&&close){
         setMemberGoal(m,coverPosition(c,direction(u)),LANES[u.lane]+(m.y-LANES[u.lane])*.35,c,false);
@@ -232,8 +234,10 @@
   const baseSpawn=spawn;
   spawn=function(...args){
     const u=baseSpawn(...args);
-    if(u&&u.k==="rifle")initSquad(u);
-    else if(u)u.m.forEach((m,i)=>{m.traits=m.traits||traitsFor(u.id*19+i*7)});
+    if(u&&u.k==="rifle"){
+      const half=Math.ceil(u.m.length/2);u.rosterSize=u.m.length;u.teamAI=null;
+      u.m.forEach((m,i)=>{m.fireteam=m.fireteam||(i<half?"alpha":"bravo");m.fireteamLeader=!!m.fireteamLeader||i===0||i===half;m.traits=m.traits||traitsFor(u.id*19+i*7)});
+    } else if(u)u.m.forEach((m,i)=>{m.traits=m.traits||traitsFor(u.id*19+i*7)});
     return u;
   };
 

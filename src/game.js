@@ -419,7 +419,7 @@ function findTarget(u,m,w){const P=G.P[u.p];let best=null,bu=null,bs=1e9;
   for(const t of e.m){if(t.hp<=0||t.x<-3||t.x>LEN+3)continue;if(smokeObscures(m.x,m.y,t.x,t.y))continue;if(t.veh&&!w.h)continue;const dx=Math.abs(t.x-m.x),dy=Math.abs(t.y-m.y);const d=dx+dy*.6;if(d>w.r*(u.cover?1.08:1)*(u.k==="rifle"&&P.up.rifleOptics?1.15:1))continue;
    let sc=d+R()*7;if(t.veh)sc-=w.h>=20?100:0;if(Math.abs(e.lane-u.lane))sc+=8;if(sc<bs){bs=sc;best=t;bu=e}}}
  return best?{t:best,u:bu}:null}
-function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100;const traits=m.traits||{};m.wcool[wi]-=dt*(1-.5*pin)*clamp(traits.reaction||1,.75,1.25)*(1+Math.min(.12,(traits.experience||0)*.012));if(m.wcool[wi]>0||!w.n)return false;
+function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100;const traits=m.traits||{};m.wcool[wi]-=dt*(1-.5*pin)*clamp(traits.reaction||1,.75,1.25)*(1+Math.min(.12,(traits.experience||0)*.012))*(1+(m.vetStars||0)*.025)*(m.nationRate||1);if(m.wcool[wi]>0||!w.n)return false;
  // Limited game abstraction: specialist RPG / ATGM teams may engage exposed helicopters.
  if(G.camp&&u.p===0&&(u.k==="rpg"||u.k==="atgm")&&(wname==="rpg"||wname==="atgm")&&G.helis?.length){
   const airRange=wname==="atgm"?86:42,airAcc=wname==="atgm"?.58:.24,heli=G.helis.filter(h=>!h.done&&!h.down&&Math.abs(h.px-m.x)<=airRange&&Math.abs(LANES[h.lane]-m.y)<=(wname==="atgm"?30:14)).sort((a,b)=>Math.abs(a.px-m.x)-Math.abs(b.px-m.x))[0];
@@ -431,7 +431,7 @@ function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100;
  m.wcool[wi]=w.cd*(u.k==="mg"&&P.up.mgBarrel?.88:1)/(1+(m.unitRate||0))*(.8+R()*.45);m.flash=.16;m.face=tg.t.x>m.x?1:-1;
  const t=tg.t,dist=Math.abs(t.x-m.x),deployed=u.k==="mg"&&(m.still||0)>2;
  window.IRON_LINE_VFX?.burst(m.veh?(w.k==="shell"?"cannon":"mgMuzzle"):(m.w[0]==="m2"||w.n>4?"mgMuzzle":"muzzle"),m.x+m.face*2,m.y,m.veh?1.5:1);
- const acc=w.a*(1+(m.unitAcc||0))*(u.cover?COVER[u.cover.type].acc:1)*(deployed?1.3:1)*(m.moving&&!m.veh?.5:1)*(P.morale<30?.75:1)*(P.up.combinedArmsDrill?1.08:1)*(u.k==="rifle"&&P.up.rifleAccuracy?1.12:1)*(smokeObscures(m.x,m.y,tg.t.x,tg.t.y)?.55:1)*(1-.7*pin)*(m.stance==="prone"?1.18:m.stance==="crouch"?1.08:1)*(m.traits?.discipline||1)*(1+Math.min(.1,(m.traits?.experience||0)*.015))*(1-(w.k==="missile"||w.k==="fpv"?0:.38)*Math.min(1,dist/w.r)),dm=(P.up.optics?1.18:1)*(1+(m.unitDamage||0));
+ const acc=w.a*(1+(m.unitAcc||0))*(1+(m.vetStars||0)*.035)*(m.nationAcc||1)*(u.cover?COVER[u.cover.type].acc:1)*(deployed?1.3:1)*(m.moving&&!m.veh?.5:1)*(P.morale<30?.75:1)*(P.up.combinedArmsDrill?1.08:1)*(u.k==="rifle"&&P.up.rifleAccuracy?1.12:1)*(smokeObscures(m.x,m.y,tg.t.x,tg.t.y)?.55:1)*(1-.7*pin)*(m.stance==="prone"?1.18:m.stance==="crouch"?1.08:1)*(m.traits?.discipline||1)*(1+Math.min(.1,(m.traits?.experience||0)*.015))*(1-(w.k==="missile"||w.k==="fpv"?0:.38)*Math.min(1,dist/w.r)),dm=(P.up.optics?1.18:1)*(1+(m.unitDamage||0))*(1+(m.vetStars||0)*.03)*(m.nationDamage||1);
  let sz=2.3,x0=m.x+m.face*2,y0=m.y;if(m.veh){const V=VEH[m.veh];sz=(wi?V.muzzle[1]+.2:V.muzzle[1])*PPM*1.47;x0=m.x+m.face*(wi?2.5:V.muzzle[0])*PPM}
  if(w.k){const miss=R()>acc,dur=w.k==="fpv"?1+dist/50:w.k==="missile"?.5+dist/90:w.k==="gl"?.3+dist/45:w.k==="rocket"?.15+dist/70:.08+dist/220;
   G.shots.push({k:w.k,weapon:wname,team:u.p,x0,y0,z0:sz,t:0,dur,tg:miss?null:t,x1:t.x+(miss?(R()-.5)*9:0),y1:t.y+(miss?(R()-.5)*3:0),w,by:u.p,dm,attacker:m});
@@ -462,7 +462,7 @@ function autoGrenades(){if(!G)return;for(const u of G.U){if(u.K.armor||!u.m.some
  G.P.forEach((P,i)=>{let inc=15*(P.up.supply?1.25:1);if(G.mode==="defend"&&i!==G.me)inc=0;if(G.mode==="skirmish"&&i!==G.me)inc*=.76;if(G.camp)inc=i?0:G.M.inc;P.sup=Math.min(Math.max(1500,P.sup),P.sup+inc*dt);for(const k in P.cd)P.cd[k]-=dt});
  if(G.camp){if(!G.tutorial?.active){campBot(dt);campStep(dt);if(G.over)return}}else if(G.mode!=="pvp")bot(dt);autoAssignEngineerRepairs();
  for(const u of G.U){if(G.tutorial?.active&&u.p!==G.me)continue;u.smokeCd=Math.max(0,(u.smokeCd||0)-dt);u.fragCd=Math.max(0,(u.fragCd||0)-dt);moveSquad(u,dt);work(u,dt);const P=G.P[u.p];
-  u.m.forEach((m,i)=>{if(m.hp<=0)return;m.sayT-=dt;if(m.res)return;const personalityNerve=m.personality==="veteran"?1.2:m.personality==="young"?.82:m.personality==="cynic"?.9:m.personality==="patriot"?1.08:1;const nerve=personalityNerve*(m.memoryNerve||1)*(1+(m.unitNerve||0))*(m.traits?.discipline||1)*(m.traits?.morale||1);m.pin=Math.max(0,(m.pin||0)-dt*(u.cover?22:15)*nerve*(P.up.combinedArmsDrill?1.1:1));m.still=m.moving?0:(m.still||0)+dt;const q=slot(u,m,i),dx=q.x-m.x,dy=q.y-m.y,dist=Math.hypot(dx,dy),sp=(m.veh?(m.limp?1.6:4.8):4.6*(m.limp?.65:1)*(1-.75*m.pin/100)*(m.pin>55?.18:1))*dt;
+  u.m.forEach((m,i)=>{if(m.hp<=0)return;m.sayT-=dt;if(m.res)return;const personalityNerve=m.personality==="veteran"?1.2:m.personality==="young"?.82:m.personality==="cynic"?.9:m.personality==="patriot"?1.08:1;const nerve=personalityNerve*(m.memoryNerve||1)*(1+(m.unitNerve||0))*(m.traits?.discipline||1)*(m.traits?.morale||1)*(1+(m.vetStars||0)*.03)*(m.nationNerve||1);m.pin=Math.max(0,(m.pin||0)-dt*(u.cover?22:15)*nerve*(P.up.combinedArmsDrill?1.1:1));m.still=m.moving?0:(m.still||0)+dt;const q=slot(u,m,i),dx=q.x-m.x,dy=q.y-m.y,dist=Math.hypot(dx,dy),sp=(m.veh?(m.limp?1.6:4.8):4.6*(m.limp?.65:1)*(1-.75*m.pin/100)*(m.pin>55?.18:1))*dt;
    m.moving=dist>.12;if(m.moving){const k=Math.min(1,sp/dist);m.x+=dx*k;m.y+=dy*k;m.walk+=dt*8.5;if(m.veh&&R()<dt*.12)window.IRON_LINE_AUDIO?.play("tracks",m.x,.14)}
    m.flash-=dt;m.hit-=dt;if(m.flash<=0)m.face=m.moving&&Math.abs(dx)>.3?Math.sign(dx):P.dir;
    if(m.x>-3&&m.x<LEN+3&&u.order!=="back"&&u.order!=="retreat")m.w.forEach((w,wi)=>shoot(u,m,wi,w,dt))})}autoGrenades();
@@ -807,10 +807,10 @@ function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5
    L.push({y:m.y,f:()=>{const y=sy(m.y),dir=m.face||P.dir;
     if(m.veh){const integrity=clamp(m.hp/(m.max||1),0,1),damage=integrity<=.34?2:integrity<=.68?1:0;shadow(x,y,VEH[m.veh].hull*.55*PPM*S);drawVehicle(m.veh,x-(m.flash>.08?dir*2:0),y+(m.moving?Math.sin(m.walk*3)*.7:0),dir,m.moving?Math.floor(m.walk*2)%3:0,m.flash>0,false,damage,m.kitTier||0);return}
     if(!trenchy&&!m.res&&((m.pin||0)>55||m.stance==="prone")){shadow(x,y,U*1.6);drawProne(P.key,"fire",m.s,m.flash>.07,x,y,dir);if(m.hit>0)disc(cx,x,y-U,U*.35,"#b8321ecc");return}
-    if(m.res&&m.res.stage==="treat"){shadow(x,y,U*.8);drawSoldier(P.key,m.s,"k",false,x,y,dir,1,m.kitTier||0);return}
+    if(m.res&&m.res.stage==="treat"){shadow(x,y,U*.8);drawSoldier(P.key,m.s,"k",false,x,y,dir,1,m.kitTier||0);drawVeterancy(m,x,y-U*1.8);return}
     const inT=trenchy&&!m.moving&&!m.res,pose=m.moving?"w"+(Math.floor(m.walk)%6):m.stance==="crouch"?"k":(u.cover&&!inT)||u.dig||u.lay||(m.pin||0)>55?"k":"s",fl=m.flash>.07&&m.s!=="remote";
-    if(inT){cx.save();cx.beginPath();cx.rect(x-U*7,y-U*9,U*14,U*9-U*.9);cx.clip();drawSoldier(P.key,m.s,pose,fl,x,y+U*.75,dir,1,m.kitTier||0);cx.restore();cx.fillStyle="#2a2013";cx.fillRect(x-U*.9,y-U*.9,U*1.9,U*.22)}
-    else{shadow(x,y,U*.8);drawSoldier(P.key,m.s,pose,fl,x-(m.flash>.1?dir:0),y,dir,1,m.kitTier||0)}
+    if(inT){cx.save();cx.beginPath();cx.rect(x-U*7,y-U*9,U*14,U*9-U*.9);cx.clip();drawSoldier(P.key,m.s,pose,fl,x,y+U*.75,dir,1,m.kitTier||0);cx.restore();drawVeterancy(m,x,y-U*1.4);cx.fillStyle="#2a2013";cx.fillRect(x-U*.9,y-U*.9,U*1.9,U*.22)}
+    else{shadow(x,y,U*.8);drawSoldier(P.key,m.s,pose,fl,x-(m.flash>.1?dir:0),y,dir,1,m.kitTier||0);drawVeterancy(m,x,y-U*1.8)}
     if(m.hit>0)disc(cx,x,y-U*2,U*.35,"#b8321ecc")}})}}
  L.sort(sortByDepth);for(const o of L)o.f();
  window.IRON_LINE_DYNAMIC_EFFECTS.draw({cx,G,sx,sy,U,W,H,TAU,LANES,arc,limb,puff});
@@ -1287,4 +1287,173 @@ if(enterBtn){enterBtn.type="button";enterBtn.style.touchAction="manipulation";en
 $("backLanding").onclick=()=>showScreen("landing");$("openCampaign").onclick=()=>showScreen("campaignHub");$("openQuick").onclick=()=>showScreen("quickScreen");$("openArmory").onclick=()=>{renderArmory();showScreen("armoryScreen")};$("openBarracks").onclick=()=>{renderBarracks();showScreen("personnelScreen")};$("openRemembrance").onclick=()=>showScreen("remembranceScreen");$("openManual").onclick=()=>showScreen("manualScreen");$("hubBack").onclick=()=>showScreen("mainMenu");$("chooseDifficulty").onclick=()=>{renderDifficulty();showScreen("difficultyScreen")};$("difficultyBack").onclick=()=>showScreen("campaignHub");$("beginIntro").onclick=()=>{const taiwan=campaignKey()==="taiwan",frame=$("introScreen").querySelector(".storyFrame"),eyebrow=frame.querySelector(".eyebrow"),title=frame.querySelector("h1"),paras=frame.querySelectorAll("p");if(taiwan){eyebrow.textContent="TAIWAN 2030 · HYPOTHETICAL SCENARIO";title.innerHTML="DEFENCE OF <span>TAIWAN</span>";paras[0].textContent="This is an entirely fictional 2030 scenario. It is not a prediction of future events.";paras[1].textContent="The campaign follows a hypothetical defence by the Republic of China Armed Forces. All missions, units, named characters and outcomes are fictional.";paras[2].textContent="The Ukraine campaign is separate and remains grounded in the historical 2022–2025 Russo-Ukrainian War.";paras[3].textContent="This campaign is a work of fiction. It does not assert that a conflict has occurred or will occur.";}else if(selectedCampaignId==="kyiv-2022"){eyebrow.textContent="UKRAINE · FEBRUARY 2022";title.innerHTML="THE SKY OVER <span>KYIV</span>";paras[0].textContent="The campaign is set during Russia’s full-scale invasion of Ukraine, which began on 24 February 2022.";paras[1].textContent="The missions draw on the historical context of Hostomel, the Irpin line and the defence of Kyiv. Specific squad actions and mission events are fictionalised.";paras[2].textContent="The separate Taiwan campaign takes place in a hypothetical 2030 setting.";paras[3].textContent="The player-led tactical group and named personnel are fictional; they do not represent documented service records of real soldiers.";}else{const campaign=selectedCampaignData(),stage=campaign?.stages?.[selectedMission];eyebrow.textContent=campaign.period;title.textContent=campaign.title.toUpperCase();paras[0].textContent=stage?.focus||campaign.title;paras[1].textContent="Historical focus: "+(campaign.historicalFocus||[]).join(", ")+". This campaign has its own independent progression.";paras[2].textContent=campaign.disclaimer||"Specific squad actions and named personnel are fictionalised.";paras[3].textContent="You can play this campaign without completing any other campaign. Its personnel, history and unlocks are saved separately.";}showScreen("introScreen")};$("introBack").onclick=()=>showScreen("difficultyScreen");$("introContinue").onclick=()=>showBriefing(selectedMission);$("briefBack").onclick=()=>showScreen("campaignHub");$("deployMission").onclick=()=>campStart(selectedMission);$("armoryBack").onclick=$("personnelBack").onclick=$("remembranceBack").onclick=$("manualBack").onclick=$("customBack").onclick=()=>showScreen("mainMenu");$("tutorialBack").onclick=()=>showScreen("campaignHub");
 window.addEventListener("ironline:dataready",()=>{if($("campaignHub")?.style.display!=="none")campMenu()});
 window.addEventListener("ironline:languagechange",()=>{const visible=id=>$(id)?.style.display!=="none";if(visible("campaignHub"))campMenu();if(visible("difficultyScreen"))renderDifficulty();if(visible("briefingScreen"))showBriefing(selectedMission);if(visible("personnelScreen"))renderBarracks();if(visible("remembranceScreen"))renderRemembrance();if(G&&G.camp){cbar();panel()}});
+
+
+/* ---------- v0.11.7 national doctrine, field works and veterancy ---------- */
+const NATIONAL_DOCTRINE={
+ ua:{accuracy:1.02,rate:1.01,nerve:1.02,structure:"droneWorkshop",structureName:"Drone workshop",cost:280,interval:42},
+ ru:{accuracy:1,rate:1.04,nerve:1.04,structure:"missileSilo",structureName:"Missile command post",cost:340,interval:52},
+ tw:{accuracy:1.04,rate:1.03,nerve:1.03,structure:"coastalBunker",structureName:"Coastal defence bunker",cost:260,interval:0},
+ cn:{accuracy:1.02,rate:1.02,nerve:1,structure:"forwardHQ",structureName:"Forward command post",cost:300,interval:0},
+ il:{accuracy:1.05,rate:1.01,nerve:1.03,structure:"sensorPost",structureName:"Recon sensor post",cost:300,interval:0},
+ ps:{accuracy:.97,rate:1.01,nerve:.98,structure:"tunnelNetwork",structureName:"Tunnel network",cost:220,interval:38},
+ ir:{accuracy:1,rate:1.03,nerve:1.01,structure:"rocketBattery",structureName:"Rocket support cell",cost:320,interval:46},
+ us:{accuracy:1.04,rate:1.02,nerve:1.04,structure:"supplyDepot",structureName:"Forward supply depot",cost:360,interval:0}
+};
+function drawVeterancy(m,x,y){
+ const stars=Math.max(0,Math.min(3,m?.vetStars|0));if(!stars)return;
+ cx.save();cx.font="bold "+clamp(U*.95,8,12)+"px sans-serif";cx.textAlign="center";cx.textBaseline="middle";
+ cx.lineWidth=2;cx.strokeStyle="#3a2b0d";cx.fillStyle=stars===3?"#ffe08a":"#f2cf70";
+ cx.strokeText("★".repeat(stars),x,y);cx.fillText("★".repeat(stars),x,y);cx.restore();
+}
+function veteranRank(m){
+ const xp=m.vetXp||0,k=m.vetKills||0;
+ return xp>=650||k>=6?3:xp>=320||k>=3?2:xp>=120||k>=1?1:0;
+}
+const baseHurtForVeterancy=hurt;
+hurt=function(u,m,d,by,kind){
+ const before=m?.hp||0,attacker=G?.currentAttacker||null;
+ baseHurtForVeterancy(u,m,d,by,kind);
+ if(attacker&&attacker!==m&&before>0){
+  const dealt=Math.max(0,Math.min(before,before-(m.hp||0)));
+  attacker.vetXp=(attacker.vetXp||0)+dealt+(m.hp<=0?80:0);
+  if(m.hp<=0)attacker.vetKills=(attacker.vetKills||0)+1;
+  const old=attacker.vetStars||0,next=veteranRank(attacker);
+  if(next>old){attacker.vetStars=next;if(G&&attacker.combatOwner===G.me)toast("VETERANCY PROMOTED · "+ "★".repeat(next),1300)}
+ }
+};
+const baseSpawnForDoctrine=spawn;
+spawn=function(p,k,lane,free,at){
+ const u=baseSpawnForDoctrine(p,k,lane,free,at);if(!u)return u;
+ const n=NATIONAL_DOCTRINE[G.P[p].key]||NATIONAL_DOCTRINE.ua;
+ for(const m of u.m){m.nationAcc=n.accuracy;m.nationRate=n.rate;m.nationNerve=n.nerve;m.nationDamage=1;}
+ return u;
+};
+function buildNationalStructure(u){
+ if(!G||!u||u.k!=="eng")return false;
+ G.structures=G.structures||[];
+ if(G.structures.some(s=>s.p===u.p)){toast("ONE NATIONAL FIELD STRUCTURE PER SIDE",1300);return false}
+ const P=G.P[u.p],d=NATIONAL_DOCTRINE[P.key];if(!d)return false;
+ const cost=scaledSupplyCost(P,d.cost);
+ if(P.sup<cost){toast("INSUFFICIENT SUPPLIES · "+cost,1200);return false}
+ P.sup-=cost;
+ const x=clamp(u.x+P.dir*3,8,LEN-8),st={id:"ns"+u.p,p:u.p,key:P.key,type:d.structure,name:d.structureName,x,lane:u.lane,hp:100,timer:d.interval||0};
+ G.structures.push(st);
+ if(st.type==="coastalBunker"||st.type==="tunnelNetwork"){
+  G.covers=G.covers||[];G.nextCover=G.nextCover||G.covers.length;
+  const type=st.type==="coastalBunker"?"bunker":"building";
+  G.covers.push({type,x:x-P.dir*2,lane:u.lane,id:G.nextCover++,national:true});
+ }
+ toast(d.structureName.toUpperCase()+" ESTABLISHED · −"+cost+" SUPPLIES",1800);
+ if(G.sel===u.id)panel();return true;
+}
+function updateNationalStructures(dt){
+ if(!G||G.deploy)return;
+ G.structures=G.structures||[];
+ for(const st of G.structures){
+  const P=G.P[st.p],enemy=1-st.p;
+  if(st.type==="supplyDepot")P.sup=Math.min(1500,P.sup+2.5*dt);
+  if(st.type==="forwardHQ"){P.sup=Math.min(1500,P.sup+1.35*dt);P.morale=Math.min(100,P.morale+.035*dt)}
+  if(st.type==="sensorPost"){
+   for(const e of G.U)if(e.p===enemy&&Math.abs(e.x-st.x)<112)e.seen=true;
+  }
+  if(st.type==="tunnelNetwork"){
+   st.timer-=dt;
+   if(st.timer<=0&&G.U.filter(u=>u.p===st.p).length<9){
+    const u=spawn(st.p,"rifle",st.lane,true,clamp(st.x+P.dir*3,5,LEN-5));
+    if(u){u.order="hold";u.nationalReinforcement=true;toast("TUNNEL REINFORCEMENTS ARRIVED",1000)}
+    st.timer=38;
+   }
+  }
+  if(st.type==="droneWorkshop"||st.type==="missileSilo"||st.type==="rocketBattery"){
+   st.timer-=dt;
+   if(st.timer<=0){
+    const targets=G.U.filter(u=>u.p===enemy&&u.m.some(m=>m.hp>0));
+    const target=targets.sort((a,b)=>Math.abs(a.x-st.x)-Math.abs(b.x-st.x))[0];
+    const x=target?target.x:(P.dir>0?LEN*.72:LEN*.28),y=LANES[target?.lane??st.lane];
+    if(st.type==="droneWorkshop"){
+     for(let i=0;i<3;i++)G.bombs.push({x:x+(i-1)*3,y,t:2.2+i*.22,r:3.2,d:105,p:st.p,supportSound:"artillery",supportLead:i===0});
+     toast("WORKSHOP DRONE STRIKE INBOUND",1200);
+    }else if(st.type==="missileSilo"){
+     G.bombs.push({x,y,t:3.1,r:8,d:230,p:st.p,supportSound:"artillery",supportLead:true});
+     toast("MISSILE COMMAND STRIKE INBOUND",1200);
+    }else{
+     for(let i=0;i<5;i++)G.bombs.push({x:x+(R()-.5)*9,y:y+(R()-.5)*4,t:2+i*.25,r:3.4,d:92,p:st.p,supportSound:"artillery",supportLead:i===0});
+     toast("ROCKET BATTERY FIRING",1100);
+    }
+    st.timer=d.interval;
+   }
+  }
+ }
+}
+function drawNationalStructures(){
+ if(!G?.structures?.length)return;
+ cx.save();cx.setTransform(DPR,0,0,DPR,0,0);
+ for(const st of G.structures){
+  const x=sx(st.x),y=sy(LANES[st.lane]),col=G.P[st.p].D.tag;
+  if(x<-50||x>W+50)continue;
+  cx.fillStyle="#171812";cx.strokeStyle="#0a0b08";cx.lineWidth=2;
+  if(st.type==="tunnelNetwork"){
+   cx.beginPath();cx.ellipse(x,y-3,U*1.7,U*.7,0,Math.PI,TAU);cx.fillStyle="#514536";cx.fill();cx.stroke();
+   cx.fillStyle="#17130f";cx.fillRect(x-U*.9,y-U*.35,U*1.8,U*.4);
+   cx.strokeStyle="#a08a65";cx.strokeRect(x-U*.9,y-U*.35,U*1.8,U*.4);
+  }else if(st.type==="supplyDepot"||st.type==="forwardHQ"){
+   cx.fillStyle=st.type==="supplyDepot"?"#77705b":"#6d7160";cx.fillRect(x-U*1.8,y-U*1.7,U*3.6,U*1.7);cx.strokeRect(x-U*1.8,y-U*1.7,U*3.6,U*1.7);
+   cx.fillStyle="#282923";cx.fillRect(x-U*.8,y-U*1.2,U*.7,U*.55);cx.fillRect(x+U*.2,y-U*1.2,U*.7,U*.55);
+  }else if(st.type==="coastalBunker"){
+   cx.fillStyle="#66685e";cx.beginPath();cx.moveTo(x-U*2,y);cx.lineTo(x-U*1.4,y-U*1.5);cx.lineTo(x+U*1.4,y-U*1.5);cx.lineTo(x+U*2,y);cx.closePath();cx.fill();cx.stroke();
+   cx.fillStyle="#1b1e1d";cx.fillRect(x-U*.7,y-U*.85,U*1.4,U*.45);
+  }else if(st.type==="sensorPost"){
+   cx.fillStyle="#62665b";cx.fillRect(x-U*.35,y-U*2.7,U*.7,U*2.7);cx.fillRect(x-U*1.2,y-U*2.7,U*2.4,U*.35);cx.fillRect(x-U*.9,y-U*3.2,U*1.8,U*.25);
+  }else{
+   cx.fillStyle="#65594b";cx.fillRect(x-U*1.2,y-U*1.8,U*2.4,U*1.8);cx.strokeRect(x-U*1.2,y-U*1.8,U*2.4,U*1.8);
+   cx.fillStyle="#28251f";cx.fillRect(x-U*.45,y-U*1.3,U*.9,U*.5);
+  }
+  cx.fillStyle=col;cx.fillRect(x-U*1.6,y-U*2.05,U*3.2,2);
+  cx.font="800 9px sans-serif";cx.textAlign="center";cx.textBaseline="bottom";cx.fillStyle="#f1ead7";cx.fillText(st.key.toUpperCase()+" · "+st.name.toUpperCase(),x,y-U*2.15);
+ }
+ cx.restore();
+}
+const basePanelForNational=panel;
+panel=function(){
+ basePanelForNational();
+ const u=G?.U?.find(q=>q.id===G.sel);if(!u||u.k!=="eng")return;
+ const root=$("sel"),acts=root?.querySelector(".acts");if(!acts)return;
+ const P=G.P[u.p],d=NATIONAL_DOCTRINE[P.key];if(!d)return;
+ const b=document.createElement("button"),built=G.structures?.some(s=>s.p===u.p),cost=scaledSupplyCost(P,d.cost);
+ b.textContent=built?"✓ "+d.structureName: "BUILD · "+d.structureName+" · "+cost;
+ b.disabled=!!built||P.sup<cost;b.onclick=()=>buildNationalStructure(u);acts.appendChild(b);
+};
+const baseFireSupportForDoctrine=fireSupport;
+fireSupport=function(p,i,x,y){
+ const start=G?.bombs?.length||0,ok=baseFireSupportForDoctrine(p,i,x,y);if(!ok||i!==1)return ok;
+ const P=G.P[p],key=P.key;G.bombs.splice(start);
+ const add=(dx,dy,t,r,d,lead=false)=>G.bombs.push({x:x+dx,y:y+dy,t,r,d,p,supportSound:"artillery",supportLead:lead});
+ if(key==="ua"){for(let n=0;n<5;n++)add((n-2)*2.2,0,2+n*.22,3.1,105,n===0)}
+ else if(key==="ru")add(0,0,3.2,10,280,true);
+ else if(key==="tw"){for(let n=0;n<7;n++)add((n-3)*2.5,0,2+n*.2,3.8,112,n===0)}
+ else if(key==="cn"){for(let n=0;n<9;n++)add((n-4)*2.1,(R()-.5)*3,1.8+n*.17,2.8,92,n===0)}
+ else if(key==="il"){add(0,0,2.4,7,250,true);add(2,1,2.8,5,150,false)}
+ else if(key==="ps"){for(let n=0;n<4;n++)add((n-1.5)*3,0,2+n*.3,2.8,72,n===0)}
+ else if(key==="ir"){for(let n=0;n<6;n++)add((n-2.5)*2.4,(R()-.5)*3,2+n*.2,3.2,105,n===0)}
+ else{add(-2,0,2.2,7,175,true);add(2,0,2.6,7,175,false);add(0,2,3,6,140,false)}
+ return true;
+};
+const baseBuildMapForTerrain=buildMap;
+buildMap=function(t){
+ baseBuildMapForTerrain(t);if(!G?.covers)return;
+ const map=String(G.mapId||pick.map||"").toLowerCase(),urban=/city|gaza|hong|tiananmen|airport|taoyuan|danshui|taipei/.test(map);
+ let id=G.nextCover||G.covers.length;
+ if(urban){
+  G.covers.push({type:"building",x:48,lane:0,id:id++},{type:"bunker",x:88,lane:1,id:id++},{type:"building",x:146,lane:2,id:id++});
+ }else{
+  G.covers.push({type:"bunker",x:74,lane:1,id:id++});
+ }
+ G.nextCover=id;
+};
+const baseStepForNational=step;
+step=function(dt){baseStepForNational(dt);updateNationalStructures(dt)};
+const baseRenderForNational=render;
+render=function(){baseRenderForNational();drawNationalStructures()};
+
 showScreen("landing");requestAnimationFrame(loop);

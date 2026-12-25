@@ -262,7 +262,7 @@ function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)r
  if(G.camp&&p===G.me){const b=unitBonus(campSave(),k);for(const m of u.m){m.unitAcc=b.acc;m.unitRate=b.rate;m.unitDamage=b.damage;m.unitNerve=b.nerve;m.unitWork=b.work;m.kitTier=b.kit}}
  const st=G.stats?.[p];if(st){st.squadsDeployed++;if(K.armor)st.vehiclesDeployed++;else{st.personnelCommitted+=u.m.length}}
  for(const m of u.m)if(!m.veh){m.squadKind=k;m.combatOwner=p;m.combatSide=P.D.name;m.combatStats=m.combatStats||{kills:0,vehicleKills:0,damage:0};m.combatName=m.rid?m.label:(m.label+" · "+unitDisplayName(P.D,k)+" "+u.id);G.personnel?.push(m)}
- G.U.push(u);if(G.camp&&p===0&&G.M.id===0&&G.deploy)fieldGuideEvent("deploy");return u}
+ u.rosterSize=u.m.length;G.U.push(u);if(G.camp&&p===0&&G.M.id===0&&G.deploy)fieldGuideEvent("deploy");return u}
 function dig(u,c){u.cover=c;u.x=c.x-G.P[u.p].dir*(c.type==="trench"?.1:1.7);u.botT=9+R()*9}
 function advance(u){cancelWork(u);u.retreatX=null;u.retreatCover=null;if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";panel();if(G?.camp&&u.p===0)fieldGuideEvent("advance")}
 function slot(u,m,i){const n=u.m.length,d=G.P[u.p].dir,ly=LANES[u.lane];if(m.veh)return{x:u.x,y:ly+1};
@@ -297,7 +297,7 @@ function findTarget(u,m,w){const P=G.P[u.p];let best=null,bu=null,bs=1e9;const l
   for(const t of e.m){if(t.hp<=0||t.x<-3||t.x>LEN+3)continue;if(t.veh&&!w.h)continue;const dx=Math.abs(t.x-m.x),dy=Math.abs(t.y-m.y);const d=dx+dy*.6;if(d>w.r*(u.cover?1.08:1)*(u.k==="rifle"&&P.up.rifleOptics?1.15:1))continue;
    let sc=d+R()*7;if(t.veh)sc-=w.h>=20?100:0;if(Math.abs(e.lane-u.lane))sc+=8;if(sc<bs){bs=sc;best=t;bu=e}}}
  return best?{t:best,u:bu}:null}
-function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100;m.wcool[wi]-=dt*(1-.5*pin);if(m.wcool[wi]>0||!w.n)return false;
+function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100;m.wcool[wi]-=dt*(1-.5*pin);if(m.wcool[wi]>0||!w.n)return false;if(u.p===G.me&&!u.K?.armor&&u.fire==="hold")return false;
  // Limited game abstraction: specialist RPG / ATGM teams may engage exposed helicopters.
  if(G.camp&&u.p===0&&(u.k==="rpg"||u.k==="atgm")&&(wname==="rpg"||wname==="atgm")&&G.helis?.length){
   const airRange=wname==="atgm"?86:42,airAcc=wname==="atgm"?.58:.24,heli=G.helis.filter(h=>!h.done&&!h.down&&Math.abs(h.px-m.x)<=airRange&&Math.abs(LANES[h.lane]-m.y)<=(wname==="atgm"?30:14)).sort((a,b)=>Math.abs(a.px-m.x)-Math.abs(b.px-m.x))[0];

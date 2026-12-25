@@ -11,6 +11,9 @@ const UNIT_DEVELOPMENT={
 , babayaga:{name:"Baba Yaga Heavy UAV Team",role:"HEAVY UNMANNED SYSTEMS",upgrades:[["nightFlight","Night Flight Training","Heavy UAV accuracy +5%",1,1],["payloadRig","Heavy Payload Rig","Major equipment refit · visible payload and operator kit",2,2],["secureLink","Resilient Control Link","Heavy UAV damage +8%",3,2]]}
 , hkvol:{name:"Hong Kong Volunteer Recon Team",role:"RECONNAISSANCE · FICTIONAL",upgrades:[["fieldObservation","Field Observation","Reconnaissance accuracy +5%",1,1],["commsKit","Secure Communications Kit","Major equipment refit · visible radio and field kit",2,2],["spotterDrill","Observer / Marksman Drills","Spotter effectiveness +8%",3,2]]}
 , tos:{name:"TOS-1A Heavy Rocket Launcher",role:"ARMOURED FIRE SUPPORT",upgrades:[["crewDrill","Crew Qualification","Reload readiness +5%",1,1],["thermalSight","Thermal Observation Sight","Major equipment refit · improved sight package",2,2],["batteryCoord","Battery Coordination","Area-fire effectiveness +5%",3,2]]}
+
+, ifv:{name:"Infantry Fighting Vehicle",role:"ARMOURED MOBILITY",upgrades:[["crewDrill","Crew Qualification","Crew accuracy and readiness improved",1,1],["thermalSight","Thermal Imaging & Optics","Major equipment refit · upgraded sight package",2,2],["batteryCoord","Combined-Arms Coordination","Vehicle accuracy and damage +8%",3,2]]}
+, tank:{name:"Main Battle Tank",role:"ARMOURED FIREPOWER",upgrades:[["crewDrill","Crew Qualification","Crew accuracy and readiness improved",1,1],["thermalSight","Thermal Imaging & Optics","Major equipment refit · upgraded sight package",2,2],["batteryCoord","Combined-Arms Coordination","Vehicle accuracy and damage +8%",3,2]]}
 };
 
 window.IRON_LINE_UNIT_DEVELOPMENT=UNIT_DEVELOPMENT;

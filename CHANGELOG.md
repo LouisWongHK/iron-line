@@ -1,4 +1,11 @@
 ## v0.16.0 — Tactical Warfare & Intelligent AI
+
+## v0.16.1 — 2v2 AI & fieldwork fixes
+- AI commander squads are now explicitly owned by Guardian, Aggressor or Flanker and cannot be selected or ordered by the player.
+- Separated the new commander logic from the legacy enemy bot so AI orders are not continuously overwritten.
+- Improved support positioning, lane selection, specialist selection, cover use and contact responses.
+- Trenches are permanent defensive terrain and ignore ordinary fieldwork blast damage; other constructed cover remains destructible.
+
 - Restores the merged v0.15.0 Conquest interface and module while retaining the later Armory additions from main.
 - Replaces Local Versus with 2 vs 2: one player and an AI teammate against two independent AI commanders.
 - Adds commander personalities, lane assessment, threat-responsive reinforcement and autonomous squad orders; AI teammate squads cannot be directly selected or commanded by the player.

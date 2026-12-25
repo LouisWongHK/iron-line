@@ -137,7 +137,7 @@ const VEH={leo:{col:"#66704a",hull:7.7,muzzle:[7.1,2.15],top:3.0},t90:{col:"#566
  abrams:{col:"#5f6a45",hull:7.9,muzzle:[5.85,2.05],top:2.95},merkava:{col:"#66704a",hull:7.85,muzzle:[6.0,2.1],top:3.1},namer:{col:"#6d7651",hull:7.9,muzzle:[3.2,2.1],top:3.0},ztd:{col:"#5b6e62",hull:9.5,muzzle:[5.0,2.35],top:3.1},
  bradley:{col:"#69724b",hull:6.55,muzzle:[3.45,2.42],top:3.05},bmp:{col:"#57603f",hull:7.14,muzzle:[4.25,1.88],top:2.45},
  cm34:{col:"#576b42",hull:7.0,muzzle:[3.6,2.62],top:3.2},zbd:{col:"#5d7064",hull:9.5,muzzle:[3.5,2.4],top:3.0},tos:{col:"#5b6241",hull:7.2,muzzle:[5.4,3.1],top:3.25}};
-function vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage=0){const key="v"+type+frame+(flash?1:0)+(wreck?"x":"")+"d"+damage+"@"+ppm;if(spriteCache[key])return spriteCache[key];
+function vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage=0,kitTier=0){const key="v"+type+frame+(flash?1:0)+(wreck?"x":"")+"d"+damage+"k"+kitTier+"@"+ppm;if(spriteCache[key])return spriteCache[key];
  const V=VEH[type],c=mk(16*ppm,5*ppm),g=c.getContext("2d");g.scale(ppm,ppm);g.translate(7,4.8);g.lineJoin="round";g.strokeStyle="#15160e";g.lineWidth=.045;
  const base=V.col,dk="#3b422c",lt="#848a60",black="#1b1b15",P=(a,f)=>poly(g,a,f),box=(x,y,w,h,f)=>P([x,-y,x+w,-y,x+w,-y-h,x,-y-h],f);
  const ln=(x1,y1,x2,y2,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,-y1);g.lineTo(x2,-y2);g.stroke();g.strokeStyle="#15160e";g.lineWidth=.045};
@@ -212,6 +212,7 @@ function vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage=0){const key="v"+ty
  if(wreck){g.fillStyle="#120d08cc";g.fillRect(-7,-4.8,16,5)}
  g.globalCompositeOperation="source-over";
  // Persistent battle damage follows the vehicle's actual remaining HP.
+ if(!wreck&&kitTier>0){g.save();g.fillStyle="#5e6547";box(-3.0,1.05,.9,.52,"#5e6547");box(-1.9,1.02,.7,.48,"#777653");box(2.55,1.0,.72,.5,"#535a40");ln(-2.8,1.6,-2.6,2.05,.045,"#20251a");if(kitTier>=2){sight(-.7,Math.max(1.8,V.top-.55),.58,.38);box(1.85,1.12,.55,.5,"#6d7150");ln(2.1,1.6,2.25,2.2,.04,"#22271c")}g.restore()}
  if(!wreck&&damage>0){
   g.save();g.globalAlpha=damage===1?.34:.58;g.fillStyle="#17130f";
   g.beginPath();g.ellipse(-1.8,-1.55,1.05,.58,-.28,0,(Math.PI*2));g.fill();

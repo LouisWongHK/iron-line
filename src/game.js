@@ -806,7 +806,7 @@ function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5
    if(G.camp&&G.M.night&&u.p===1&&!u.seen)continue;
    L.push({y:m.y,f:()=>{const y=sy(m.y),dir=m.face||P.dir;
     if(m.veh){const integrity=clamp(m.hp/(m.max||1),0,1),damage=integrity<=.34?2:integrity<=.68?1:0;shadow(x,y,VEH[m.veh].hull*.55*PPM*S);drawVehicle(m.veh,x-(m.flash>.08?dir*2:0),y+(m.moving?Math.sin(m.walk*3)*.7:0),dir,m.moving?Math.floor(m.walk*2)%3:0,m.flash>0,false,damage,m.kitTier||0);return}
-    if(!trenchy&&!m.res&&((m.pin||0)>55||m.stance==="prone")){shadow(x,y,U*1.6);drawProne(P.key,"fire",m.s,m.flash>.07,x,y,dir);if(m.hit>0)disc(cx,x,y-U,U*.35,"#b8321ecc");return}
+    if(!trenchy&&!m.res&&((m.pin||0)>55||m.stance==="prone")){shadow(x,y,U*1.6);drawProne(P.key,"fire",m.s,m.flash>.07,x,y,dir);drawVeterancy(m,x,y-U*1.8);if(m.hit>0)disc(cx,x,y-U,U*.35,"#b8321ecc");return}
     if(m.res&&m.res.stage==="treat"){shadow(x,y,U*.8);drawSoldier(P.key,m.s,"k",false,x,y,dir,1,m.kitTier||0);drawVeterancy(m,x,y-U*1.8);return}
     const inT=trenchy&&!m.moving&&!m.res,pose=m.moving?"w"+(Math.floor(m.walk)%6):m.stance==="crouch"?"k":(u.cover&&!inT)||u.dig||u.lay||(m.pin||0)>55?"k":"s",fl=m.flash>.07&&m.s!=="remote";
     if(inT){cx.save();cx.beginPath();cx.rect(x-U*7,y-U*9,U*14,U*9-U*.9);cx.clip();drawSoldier(P.key,m.s,pose,fl,x,y+U*.75,dir,1,m.kitTier||0);cx.restore();drawVeterancy(m,x,y-U*1.4);cx.fillStyle="#2a2013";cx.fillRect(x-U*.9,y-U*.9,U*1.9,U*.22)}
@@ -1319,14 +1319,14 @@ hurt=function(u,m,d,by,kind){
   attacker.vetXp=(attacker.vetXp||0)+dealt+(m.hp<=0?80:0);
   if(m.hp<=0)attacker.vetKills=(attacker.vetKills||0)+1;
   const old=attacker.vetStars||0,next=veteranRank(attacker);
-  if(next>old){attacker.vetStars=next;if(G&&attacker.combatOwner===G.me)toast("VETERANCY PROMOTED · "+ "★".repeat(next),1300)}
+  if(next>old){attacker.vetStars=next;if(G?.camp&&attacker.rid){const C=campSave(),record=C.roster.concat(G.recs||[]).find(r=>r.id===attacker.rid);if(record){record.vetXp=attacker.vetXp;record.vetKills=attacker.vetKills;record.vetStars=next;persist()}}if(G&&attacker.combatOwner===G.me)toast("VETERANCY PROMOTED · "+"★".repeat(next),1300)}
  }
 };
 const baseSpawnForDoctrine=spawn;
 spawn=function(p,k,lane,free,at){
  const u=baseSpawnForDoctrine(p,k,lane,free,at);if(!u)return u;
  const n=NATIONAL_DOCTRINE[G.P[p].key]||NATIONAL_DOCTRINE.ua;
- for(const m of u.m){m.nationAcc=n.accuracy;m.nationRate=n.rate;m.nationNerve=n.nerve;m.nationDamage=1;}
+ for(const m of u.m){m.nationAcc=n.accuracy;m.nationRate=n.rate;m.nationNerve=n.nerve;m.nationDamage=1;if(G.camp&&p===G.me&&m.rid){const r=campSave().roster.concat(G.recs||[]).find(q=>q.id===m.rid);if(r){m.vetXp=r.vetXp||0;m.vetKills=r.vetKills||0;m.vetStars=r.vetStars||0}}}
  return u;
 };
 function buildNationalStructure(u){
@@ -1350,6 +1350,16 @@ function buildNationalStructure(u){
 function updateNationalStructures(dt){
  if(!G||G.deploy)return;
  G.structures=G.structures||[];
+ // The opposing AI establishes its national facility once it has an engineer and enough reserve.
+ if(G.mode!=="pvp"&&G.t>24){
+  for(let p=0;p<2;p++)if(p!==G.me&&!G.structures.some(s=>s.p===p)){
+   const P=G.P[p],d=NATIONAL_DOCTRINE[P.key],eng=G.U.find(u=>u.p===p&&u.k==="eng");
+   if(d&&eng&&P.sup>=scaledSupplyCost(P,d.cost)){
+    const cost=scaledSupplyCost(P,d.cost);P.sup-=cost;
+    G.structures.push({id:"ns"+p,p,key:P.key,type:d.structure,name:d.structureName,x:clamp(eng.x+P.dir*3,8,LEN-8),lane:eng.lane,hp:100,timer:d.interval||0});
+   }
+  }
+ }
  for(const st of G.structures){
   const P=G.P[st.p],enemy=1-st.p;
   if(st.type==="supplyDepot")P.sup=Math.min(1500,P.sup+2.5*dt);

@@ -657,7 +657,7 @@ const spx=k=>Math.min(2.5,Math.max(.25,Math.ceil(k*DPR*4)/4));
 function drawSoldier(fac,weapon,pose,flash,x,y,dir,alpha,kit=0){const k=U/21,px=spx(k),img=soldierSprite(fac,weapon,pose,flash,px,kit);
  cx.save();cx.translate(x,y);cx.scale(dir,1);if(alpha<1)cx.globalAlpha=alpha;cx.drawImage(img,-60*k,-112*k,150*k,124*k);cx.restore()}
 function drawProne(fac,mode,weapon,flash,x,y,dir,alpha=1){const k=U/21,img=proneSprite(fac,mode,weapon,flash,spx(k));cx.save();cx.translate(x,y);cx.scale(dir,1);cx.globalAlpha=alpha;cx.drawImage(img,-70*k,-58*k,150*k,70*k);cx.restore()}
-function drawVehicle(type,x,y,dir,frame,flash,wreck,damage=0){const m=PPM*S,ppm=Math.max(6,Math.min(110,Math.ceil(m*DPR/4)*4)),img=vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage);
+function drawVehicle(type,x,y,dir,frame,flash,wreck,damage=0,kitTier=0){const m=PPM*S,ppm=Math.max(6,Math.min(110,Math.ceil(m*DPR/4)*4)),img=vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage,kitTier);
  cx.save();cx.translate(x,y);cx.scale(dir,1);cx.drawImage(img,-7*m,-4.8*m,16*m,5*m);cx.restore()}
 function drawHelicopter(x,y,dir=1,frame=0,crashed=false){
  const scale=Math.max(.35,U/8),img=helicopterSprite(frame,crashed,Math.max(1,Math.ceil(scale*2))/2);
@@ -743,7 +743,7 @@ function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5
   for(const m of u.m){const x=sx(m.x);if(x<-S*24||x>W+S*24)continue;
    if(G.camp&&G.M.night&&u.p===1&&!u.seen)continue;
    L.push({y:m.y,f:()=>{const y=sy(m.y),dir=m.face||P.dir;
-    if(m.veh){const integrity=clamp(m.hp/(m.max||1),0,1),damage=integrity<=.34?2:integrity<=.68?1:0;shadow(x,y,VEH[m.veh].hull*.55*PPM*S);drawVehicle(m.veh,x-(m.flash>.08?dir*2:0),y+(m.moving?Math.sin(m.walk*3)*.7:0),dir,m.moving?Math.floor(m.walk*2)%3:0,m.flash>0,false,damage);return}
+    if(m.veh){const integrity=clamp(m.hp/(m.max||1),0,1),damage=integrity<=.34?2:integrity<=.68?1:0;shadow(x,y,VEH[m.veh].hull*.55*PPM*S);drawVehicle(m.veh,x-(m.flash>.08?dir*2:0),y+(m.moving?Math.sin(m.walk*3)*.7:0),dir,m.moving?Math.floor(m.walk*2)%3:0,m.flash>0,false,damage,m.kitTier||0);return}
     if(!trenchy&&!m.moving&&!m.res&&((m.pin||0)>55||m.stance==="prone")){shadow(x,y,U*1.6);drawProne(P.key,"fire",m.s,m.flash>.07,x,y,dir);if(m.hit>0)disc(cx,x,y-U,U*.35,"#b8321ecc");return}
     if(m.res&&m.res.stage==="treat"){shadow(x,y,U*.8);drawSoldier(P.key,m.s,"k",false,x,y,dir,1,m.kitTier||0);return}
     const inT=trenchy&&!m.moving&&!m.res,pose=m.moving?"w"+(Math.floor(m.walk)%6):m.stance==="crouch"?"k":(u.cover&&!inT)||u.dig||u.lay||(m.pin||0)>55?"k":"s",fl=m.flash>.07&&m.s!=="remote";

@@ -582,7 +582,7 @@ function bot(dt){const e=1-G.me,P=G.P[e];
   if(armour&&r<.48)return r<.34?"atgm":"drone";
   if(infantry>=10&&r<.28)return "mg";
   if(G.t>65&&r<.12)return "sniper";
-  return r<.42?"rifle":r<.57?"mg":r<.65?"eng":r<.76?"atgm":r<.84?"drone":r<.90?"sniper":r<.935&&G.t>55?"apc":r<.97&&G.t>60?"ifv":G.t>110?(hasUnit(P.D,"tank2")?"tank2":"tank"):"rifle"
+  return r<.42?"rifle":r<.57?"mg":r<.65?"eng":r<.76?"atgm":r<.84?"drone":r<.90?"sniper":r<.935&&G.t>55?"apc":r<.97&&G.t>60?"ifv":G.t>110?(hasUnit(P.D,"tank2")?"tank2":hasUnit(P.D,"tank")?"tank":hasUnit(P.D,"ifv")?"ifv":"apc"):"rifle"
  };
  const roll=(lane=1)=>resolveUnitKey(P.D,rawRoll(lane))||"rifle";
  if(G.mode==="defend"){G.waveT-=dt;if(G.waveT<=0){G.wave++;G.waveT=Math.max(16,G.aiWave-Math.min(24,G.wave-1)*1.15);toast("INCOMING · WAVE "+G.wave,2400);

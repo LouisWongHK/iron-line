@@ -8,7 +8,9 @@
   const weaponSampleFiles={
     rifle:"assets/audio/rifle-gunshot-99749.mp3",
     machinegun:"assets/audio/automatic-gunfire-191976.mp3",
-    cannon:"assets/audio/tank-shooting-33651.mp3"
+    cannon:"assets/audio/tank-shooting-33651.mp3",
+    artillery:"assets/audio/artillery-gunfire-14607.mp3",
+    wound:"assets/audio/male-groan-of-pain-357971.mp3"
   };
   const sampleBeds=[
     {url:"assets/audio/ambientgunfire-24696.mp3",gain:.30},
@@ -59,7 +61,7 @@
     gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(Math.min(.9,intensity*attenuation),now+.008);
     const output=(type==="distant"||type==="vehicle"||type==="tracks")?buses.ambience:buses.sfx;
     if(panner){panner.pan.value=pan;gain.connect(panner);panner.connect(output)}else gain.connect(output);
-    if(type==="rifle"||type==="machinegun"||type==="cannon")playSample(type,panner,output,intensity,attenuation);
+    if(type==="rifle"||type==="machinegun"||type==="cannon"||type==="artillery"||type==="wound")playSample(type,panner,output,intensity,attenuation);
     const makeNoise=(duration,filterType,frequency,q,level,delay=0)=>{
       const src=ctx.createBufferSource();noise=noise||noiseBuffer(1.5);src.buffer=noise;
       const f=ctx.createBiquadFilter();f.type=filterType;f.frequency.value=frequency;f.Q.value=q||.7;

@@ -369,7 +369,7 @@ function start(){const mode=pick.mode,me=0;
  toast(mode==="defend"?"ENDLESS DEFENCE · WAVE 0":"FIGHT!");try{ac=ac||new AudioContext();ac.resume();window.IRON_LINE_AUDIO?.init()}catch(e){}}
 function deck(p,el){el.innerHTML="";const P=G.P[p],list=[];
  (G.camp?((G.campaignKey==="israel-palestine"||G.campaignKey==="iran-usa")?KEYS:G.M.units.concat(G.bmd?["ifv"]:[])):KEYS).forEach(k=>{if(!hasUnit(P.D,normalizeUnitKey(k)))return;const key=normalizeUnitKey(k);if(!G.camp&&(!save.own.includes(key)||!loadoutFor(P.key).includes(key)))return;list.push({k:key,name:unitDisplayName(P.D,key),size:KINDS[key].armor?"1 vehicle":P.D[key][1].length+" personnel",cost:G.camp&&key==="ifv"?0:scaledSupplyCost(P,KINDS[key].cost)})});
- P.D.fire.forEach((n,i)=>(!G.camp||G.M.fires.includes(i))&&(G.camp||loadoutFor(P.key).includes("fire"+i))&&list.push({k:"fire"+i,name:n,cost:scaledSupplyCost(P,i?350:220)));
+ P.D.fire.forEach((n,i)=>(!G.camp||G.M.fires.includes(i))&&(G.camp||loadoutFor(P.key).includes("fire"+i))&&list.push({k:"fire"+i,name:n,cost:scaledSupplyCost(P,i?350:220)}));
  for(const c of list){const b=document.createElement("button");b.className="card";b.title=c.name+(c.size?" · "+c.size:"");b.appendChild(icon(G.camp&&c.k==="ifv"?"ru":P.key,c.k,80,46));b.insertAdjacentHTML("beforeend","<span>"+c.name+(c.size?" · "+c.size:"")+"</span><em>"+c.cost+"</em><u></u>");
   b.onclick=()=>{G.armed[p]=G.armed[p]===c.k?null:c.k;if(G.armed[p])toast(c.k[0]==="f"?"TAP THE TARGET":"TAP A LANE",900)};el.appendChild(b);c.el=b}
  decks[p]=list}

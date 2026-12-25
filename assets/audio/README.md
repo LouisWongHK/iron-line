@@ -6,13 +6,13 @@ The audio engine is configured to use these two downloaded local clips as its de
 
 1. **Ambient gunfire** — HeyHar (Freesound), 2:20  
    https://pixabay.com/sound-effects/film-special-effects-ambientgunfire-24696/
-   Save as `ambientgunfire-24696.mp3`.
+   Save as `freesound_community-ambientgunfire-24696.mp3`.
 
 2. **Weapon ambience — WWII battlefield 01** — imagne_impossible, 1:30  
    https://pixabay.com/sound-effects/film-special-effects-weapon-ambience-world-war-ii-battlefield-01-153373/
    Save as `weapon-ambience-153373.mp3`.
 
-Both individual Pixabay pages currently state that the clips are free under the Pixabay Content License. Re-check each page and the license when downloading, and retain this source record. These MP3 binaries are not yet in this repository because the current GitHub file integration cannot download binary media directly from Pixabay. Until the two files are placed in this folder, the audio engine falls back to its procedural distant-fire ambience.
+Both individual Pixabay pages currently state that the clips are free under the Pixabay Content License. Re-check each page and the license when downloading, and retain this source record. The ambient gunfire recording is included in this branch under the exact filename above and is loaded automatically by the audio engine. The secondary weapon-ambience file is not loaded in this build; the included ambient-gunfire bed and procedural ambience provide the background layer.
 
 ## Add the two default ambience files
 
@@ -24,15 +24,15 @@ Rifle, machine-gun and cannon shots have separate procedural sound profiles, tra
 
 ## Optional recorded weapon samples
 
-The audio engine also loads these local one-shot samples when present. They are layered with the procedural profiles, with distance attenuation and stereo positioning:
+The audio engine loads these local one-shot samples when present. They are layered with the procedural profiles, with distance attenuation and stereo positioning:
 
 | Role | Pixabay sound | Local filename |
 |---|---|---|
-| Rifle | [Rifle Gunshot — Mozfoo](https://pixabay.com/sound-effects/film-special-effects-rifle-gunshot-99749/) | `rifle-gunshot-99749.mp3` |
+| Rifle | AK-47 firing sample | `microsammy-ak-47-firing-8760.mp3` |
 | Machine gun | [Automatic Gunfire — Universfield](https://pixabay.com/sound-effects/film-special-effects-automatic-gunfire-191976/) | `automatic-gunfire-191976.mp3` |
 | Tank cannon | [Tanks Shooting — qubodup](https://pixabay.com/sound-effects/film-special-effects-tanks-shooting-33651/) | `tank-shooting-33651.mp3` |
 
-Each Pixabay page currently labels its clip free under the Pixabay Content License. Re-check each individual page before use. These MP3 binaries are not yet in the repository; place downloaded files here with the exact names above. If a file is absent, the procedural rifle / MG / cannon sound remains active.
+Each Pixabay page currently labels its clip free under the Pixabay Content License. Re-check each individual page before use. The AK-47 rifle sample and artillery sample are included in this branch. Machine-gun and tank-cannon recordings are not loaded in this build; their procedural sound profiles remain active.
 
 ## Particle engine
 
@@ -55,9 +55,9 @@ The game is configured to load these additional local one-shot recordings:
 
 | Role | Pixabay sound | Local filename |
 |---|---|---|
-| Artillery support call | [Artillery Gunfire — qubodup](https://pixabay.com/sound-effects/film-special-effects-artillery-gunfire-14607/) | `artillery-gunfire-14607.mp3` |
+| Artillery support call | [Artillery Gunfire — qubodup](https://pixabay.com/sound-effects/film-special-effects-artillery-gunfire-14607/) | `freesound_community-artillery-gunfire-14607.mp3` |
 | Wounded soldier groan | [Male Groan of Pain — DRAGON-STUDIO](https://pixabay.com/sound-effects/people-male-groan-of-pain-357971/) | `male-groan-of-pain-357971.mp3` |
 
-Both pages currently identify their audio as free under the Pixabay Content License. Re-check the individual license page before downloading. The artillery recording is called when the artillery support action is fired; the wounded-soldier recording is triggered when a soldier first becomes a casualty. The files are optional: if absent, the existing procedural effects remain as fallback.
+Both pages currently identify their audio as free under the Pixabay Content License. Re-check the individual license page before downloading. The artillery recording is called when the artillery support action is fired; the wounded-soldier recording is triggered when a soldier first becomes a casualty. The artillery recording is included in this branch. The wounded-soldier recording remains optional; if absent, the existing procedural effect remains as fallback.
 
 Download the MP3s through each Pixabay page's **Free download** control and place them in this folder with the exact filenames above. The current GitHub file integration cannot upload binary audio from Pixabay directly, so these files still need to be added through the repository workspace before the recorded clips can be heard in a deployed build.

@@ -1,7 +1,7 @@
 /* IRON LINE — national squad sizes, fire-team bounding, cover seeking and casualty rescue. */
 (() => {
   "use strict";
-  const DOCTRINE={ua:{size:10,label:"10-person gameplay baseline"},ru:{size:7,label:"7-person gameplay baseline"},tw:{size:9,label:"9-person gameplay baseline"},cn:{size:9,label:"9-person gameplay baseline"}};
+  const DOCTRINE={ua:{size:10,label:"10-person gameplay baseline"},ru:{size:7,label:"7-person gameplay baseline"},tw:{size:9,label:"9-person gameplay baseline"},cn:{size:9,label:"9-person gameplay baseline"},il:{size:8,label:"8-person gameplay baseline"},ps:{size:5,label:"5-person gameplay baseline"},ir:{size:7,label:"7-person gameplay baseline"},us:{size:9,label:"9-person gameplay baseline"}};
   const EXTRA={ua:[["rifle","ak","Rifleman"],["rifle","m4","Rifleman"],["rifle","ak","Rifleman"],["rifle","m4","Rifleman"]],ru:[["rifle","ak","Rifleman"]],tw:[["rifle","t91","Rifleman"],["rifle","t91","Rifleman"],["rifle","t91","Rifleman"]],cn:[["rifle","qbz","Rifleman"],["rifle","qbz","Rifleman"]]};
   function buildRoster(P,k,entry){
     let source=(entry?.[1]||[]).map(m=>({...m}));

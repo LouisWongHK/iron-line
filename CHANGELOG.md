@@ -1,3 +1,11 @@
+## v0.11.5 — Combat clarity, smoke discipline and battlefield audio
+- Removed automatic infantry smoke deployment when suppressed, retreating or rescuing; smoke grenades remain available as a deliberate player command.
+- Kept automatic fragmentation-grenade behaviour unchanged.
+- Removed the selected-squad horizontal range/ground ellipses while retaining compact selection brackets and the facing cue.
+- Reduced continuous recorded battlefield gunfire ambience and fallback distant-fire level so it sits behind close combat audio.
+- Linked mortar and artillery support audio to the first actual impact of each support strike instead of playing it when the order is issued.
+- Updated the build and asset cache version to v0.11.5.
+
 ## v0.11.4 — Faction identity and release preparation
 - Fixed missing soldier and unit-card sprite palettes for Israel, Palestinian Forces, Iran and the United States.
 - Simplified the Custom Battle “Build the Matchup” nation choices to show only each nation's flag emoji and full name; unit roster details and abbreviations are no longer shown there.

@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const volumes={music:.12,sfx:.78,ambience:.38};
+  const volumes={music:.12,sfx:.78,ambience:.25};
   let ctx=null,buses={},muted=false,windStarted=false,musicStarted=false,sampleBedsStarted=false,sampleBedsReady=0,weaponSamplesStarted=false;
   let view={x:130,width:110},ambientClock=4,activeVoices=0;
   const sampleBuffers={};
@@ -10,7 +10,7 @@
     artillery:"assets/audio/freesound_community-artillery-gunfire-14607.mp3"
   };
   const sampleBeds=[
-    {url:"assets/audio/freesound_community-ambientgunfire-24696.mp3",gain:.30}
+    {url:"assets/audio/freesound_community-ambientgunfire-24696.mp3",gain:.13}
   ];
   const last={};
   function applyVolumes(){
@@ -122,7 +122,7 @@
     ambientClock-=dt;if(ambientClock>0)return;
     const intensity=clamp(state.intensity||.25,.1,1);
     ambientClock=5+Math.random()*9;
-    if(Math.random()<.72&&sampleBedsReady===0)burst(Math.random()<.14?"artillery":"distant",view.x+(Math.random()-.5)*view.width*1.5,.08+intensity*.12);
+    if(Math.random()<.52&&sampleBedsReady===0)burst("distant",view.x+(Math.random()-.5)*view.width*1.5,.04+intensity*.07);
     if(state.armour&&Math.random()<.38)burst("vehicle",Number.isFinite(state.vehicleX)?state.vehicleX:view.x+(Math.random()-.5)*view.width*.6,.08+intensity*.1);
   }
   function setView(x,width){view={x:Number(x)||130,width:Math.max(30,Number(width)||110)}}

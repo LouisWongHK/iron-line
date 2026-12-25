@@ -283,10 +283,9 @@ button{min-height:38px}
 
 /* Custom Battle setup polish */
 .factionChoice{display:flex!important;align-items:center;gap:9px;min-height:58px!important;padding:8px!important}
-.factionChoice .factionFlag{width:42px;height:28px;flex:none;border:1px solid #8d896e}
+.factionChoice .factionEmoji{display:grid;place-items:center;flex:none;width:34px;font-size:25px;line-height:1}
 .factionChoice>span{display:flex;flex-direction:column;min-width:0}
 .factionChoice>span b{font-size:13px!important}
-.factionChoice>span small{font-size:9px!important;letter-spacing:.7px}
 .battleSummaryPanel{margin:14px 0;padding:14px;background:linear-gradient(110deg,#3b3b29,#20251c);border:1px solid #a28b4e;text-align:left}
 .battleSummaryPanel>small{color:#d8bd75;font-size:9px;letter-spacing:2px;font-weight:900}
 .battleSummaryPanel p{margin:6px 0 0;color:#c5bea5;font-size:11px}

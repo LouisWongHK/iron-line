@@ -6,15 +6,11 @@
   let view={x:130,width:110},ambientClock=4,activeVoices=0;
   const sampleBuffers={};
   const weaponSampleFiles={
-    rifle:"assets/audio/rifle-gunshot-99749.mp3",
-    machinegun:"assets/audio/automatic-gunfire-191976.mp3",
-    cannon:"assets/audio/tank-shooting-33651.mp3",
-    artillery:"assets/audio/artillery-gunfire-14607.mp3",
-    wound:"assets/audio/male-groan-of-pain-357971.mp3"
+    rifle:"assets/audio/microsammy-ak-47-firing-8760.mp3",
+    artillery:"assets/audio/freesound_community-artillery-gunfire-14607.mp3"
   };
   const sampleBeds=[
-    {url:"assets/audio/ambientgunfire-24696.mp3",gain:.30},
-    {url:"assets/audio/weapon-ambience-153373.mp3",gain:.24}
+    {url:"assets/audio/freesound_community-ambientgunfire-24696.mp3",gain:.30}
   ];
   const last={};
   function applyVolumes(){

@@ -145,9 +145,9 @@ function mapThemeFor(key){
  return "rural";
 }
 const MODES={defend:["Endless Defence","Survive unlimited enemy waves. The pressure escalates every wave."],skirmish:["1 vs 1 · AI","Fight an adaptive AI opponent in a one-on-one national matchup."],pvp:["Local Versus","Two players command opposing forces on the same device."]};
-let save={coins:1000,own:["rifle","mg","eng","rpg"]};
+let save={coins:1000,own:["rifle","mg","eng","rpg"],customPersonnel:[],customMvpRecords:[],customPersonnelNextId:1};
 try{const s=JSON.parse(localStorage.getItem("ironline"));if(s&&Array.isArray(s.own))save=s}catch(e){}
-save.coins=Number.isFinite(save.coins)?save.coins:1000;save.own=Array.isArray(save.own)?save.own:["rifle","mg","eng","rpg"];if(!save.own.length)save.own=["rifle","mg","eng","rpg"];for(const k of ["atgm","drone","sniper","assault","recon","sf"])if(!save.own.includes(k))save.own.push(k);save.loadouts=save.loadouts&&typeof save.loadouts==="object"?save.loadouts:{};save.assignments=save.assignments&&typeof save.assignments==="object"?save.assignments:{};
+save.coins=Number.isFinite(save.coins)?save.coins:1000;save.own=Array.isArray(save.own)?save.own:["rifle","mg","eng","rpg"];if(!save.own.length)save.own=["rifle","mg","eng","rpg"];for(const k of ["atgm","drone","sniper","assault","recon","sf"])if(!save.own.includes(k))save.own.push(k);save.loadouts=save.loadouts&&typeof save.loadouts==="object"?save.loadouts:{};save.assignments=save.assignments&&typeof save.assignments==="object"?save.assignments:{};save.customPersonnel=Array.isArray(save.customPersonnel)?save.customPersonnel:[];save.customMvpRecords=Array.isArray(save.customMvpRecords)?save.customMvpRecords:[];save.customPersonnelNextId=Number.isFinite(save.customPersonnelNextId)?save.customPersonnelNextId:save.customPersonnel.length+1;
 const DEFAULT_LOADOUT=["rifle","assault","recon","sf","mg","eng","rpg","fire0"];
 const loadoutFor=f=>Array.isArray(save.loadouts[f])?save.loadouts[f].slice(0,10):DEFAULT_LOADOUT.slice();
 const setLoadoutFor=(f,a)=>{save.loadouts[f]=a.slice(0,10);persist()};
@@ -378,7 +378,7 @@ function voiceTick(dt){
 
 function start(){const mode=pick.mode,me=0;
  const side=i=>{const key=i===0?pick.player:pick.enemy,a=(ASSIGNMENTS[key]||[]).find(x=>x[0]===(i===0?pick.assignment:(ASSIGNMENTS[key]||[])[0]?.[0]));return {key,D:SIDES[key],assignment:a?.[3]||{},morale:100,sup:mode==="defend"?420:380,supplyScale:SIDES[key].supplyScale||1,cd:{},up:{},xp:0,pts:0,dir:i?-1:1}};
- const ai=AI_LEVELS[pick.ai]||AI_LEVELS[1];G={t:0,mode,custom:true,fowEnabled:mode!=="pvp",me,theatre:pick.theatre,map:pick.map,P:[side(0),side(1)],stats:[blankCombatStats(),blankCombatStats()],personnel:[],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:ai.wave,counter:false,uid:0,ai:ai.cadence,aiLevel:pick.ai,aiCadence:ai.cadence,aiWave:ai.wave,aiTendency:ai,cas:[],mines:[],blood:[],helis:[],saved:[0,0],voice:{idle:8+R()*5,contact:false,cas:0,stress:0}};
+ const ai=AI_LEVELS[pick.ai]||AI_LEVELS[1];G={t:0,mode,custom:true,battleId:"custom-"+Date.now()+"-"+Math.floor(Math.random()*1000000),recs:[],used:new Set(),fowEnabled:mode!=="pvp",me,theatre:pick.theatre,map:pick.map,P:[side(0),side(1)],stats:[blankCombatStats(),blankCombatStats()],personnel:[],U:[],fx:[],shots:[],bombs:[],scars:[],armed:[null,null],sel:null,over:false,pause:false,wave:0,waveT:ai.wave,counter:false,uid:0,ai:ai.cadence,aiLevel:pick.ai,aiCadence:ai.cadence,aiWave:ai.wave,aiTendency:ai,cas:[],mines:[],blood:[],helis:[],saved:[0,0],voice:{idle:8+R()*5,contact:false,cas:0,stress:0}};
  G.P[1].sup=ai.supply;buildMap(pick.theatre);layout();cam.y=0;cam.x=clampCam(FRONT);
  hideScreens();$("end").style.display="none";$("hud").style.display="block";$("upg").style.display="none";$("dock2").style.display=mode==="pvp"?"block":"none";$("pause").textContent="Pause";
  $("n1").textContent=G.P[0].D.short;$("n2").textContent=G.P[1].D.short;drawFlag($("f1"),G.P[0].key);drawFlag($("f2"),G.P[1].key);
@@ -439,7 +439,7 @@ function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)r
  const add=(o)=>u.m.push(Object.assign({x:x-P.dir*R()*3,pin:0,y:LANES[lane]+(R()-.5)*3,cool:R()*2,flash:0,walk:R()*6,moving:false,hit:0,wcool:[R()*2,R()*2]},o));
  if(K.armor){const [spr,,main,profile]=P.D.veh[k],hp=K.hp*(profile?.hp||1)*(P.up.armor?1.3:1);add({veh:spr,hp,max:hp,w:[main,"coax"],y:LANES[lane]})}
  else {const entry=hasUnit(P.D,k)?P.D[k]:null;if(!entry)return null;const members=window.IRON_LINE_SQUAD_AI?.buildRoster(P,k,entry)||entry[1];members.forEach(m=>add({hp:m.hp||42,max:m.max||m.hp||42,w:[m.w],s:m.s,label:m.n,role:m.role||m.n,damageReduction:m.damageReduction||0}))}
- if(G.camp&&p===G.me)enlist(u);
+ if(G.camp&&p===G.me)enlist(u);else if(G.custom&&(p===G.me||G.mode==="pvp")){for(let i=0;i<u.m.length;i++)enlistCustom({...u,m:[u.m[i]]})}
  if(G.camp&&p===G.me){const b=unitBonus(campSave(),k);for(const m of u.m){m.unitAcc=b.acc;m.unitRate=b.rate;m.unitDamage=b.damage;m.unitNerve=b.nerve;m.unitWork=b.work;m.kitTier=b.kit}}
  const doctrine=P.assignment||{};for(const m of u.m){if(!m.veh){m.unitAcc=(m.unitAcc||0)+(doctrine.infantryAccuracy||0);m.unitDamage=(m.unitDamage||0)+(doctrine.infantryDamage||0);m.unitNerve=(m.unitNerve||0)+(doctrine.infantryNerve||0)}else m.unitDamage=(m.unitDamage||0)+(doctrine.vehicleDamage||0)}
  const st=G.stats?.[p];if(st){st.squadsDeployed++;if(K.armor)st.vehiclesDeployed++;else{st.personnelCommitted+=u.m.length}}
@@ -471,7 +471,7 @@ function hurt(u,m,d,by,kind){if(m.hp<=0)return;const armor=!!m.veh;if(!armor){if
   if(R()<.6){const n={id:++G.uid,p:u.p,k:"rifle",K:KINDS.rifle,lane:u.lane,x:m.x-P.dir*6,m:[],order:"hold",cover:null,skip:new Set(),charge:false,botT:0,mines:0};
    for(let i=0;i<2;i++)n.m.push({x:m.x-P.dir*(3+i*2),y:m.y+(i?1.5:-1.5),hp:24,max:42,w:["rifle"],s:P.key==="ru"?"ak":P.key==="cn"?"qbz":P.key==="tw"?"t91":"m4",label:"Bailed-out crew",limp:true,pin:80,cool:0,flash:0,walk:0,moving:false,hit:0,wcool:[1,1]});G.U.push(n);toast("CREW BAILING OUT",900)}}
  else{P.morale-=.6;const kill=(m.wounds||0)>=2||(kind==="blast"?R()<(raw>48?.8:.3):R()<(raw>30?.5:.25));
-  if(kill){P.morale-=.55;fallBody(P.key,m.x,m.y,P.dir)}else down(u,m)}}
+  if(kill){m.lastOutcome="KIA";P.morale-=.55;fallBody(P.key,m.x,m.y,P.dir)}else down(u,m)}}
 function splash(x,y,r,soft,hard,by,friendly){for(const u of G.U.slice()){if(!friendly&&u.p===by)continue;for(const m of u.m){const d=Math.hypot(m.x-x,(m.y-y)*1.3),reach=r+(m.veh?5:0);if(d<reach)hurt(u,m,(m.veh?hard:soft)*(1-d/reach*.6),by,"blast")}}
  for(const c of G.cas)if(!c.gone&&(friendly||c.p!==by)&&Math.hypot(c.x-x,(c.y-y)*1.3)<r*.6)dies(c,true);
  pinArea(x,y,r*3,Math.min(75,18+r*7),friendly?-1:by)}
@@ -607,7 +607,7 @@ function bot(dt){const e=1-G.me,P=G.P[e];
  const spawnX=(P.dir>0?12:LEN-12)+P.dir*Math.min(8,laneCount*2.6);
  const preferred=roll(lane),armourCount=G.U.filter(u=>u.p===e&&u.K.armor).length;let chosen=preferred;if(KINDS[preferred]?.armor&&armourCount>=(G.aiLevel>=2?2:1))chosen="rifle";if(!spawn(e,chosen,lane,false,spawnX))spawn(e,"rifle",lane,false,spawnX);
  if(P.pts){const k=["supply","optics","cover","armor","rations"].find(k=>!P.up[k]||k==="rations");P.pts--;P.up[k]=1;if(k==="rations")P.morale+=15}}
-function finish(w){if(G.camp)return campFinish(w);if(G.over)return;G.over=true;const win=w===G.me,pvp=G.mode==="pvp",game=G;save.coins+=win?100:35;persist();
+function finish(w){if(G.camp)return campFinish(w);if(G.over)return;G.over=true;const win=w===G.me,pvp=G.mode==="pvp",game=G;save.coins+=win?100:35;saveCustomBattleRecords(game,w);persist();
  setTimeout(()=>{if(G!==game)return;$("hud").style.display="none";$("end").style.display="block";$("eTitle").textContent=pvp?G.P[w].D.name+" wins":win?"VICTORY":"DEFEAT";
   const result=pvp?G.P[w].D.name+" "+uiText("WINS","獲勝"):win?uiText("VICTORY","勝利"):uiText("DEFEAT","戰敗");
   const modeName=G.mode==="defend"?uiText("ENDLESS DEFENCE","無盡防守"):G.mode==="pvp"?uiText("LOCAL VERSUS","本機對戰"):uiText("FREE BATTLE","自由戰鬥");
@@ -644,11 +644,11 @@ function talk(){/* Troop speech is disabled; battlefield effects remain active. 
 const BLEED=[100,62,36];
 function fallBody(f,x,y,dir,t=150){G.fx.push({type:"body",fac:f,x,y,dir,t,fall:0});const b=G.fx.filter(q=>q.type==="body");if(b.length>90)b[0].t=0;blood(x,y,1)}
 function blood(x,y,s){if(!bgx)return;const r={x,y,s};G.blood.push(r);if(G.blood.length>260)G.blood.shift();stain(bgx,r,S)}
-function down(u,m){const P=G.P[u.p],wounds=(m.wounds||0)+1;m.res=null;if(!m.woundedLogged){m.woundedLogged=true;if(G.stats?.[u.p])G.stats[u.p].wounded++}
+function down(u,m){const P=G.P[u.p],wounds=(m.wounds||0)+1;m.lastOutcome="WIA / DOWN";m.res=null;if(!m.woundedLogged){m.woundedLogged=true;if(G.stats?.[u.p])G.stats[u.p].wounded++}
  const c={m:Object.assign(m,{hp:0,wounds,pin:0,moving:false}),p:u.p,uid:u.id,k:u.k,lane:u.lane,fac:P.key,dir:P.dir,x:m.x,y:m.y,bleed:BLEED[wounds-1],r:null,stage:null,t:0,age:0,cryT:2+R()*2,state:"down",seed:R()*9,killer:m.killer||null};
  G.cas.push(c);blood(c.x,c.y,.9);const l=pickLine("hit");say(c,l,1.8);window.IRON_LINE_AUDIO?.play("wound",c.x,.42);cry(c.x,false,true)}
 function release(c){if(c.r){c.r.res=null;c.r=null}c.stage=null}
-function dies(c,quiet){release(c);c.gone=true;G.P[c.p].morale-=.55;if(!c.kiaLogged){c.kiaLogged=true;if(G.stats?.[c.p])G.stats[c.p].kia++;if(c.killer?.combatStats)c.killer.combatStats.kills++}fallBody(c.fac,c.x,c.y,c.dir);if(!quiet)cry(c.x,true)}
+function dies(c,quiet){release(c);c.gone=true;if(c.m)c.m.lastOutcome="KIA";G.P[c.p].morale-=.55;if(!c.kiaLogged){c.kiaLogged=true;if(G.stats?.[c.p])G.stats[c.p].kia++;if(c.killer?.combatStats)c.killer.combatStats.kills++}fallBody(c.fac,c.x,c.y,c.dir);if(!quiet)cry(c.x,true)}
 let findRescuer=c=>{const casualtyLane=c.lane??LANES.reduce((best,y,i)=>Math.abs(y-c.y)<Math.abs(LANES[best]-c.y)?i:best,0);let best=null,bd=46;for(const u of G.U){if(u.p!==c.p||u.K.armor||u.lane!==casualtyLane)continue;for(const m of u.m){if(m.hp<=0||m.res||(m.pin||0)>78||m.s==="remote")continue;const d=Math.hypot(m.x-c.x,m.y-c.y)+(u.id===c.uid?0:4)+(u.k==="eng"?2:0);if(d<bd){bd=d;best=m}}}return best};
 function safeSpot(c){const casualtyLane=c.lane??LANES.reduce((best,y,i)=>Math.abs(y-c.y)<Math.abs(LANES[best]-c.y)?i:best,0);let best=null,bd=22;for(const cv2 of G.covers){if(cv2.lane!==casualtyLane)continue;const back=(c.x-cv2.x)*c.dir;if(back<-2)continue;const d=Math.abs(cv2.x-c.x);if(d<bd){bd=d;best=cv2}}
  return best?{x:best.x-c.dir*(best.type==="trench"?.1:1.7),y:c.y,cover:best}:{x:c.x-c.dir*14,y:c.y,cover:null}}
@@ -656,7 +656,7 @@ function stepTo(o,x,y,sp,dt){const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy);if(d<.0
 function revive(c){const P=G.P[c.p],m=c.m;let u=G.U.find(u=>u.id===c.uid);
  if(!u){let bd=30;for(const o of G.U){if(o.p!==c.p||o.K.armor||o.lane!==c.lane)continue;const d=Math.abs(o.x-c.x);if(d<bd){bd=d;u=o}}}
  if(!u){const lane=c.lane??LANES.reduce((b,y,i)=>Math.abs(y-c.y)<Math.abs(LANES[b]-c.y)?i:b,0),k=c.k==="eng"?"eng":c.k;u={id:++G.uid,p:c.p,k,K:KINDS[k],lane,x:c.x,m:[],order:"hold",cover:null,skip:new Set(),charge:false,botT:0,mines:0};G.U.push(u)}
- Object.assign(m,{hp:22,x:c.x,y:c.y,limp:true,pin:30,res:null,hit:0,flash:0});u.m.push(m);P.morale=Math.min(100,P.morale+.5);if(u.id===G.sel)panel()}
+ Object.assign(m,{hp:22,x:c.x,y:c.y,limp:true,pin:30,res:null,hit:0,flash:0,lastOutcome:"RETURNED TO DUTY"});u.m.push(m);P.morale=Math.min(100,P.morale+.5);if(u.id===G.sel)panel()}
 let scanT=0;
 function casualties(dt){scanT-=dt;const scan=scanT<=0;if(scan)scanT=.5;
  for(const c of G.cas){if(c.gone)continue;c.age+=dt;c.sayT-=dt;
@@ -671,7 +671,7 @@ function casualties(dt){scanT-=dt;const scan=scanT<=0;if(scan)scanT=.5;
   if(c.stage==="go"){m.face=c.x>m.x?1:-1;m.moving=sp>.1;if(stepTo(m,c.x-c.dir*1.4,c.y,5.2*sp,dt)){c.stage="drag";c.to=safeSpot(c)}}
   else if(c.stage==="drag"){const ox=c.x;c.moving=true;m.moving=sp>.1;m.face=c.dir;const done=stepTo(c,c.to.x,c.to.y,1.9*sp,dt);m.x=c.x-c.dir*1.7;m.y=c.y+.1;
    if((ox|0)!==(c.x|0))blood(c.x,c.y,.35);if(done){c.stage="treat";c.t=c.k==="eng"?5:6.5}}
-  else{c.t-=dt;m.face=c.x>m.x?1:-1;if(c.t<=0){say(m,pickLine("ok"),1.8);if(R()<(c.m.wounds>1?.3:.55)+(G.medic&&c.p===0?.3:0)){revive(c);if(G.stats?.[c.p])G.stats[c.p].returned++}else{if(G.camp&&c.m.rid)G.evac.push(c.m.rid);const P=G.P[c.p];P.morale=Math.min(100,P.morale+.6);P.sup+=12;G.saved[c.p]++;if(G.stats?.[c.p])G.stats[c.p].evacuated++}release(c);c.gone=true}}
+  else{c.t-=dt;m.face=c.x>m.x?1:-1;if(c.t<=0){say(m,pickLine("ok"),1.8);if(R()<(c.m.wounds>1?.3:.55)+(G.medic&&c.p===0?.3:0)){revive(c);if(G.stats?.[c.p])G.stats[c.p].returned++}else{c.m.lastOutcome="WIA / EVACUATED";if(G.camp&&c.m.rid)G.evac.push(c.m.rid);const P=G.P[c.p];P.morale=Math.min(100,P.morale+.6);P.sup+=12;G.saved[c.p]++;if(G.stats?.[c.p])G.stats[c.p].evacuated++}release(c);c.gone=true}}
   if(m.moving)m.walk+=dt*7}
  G.cas=G.cas.filter(c=>!c.gone)}
 /* ---------- digging and mines ---------- */
@@ -1072,7 +1072,37 @@ function campMap(){
 /* ---- scenery ---- */
 function paintCamp(){const out=window.IRON_LINE_CAMP_RENDERER.paintCampScene({G,X0,X1,S,SKY,DEPTH,viewH,cam,DPR,mk,rnd,poly,disc,crater,trench,stain,LANES,R,LEN,TAU});bg=out.bg;bgx=out.bgx;BGS=out.BGS;grain=out.grain;}
  /* ---- roster & persistent soldier identity ---- */
-const PERSONALITIES=["family","veteran","young","cynic","patriot","joker"];
+const PERSONALITIES=["family","veteran","young","cynic","patriot","joker","idealistic","quiet","medic","bookworm","musician","optimist","worrier","stoic","peacemaker","mechanic","dreamer","protector","hothead","storyteller","leader","homesick"];
+const PERSONALITY_LABELS={family:"Family First",veteran:"Old Hand",young:"Young Recruit",cynic:"Cynic",patriot:"Patriot",joker:"Barracks Comedian",idealistic:"Idealist",quiet:"Quiet Professional",medic:"Caregiver",bookworm:"Bookworm",musician:"Musician",optimist:"Optimist",worrier:"Worrier",stoic:"Stoic",peacemaker:"Peacemaker",mechanic:"Fixer",dreamer:"Dreamer",protector:"Protector",hothead:"Hothead",storyteller:"Storyteller",leader:"Natural Leader",homesick:"Homesick"};
+const LAST_WORDS=[
+{en:"Mama…",zh:"媽媽……"},{en:"Tell them I tried.",zh:"告訴他們，我盡力了。"},{en:"War is hell.",zh:"戰爭就是地獄。"},{en:"Cherish your life.",zh:"珍惜生命。"},{en:"Grenade!",zh:"手榴彈！"},{en:"Take cover!",zh:"找掩護！"},{en:"Go. Don't wait for me.",zh:"走吧，不要等我。"},{en:"Tell my sister I love her.",zh:"告訴我妹妹，我愛她。"},{en:"I want to see the sea again.",zh:"我還想再看一次海。"},{en:"Keep the photograph.",zh:"留下那張照片。"},{en:"It's so cold…",zh:"好冷……"},{en:"I can't feel my hands.",zh:"我感覺不到雙手了。"},{en:"Keep moving!",zh:"繼續前進！"},{en:"We did our part.",zh:"我們已盡了本分。"},{en:"I was almost home.",zh:"我差一點就到家了。"},{en:"Tell her I love her.",zh:"告訴她，我愛她。"},{en:"Medic!",zh:"醫護兵！"},{en:"Take my radio…",zh:"拿走我的無線電……"},{en:"Not today…",zh:"今天還不是時候……"},{en:"I hope they remember us.",zh:"希望他們記得我們。"},{en:"Look after the others.",zh:"照顧好其他人。"},{en:"I don't want to die.",zh:"我不想死。"},{en:"See you on the other side.",zh:"我們彼岸再見。"},{en:"Tell Mum I was brave.",zh:"告訴媽媽，我很勇敢。"},{en:"Don't let them take the flag.",zh:"不要讓他們奪走旗幟。"},{en:"The radio is yours now.",zh:"無線電現在交給你。"},{en:"I should have called home.",zh:"我早該打電話回家。"},{en:"At least we got them out.",zh:"至少我們把他們救出去了。"},{en:"Remember the good days.",zh:"記住那些美好的日子。"},{en:"Just one more sunrise…",zh:"只想再看一次日出……"},{en:"I'm not ready.",zh:"我還未準備好。"},{en:"Tell my brother to finish school.",zh:"告訴我弟弟，一定要完成學業。"},{en:"It was an honour.",zh:"這是一份榮譽。"},{en:"Don't waste your life on revenge.",zh:"不要為了復仇浪費自己的人生。"},{en:"I can hear the birds.",zh:"我聽到鳥兒的聲音。"},{en:"This is not how I thought it would end.",zh:"我從沒想過會以這種方式結束。"}
+];
+function soldierSeed(r){const value=String(r?.id??r?.name??"soldier");let h=2166136261;for(let i=0;i<value.length;i++)h=Math.imul(h^value.charCodeAt(i),16777619);return h>>>0}
+function soldierServiceYear(r){if(Number.isFinite(r?.serviceYear))return r.serviceYear;const id=String(r?.campaignId||r?.battleId||"");if(/taiwan/i.test(id))return 2030;const match=id.match(/20\d{2}/);return match?Number(match[0]):(r?.custom?new Date().getFullYear():2026)}
+function serviceYearForGame(){if(G?.campaignKey==="taiwan")return 2030;const id=String(G?.campaignId||"");const match=id.match(/20\d{2}/);return match?Number(match[0]):new Date().getFullYear()}
+function soldierAge(r){return Math.max(0,soldierServiceYear(r)-(Number(r?.birthYear)||soldierServiceYear(r)))}
+function personalityLabel(r){return PERSONALITY_LABELS[r?.personality]||"Soldier"}
+function assignLastWords(r){if(!r||r.lastWords)return r?.lastWords||null;const phrase=LAST_WORDS[soldierSeed(r)%LAST_WORDS.length]||LAST_WORDS[0];r.lastWords={en:phrase.en,zh:phrase.zh};return r.lastWords}
+function ensureSoldierRecord(r){if(!r.personality)r.personality=PERSONALITIES[soldierSeed(r)%PERSONALITIES.length];if(!r.serviceYear)r.serviceYear=soldierServiceYear(r);if(!r.sex)r.sex=soldierSeed(r)%100<72?"Male":"Female";if(!Number.isFinite(r.birthYear))r.birthYear=r.serviceYear-(18+(soldierSeed(r)%28));r.age=r.serviceYear-r.birthYear;if(!r.memory)r.memory={deployments:0,survived:0,wounds:0,kia:0,comradesLost:0,lastMission:-1,lastOutcome:""};if(r.dead&&!r.lastWords)assignLastWords(r);return r}
+function lastWordsText(r){const q=r?.lastWords;if(!q)return "";return uiText(q.en||"No final words were recorded.",q.zh||"沒有留下最後說話。")}
+function enlistCustom(u){G.recs=G.recs||[];G.used=G.used||new Set();save.customPersonnel=Array.isArray(save.customPersonnel)?save.customPersonnel:[];const id=save.customPersonnelNextId++,taken=new Set(save.customPersonnel.map(r=>r.name)),base=NAMES[(id*7)%NAMES.length]||"Soldier",name=taken.has(base)?base+" "+id:base,r={id:"custom-"+id,name,k:u.k,slot:0,xp:0,rest:0,dead:false,custom:true,faction:G.P[u.p].key,unitKey:u.k,battleId:G.battleId,battleLabel:(MAP_PRESETS[G.map]?.name||THEATRES[G.theatre]?.name||"Free Battle"),serviceYear:serviceYearForGame()};ensureSoldierRecord(r);G.recs.push(r);G.used.add(r.id);const m=u.m[0];if(m){m.rid=r.id;m.personality=r.personality;m.label=r.name+" ("+m.label+")"}return r}
+function saveCustomBattleRecords(game,winner){
+ if(!game?.custom)return;const records=game.recs||[];if(!records.length)return;
+ save.customPersonnel=Array.isArray(save.customPersonnel)?save.customPersonnel:[];save.customMvpRecords=Array.isArray(save.customMvpRecords)?save.customMvpRecords:[];
+ const matchId=game.battleId||("custom-"+Date.now()),date=new Date().toISOString(),label=MAP_PRESETS[game.map]?.name||THEATRES[game.theatre]?.name||"Free Battle";
+ const byId=new Map((game.personnel||[]).filter(m=>m.rid).map(m=>[m.rid,m])),casualtyById=new Map((game.cas||[]).filter(c=>c.m?.rid&&!c.gone).map(c=>[c.m.rid,c])),savedIds=new Set(save.customPersonnel.map(r=>r.id));
+ for(const r of records){const m=byId.get(r.id);ensureSoldierRecord(r);r.battleId=matchId;r.battleLabel=label;r.lastBattleDate=date;r.serviceYear=serviceYearForGame();r.age=soldierAge(r);r.memory.deployments=(r.memory.deployments||0)+1;r.memory.lastMission=matchId;
+  if(m?.lastOutcome==="KIA"){r.dead=true;r.rest=0;r.memory.kia=(r.memory.kia||0)+1;r.memory.lastOutcome="KIA";assignLastWords(r)}
+  else if(m?.lastOutcome==="WIA / EVACUATED"||(m&&m.hp<=0)){r.dead=false;r.rest=1;r.memory.wounds=(r.memory.wounds||0)+1;r.memory.lastOutcome=m?.lastOutcome||"WIA / RECOVERING"}
+  else{r.dead=false;r.rest=0;r.memory.survived=(r.memory.survived||0)+1;r.memory.lastOutcome="SURVIVED";if(m?.lastOutcome==="RETURNED TO DUTY")r.memory.wounds=(r.memory.wounds||0)+1}
+  if(casualtyById.has(r.id)&&!r.dead){r.rest=1;r.memory.lastOutcome="WIA / RECOVERING"}
+  if(!savedIds.has(r.id)){save.customPersonnel.push(r);savedIds.add(r.id)}
+ }
+ const candidates=(game.personnel||[]).filter(m=>m.rid&&m.combatStats&&(game.mode==="pvp"||m.combatOwner===game.me)).map(m=>({m,score:(m.combatStats.kills||0)*100+(m.combatStats.vehicleKills||0)*180+(m.combatStats.damage||0)*.12})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
+ candidates.forEach((x,rank)=>{const m=x.m,r=records.find(q=>q.id===m.rid);if(!r)return;save.customMvpRecords.push({soldierId:r.id,name:r.name,unit:m.squadKind||r.k||"rifle",faction:r.faction||game.P[m.combatOwner]?.key||"ua",sex:r.sex||"Unknown",birthYear:r.birthYear||null,age:soldierAge(r),lastWords:r.lastWords||null,kills:m.combatStats.kills||0,vehicleKills:m.combatStats.vehicleKills||0,damage:Math.round(m.combatStats.damage||0),rank:rank+1,mission:label,campaignLabel:"CUSTOM BATTLE · "+label,battleId:matchId,result:game.P[winner]?.D?.name?game.P[winner].D.name+" victory":"Battle concluded",date})});
+ save.customPersonnel=save.customPersonnel.slice(-300);save.customMvpRecords=save.customMvpRecords.slice(-100);
+}
+
 const UNIT_DEVELOPMENT=window.IRON_LINE_UNIT_DEVELOPMENT;
 const UNIT_KEYS=Object.keys(UNIT_DEVELOPMENT);
 
@@ -1080,8 +1110,9 @@ function unitRecord(C,k){C.units=C.units||{};if(k==="atgm"&&!C.units.atgm&&C.uni
 function unitBonus(C,k){const r=unitRecord(C,k),u=new Set(r.upgrades||[]),lv=r.level||1,major=["combatRig","tripodKit","breachKit","opticKit","payloadKit","ghillieKit","sightKit","payloadRig","commsKit","thermalSight"].some(x=>u.has(x));return {level:lv,acc:(["marksmanship","gunner","missileDrill","flightSchool","observation","warheadDrill","nightFlight","fieldObservation","crewDrill","thermalSight"].some(x=>u.has(x))?.05:0)+(["missileDrill","observation","warheadDrill"].some(x=>u.has(x))?.01:0)+(lv>=5?.03:0),rate:["sustained","displaceDrill","secureLink","batteryCoord"].some(x=>u.has(x))?.08:0,nerve:(["fireteam","fieldcraft","reloadDrill","precision","displaceDrill","spotterDrill"].some(x=>u.has(x))?.12:0)+(lv>=4?.05:0),damage:(["dataLink","secureLink","batteryCoord"].some(x=>u.has(x))?.08:0)+(lv>=5?.03:0),work:u.has("minecraft")?.25:0,kit:major||lv>=5?2:(lv>=4?1:0)}}
 function ensureSoldierRecord(r){if(!r.personality)r.personality=PERSONALITIES[(Math.max(0,r.id|0))%PERSONALITIES.length];if(!r.memory)r.memory={deployments:0,survived:0,wounds:0,kia:0,comradesLost:0,lastMission:-1,lastOutcome:""};return r}
 function enlist(u){const C=campSave();u.m.forEach((m,i)=>{if(m.veh)return;let r=C.roster.concat(G.recs).find(r=>!r.dead&&!r.rest&&r.k===u.k&&r.slot===i&&!G.used.has(r.id));
- if(!r){const id=C.nid++,taken=new Set(C.roster.concat(G.recs).map(q=>q.name));let name=NAMES.map((q,j)=>NAMES[(j+id*7)%NAMES.length]).find(q=>!taken.has(q))||NAMES[id%NAMES.length]+" "+id;r={id,name,k:u.k,slot:i,xp:0,rest:0,dead:false};G.recs.push(r)}
- ensureSoldierRecord(r);r.faction=r.faction||G.P[u.p].key;r.campaignId=r.campaignId||G.campaignId;r.unitKey=r.unitKey||u.k;const ub=unitBonus(C,u.k);G.used.add(r.id);m.rid=r.id;m.personality=r.personality;m.unitLevel=ub.level;m.unitAcc=ub.acc;m.unitRate=ub.rate;m.unitNerve=ub.nerve;m.unitDamage=ub.damage;m.unitWork=ub.work;m.kitTier=ub.kit;m.memoryNerve=clamp(1+Math.min(.10,r.xp*.025)-Math.min(.18,r.memory.comradesLost*.025)-Math.min(.08,r.memory.wounds*.04),.72,1.1);if(r.xp>=2){m.hp=m.max=54}m.label=(r.xp>=2?"★":"")+r.name+"（"+m.label+"）"})}
+ if(!r){const id=C.nid++,taken=new Set(C.roster.concat(G.recs).map(q=>q.name));let name=NAMES.map((q,j)=>NAMES[(j+id*7)%NAMES.length]).find(q=>!taken.has(q))||NAMES[id%NAMES.length]+" "+id;r={id,name,k:u.k,slot:i,xp:0,rest:0,dead:false,faction:G.P[u.p].key,campaignId:G.campaignId,unitKey:u.k,serviceYear:serviceYearForGame()};G.recs.push(r)}
+ r.faction=r.faction||G.P[u.p].key;r.campaignId=r.campaignId||G.campaignId;r.unitKey=r.unitKey||u.k;r.serviceYear=serviceYearForGame();ensureSoldierRecord(r);
+ const ub=unitBonus(C,u.k);G.used.add(r.id);m.rid=r.id;m.personality=r.personality;m.unitLevel=ub.level;m.unitAcc=ub.acc;m.unitRate=ub.rate;m.unitNerve=ub.nerve;m.unitDamage=ub.damage;m.unitWork=ub.work;m.kitTier=ub.kit;m.memoryNerve=clamp(1+Math.min(.10,r.xp*.025)-Math.min(.18,r.memory.comradesLost*.025)-Math.min(.08,r.memory.wounds*.04),.72,1.1);if(r.xp>=2){m.hp=m.max=54}m.label=(r.xp>=2?"★":"")+r.name+"（"+m.label+"）"})}
 /* ---- enemies & flow ---- */
 function foe(k,lane,x,hold,attack){const u=spawn(1,k,lane,true,x);if(!u)return null;if(G.enemyScale&&G.enemyScale!==1)u.m.forEach(m=>{m.hp*=G.enemyScale;m.max*=G.enemyScale});u.m.forEach((m,j)=>{const q=slot(u,m,j);m.x=q.x;m.y=q.y});if(hold){u.order="hold";const c=G.covers.find(c=>c.lane===lane&&Math.abs(c.x-x)<5);if(c&&!u.K.armor)dig(u,c)}u.attack=!!attack;return u}
 function setupEnemies(){const i=G.M.id;

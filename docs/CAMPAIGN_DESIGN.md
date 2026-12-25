@@ -1,4 +1,4 @@
-# IRON LINE v0.10.0 — 2030 Campaign & Faction Design
+# IRON LINE v0.10.1 — Ukraine 2022 / Taiwan 2030 Campaign Design
 
 ## Scope
 Ukraine is grounded in the historical 2022–2025 Russo-Ukrainian War; Taiwan is a separate hypothetical 2030 campaign. Campaign progress, rosters and Barracks upgrades are saved independently.

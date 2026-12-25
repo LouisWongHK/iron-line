@@ -995,7 +995,7 @@ function deploymentFailureReason(k,wx,wy,p){
  const P=G.P[p],cost=k?.[0]==="f"?fireSupportCost(P,+k[4]):unitSupplyCost(P,k);
  if(G.conquestBattle&&p===0&&(G.conquestSquadsUsed||0)>=(G.conquestSquadLimit||8))return uiText("RESERVE LIMIT REACHED · REBUILD AT HQ","預備隊已滿 · 請返回總部重建");
  if((P.sup||0)<cost)return uiText("INSUFFICIENT SUPPLIES · NEED "+cost,"補給不足 · 需要 "+cost);
- if((P.cd?.[k]||0)>0)return uiText("UNIT REFORMING · "+Math.ceil(P.cd[k])+"s","部隊整補中 · "+Math.ceil(P.cd[k])+" 秒");
+ if(!(G.camp&&G.deploy)&&(P.cd?.[k]||0)>0)return uiText("UNIT REFORMING · "+Math.ceil(P.cd[k])+"s","部隊整補中 · "+Math.ceil(P.cd[k])+" 秒");
  if(G.camp&&G.deploy&&k[0]!=="f"&&wx>G.M.deploy+1)return uiText("OUTSIDE THE DEPLOYMENT AREA","超出部署區域");
  return "";
 }

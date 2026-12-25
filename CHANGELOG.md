@@ -1,5 +1,13 @@
 ## v0.16.0 — Tactical Warfare & Intelligent AI
 
+## v0.17.0 — Conquest, AI economy and smoke tests
+- Added an independent Guardian AI supply and cooldown pool with separate regeneration.
+- Corrected squad health-bar scaling for non-standard member HP and added blue AI-owned bars.
+- Added Conquest End Turn, fixed Again navigation, removed duplicate coin awards, corrected the Conquest HUD label and made the map responsive at desktop widths.
+- Prevented duplicate campaign unit cards and compacted the Armory for landscape phones.
+- Added a Node.js smoke-test suite and GitHub Actions workflow.
+
+
 ## v0.16.1 — 2v2 AI & fieldwork fixes
 - AI commander squads are now explicitly owned by Guardian, Aggressor or Flanker and cannot be selected or ordered by the player.
 - Separated the new commander logic from the legacy enemy bot so AI orders are not continuously overwritten.

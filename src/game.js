@@ -105,7 +105,7 @@ const NATIONAL_UNIT_NAMES={
  us:{rifle:"Rifle Squad",assault:"Assault Squad",recon:"Reconnaissance Team",sf:"Special Operations Team",mg:"Machine-Gun Team",eng:"Combat Engineer Team",rpg:"Rocket Team",atgm:"Anti-Tank Missile Team",drone:"UAV Team",babayaga:"Heavy UAV Team",sniper:"Sniper Pair",apc:"Armoured Personnel Carrier",ifv:"Infantry Fighting Vehicle",tank2:"Reserve Tank",tank:"Main Battle Tank",spg:"Self-Propelled Artillery",tos:"Heavy Rocket Launcher"}
 };
 const unitName=(S,k)=>{k=normalizeUnitKey(k);const K=KINDS[k];if(!K)return String(k||"UNIT").toUpperCase();if(K.armor){const v=S?.veh?.[k];return v?.[1]||({ifv:"Infantry fighting vehicle",tank:"Main battle tank"}[k]||k.toUpperCase())}const entry=hasUnit(S,k)?S[k]:null;return Array.isArray(entry)?(entry[0]||k.toUpperCase()):k.toUpperCase()};
-const unitDisplayName=(S,k)=>{k=normalizeUnitKey(k);const zh={rifle:"步槍班",assault:"突擊步兵",recon:"偵察步兵",sf:"特種部隊",mg:"重機槍組",eng:"戰鬥工兵組",rpg:"火箭筒組",atgm:"反坦克導彈組",at:"反坦克導彈組",drone:"FPV 無人機組",babayaga:"Baba Yaga 重型無人機組",hkvol:"香港志願偵察組",tos:"TOS-1A 溫壓火箭炮",sniper:"偵察／狙擊組",apc:"裝甲運兵車",tank2:"次級戰車",spg:"自走砲",ifv:"步兵戰車",tank:"主戰車"};const global=uiText(unitName(S,k),zh[k]||unitName(S,k)),native=NATIONAL_UNIT_NAMES[S?.key]?.[k];if(!native||native===global)return global;if((S?.key==="tw"||S?.key==="cn")&&uiText("en","zh")==="zh")return native;return native+" · "+global};
+const unitDisplayName=(S,k)=>{k=normalizeUnitKey(k);const zh={rifle:"步槍班",assault:"突擊步兵",recon:"偵察步兵",sf:"特種部隊",mg:"重機槍組",eng:"戰鬥工兵組",rpg:"火箭筒組",atgm:"反坦克導彈組",at:"反坦克導彈組",drone:"FPV 無人機組",babayaga:"Baba Yaga 重型無人機組",hkvol:"香港志願偵察組",tos:"TOS-1A 溫壓火箭炮",sniper:"偵察／狙擊組",apc:"裝甲運兵車",tank2:"次級戰車",spg:"自走砲",ifv:"步兵戰車",tank:"主戰車"},en={rifle:"Rifle squad",assault:"Assault infantry",recon:"Reconnaissance team",sf:"Special operations",mg:"Machine-gun team",eng:"Combat engineers",rpg:"Rocket team",atgm:"Anti-tank missile team",drone:"UAV team",babayaga:"Heavy UAV team",hkvol:"Hong Kong volunteer unit",tos:"Heavy rocket launcher",sniper:"Sniper / reconnaissance team",apc:"Armoured personnel carrier",tank2:"Reserve tank",spg:"Self-propelled artillery",ifv:"Infantry fighting vehicle",tank:"Main battle tank"},isZh=uiText("en","zh")==="zh",global=isZh?uiText(unitName(S,k),zh[k]||unitName(S,k)):(en[k]||unitName(S,k)),native=NATIONAL_UNIT_NAMES[S?.key]?.[k];if(!native||S?.key==="us"||native===global)return global;if((S?.key==="tw"||S?.key==="cn")&&isZh)return native;return native+" · "+global};
 const THEATRES={
  open:{name:"Open Battlefield",sub:"No historical theatre restriction",brief:"OPEN BATTLEFIELD — a neutral combined-arms setting. Choose any nation against any nation; the matchup is entirely player-created."},
  donbas:{name:"Eastern Ukraine",sub:"Trenches, mud and a ruined village",brief:"A fictional Eastern Ukraine battlefield with trenches, ruined buildings and open approaches. Any nation can fight here."},
@@ -419,7 +419,7 @@ function start(){const mode=pick.mode,me=0;
  $("n1").textContent=G.P[0].D.short;$("n2").textContent=G.P[1].D.short;drawFlag($("f1"),G.P[0].key);drawFlag($("f2"),G.P[1].key);
  decks=[null,null];deck(0,$("cards"));if(mode==="pvp")deck(1,$("cards2"));panel();requestAnimationFrame(()=>layout());
  const tx=G.covers.filter(c=>c.type==="trench");[0,1].forEach(p=>{if(mode==="defend"&&p!==me)return;const c=tx.find(c=>c.lane===1&&(p?c.x>LEN/2:c.x<LEN/2)),startX=c?c.x:(p?LEN-22:22),u=spawn(p,"rifle",1,true,startX);if(c)dig(u,c);u.m.forEach(m=>{const q=slot(u,m,u.m.indexOf(m));m.x=q.x;m.y=q.y})});
- toast(mode==="defend"?"ENDLESS DEFENCE · WAVE 0":"FIGHT!");try{ac=ac||new AudioContext();ac.resume();window.IRON_LINE_AUDIO?.init()}catch(e){}}
+ toast((mode==="defend"?"ENDLESS DEFENCE · WAVE 0":"FIGHT!")+" · "+uiText("WEATHER · "+G.weather.label,"天氣 · "+G.weather.labelZh),2400);try{ac=ac||new AudioContext();ac.resume();window.IRON_LINE_AUDIO?.init()}catch(e){}}
 /* Warfare-inspired unit picker: portraits, role marks and concise tactical notes. */
 const UNIT_CARD_META={
  rifle:["Rifle","步槍","Flexible line infantry","全能線列步兵","Heavy armour","重型裝甲","M4 8l8 5 8-5M4 14l8 5 8-5"],
@@ -442,6 +442,7 @@ const UNIT_CARD_META={
  tos:["TOS","溫壓火箭","Area effect against dug-in troops","大範圍攻擊掩體步兵","Long cooldown and anti-tank threats","冷卻時間長且懼怕反坦克火力","M4 16h16M6 12l12-7M8 15l12-7"],
  fire0:["Artillery","炮火","Area suppression and damage","範圍壓制與傷害","Moving targets","移動目標","M6 4v7M12 9v11M18 4v7"],
  fire1:["Strike","重擊","Heavy concentrated strike","集中重型打擊","Long cooldown","冷卻時間較長","M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4"],
+  fire2:["Support","支援","A national speciality support call","國家專屬作戰支援","Limited availability and long cooldown","使用次數有限且冷卻時間較長","M4 12h16M12 4v16"],
  facility:["Facility","設施","Faction-specific rear support","國家專屬後方支援","Must be built in the rear area","必須在後方區域建造","M3 21V8l9-5 9 5v13M8 21v-8h8v8"]
 };
 function unitCardMeta(k,name){return UNIT_CARD_META[k]||[name,name,"Specialist battlefield role","專職戰場角色","Limited tactical flexibility","戰術用途較專一","M4 12h16"];}

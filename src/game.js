@@ -369,7 +369,7 @@ function effects(dt){
   else if(f.type==="wreck"||f.type==="heliwreck"){f.smk-=dt;if(f.smk<0){f.smk=.22;smoke(f.x+(R()-.5),f.y,3.5,1.6,2.6,"#1e1c18",2.2);if(R()<.6)smoke(f.x+(R()-.5)*2,f.y,2.2,.9,.4,"#ff8a22",1,1)}}}
  G.fx=G.fx.filter(f=>f.t>0);if(G.fx.length>900){let n=G.fx.length-900;G.fx=G.fx.filter(f=>f.type==='body'||f.type==='wreck'||n--<=0)}}
 function bot(dt){const e=1-G.me,P=G.P[e];
- for(const u of G.U){if(u.p!==e||u.K.armor||(u.fragCd||0)>0)continue;const close=G.U.filter(o=>o.p===G.me&&o.lane===u.lane).flatMap(o=>o.m.map(m=>({m,d:Math.abs(m.x-u.x)}))).filter(x=>x.d<=15).sort((a,b)=>a.d-b.d)[0];if(close&&R()<dt*(.10+(G.aiLevel||1)*.035)){G.bombs.push({x:close.m.x,y:close.m.y,t:.9,r:3,d:58,p:e,grenade:true});u.fragCd=22;}}
+ for(const u of G.U){if(u.p!==e||u.K.armor)continue;const nearby=G.U.filter(o=>o.p===G.me&&o.lane===u.lane).flatMap(o=>o.m.filter(m=>m.hp>0).map(m=>({m,d:Math.abs(m.x-u.x)}))).filter(x=>x.d<=16).sort((a,b)=>a.d-b.d)[0];if(nearby&&(u.fragCd||0)<=0&&R()<dt*(.10+(G.aiLevel||1)*.035)){G.bombs.push({x:nearby.m.x,y:nearby.m.y,t:.9,r:3,d:58,p:e,grenade:true});u.fragCd=22;}const pinned=u.m.some(m=>(m.pin||0)>32);if(nearby&&(pinned||u.order==="retreat")&&(u.smokeCd||0)<=0&&R()<dt*(.035+(G.aiLevel||1)*.018)){G.smokeZones=G.smokeZones||[];G.smokeZones.push({x:u.x,y:LANES[u.lane],r:9,t:18});for(let n=0;n<14;n++)smoke(u.x+(R()-.5)*5,LANES[u.lane]+(R()-.5)*2,.2+R()*1.6,2+R()*2,4+R()*4,"#77766c",.6);u.smokeCd=30;}}
  for(const u of G.U){if(u.p!==e||u.K.armor)continue;
   const pin=squadPin(u),contact=G.U.some(o=>o.p!==e&&o.lane===u.lane&&Math.abs(o.x-u.x)<34);
   if(!u.cover&&!u.dig&&(pin>34||contact&&u.k==="mg")){

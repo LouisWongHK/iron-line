@@ -1,3 +1,19 @@
+## v0.11.8 — Asymmetric national doctrines and specialist force packages
+- Reworked national combat doctrine so accuracy, fire cadence, reload speed, effective range and suppression recovery differ by faction. These are explicit gameplay balance values, not claims of universal national capability or individual soldier superiority.
+- Added faction-specific procurement and deployment supply multipliers so specialist strength has an economic trade-off. Ukraine receives cheaper drone teams and rifle infantry; Russia has lower-cost rifle infantry but more expensive assault engineers; Taiwan pays more for precision reconnaissance; China pays more for its stronger anti-armour teams; United States armour is comparatively economical while its dual-M240 team is expensive.
+- Rebuilt Russia's combat engineer roster as a six-person armoured assault section with increased health and damage resistance.
+- Rebuilt the United States heavy machine-gun section as six personnel with two M240 machine guns.
+- Rebuilt China's anti-tank rocket and ATGM teams as five-person teams with two PF-89 and two HJ-12 launchers respectively.
+- Rebuilt Taiwan's elite reconnaissance unit as a four-person team with two long-range precision rifles and two spotters.
+- Rebuilt Ukraine and Iran's drone teams as five-person sections with two drone operators / systems.
+- Kept Stugna-P, Kornet, Javelin, HJ-12, SPIKE and Dehlavieh in dedicated anti-armour specialist roles rather than assigning those guided missiles to basic rifle squads.
+- Increased cumulative individual veterancy gains per star: accuracy +6.5%, fire cadence +5%, damage +5.5%, and suppression recovery +6%.
+- Added Ukraine's prepared-cover and counterattack bonuses, Russia's close-range assault bonuses, China's improved launcher range and effect, Taiwan's faster engineering and stronger dug-in protection, and the United States' more durable armoured vehicles.
+- Raised national field-facility limits to a faction-defined one to three structures per side. Later facilities cost progressively more; opposing AI construction is spaced out over time.
+- Updated national doctrine and squad doctrine data for Armory display and modding metadata. Updated all asset/build cache identifiers to v0.11.8.
+
+Validation: JavaScript syntax and both doctrine JSON files are checked; specialist roster and weapon-role references are statically checked. Live browser playtesting, AI balance testing and deployment are still outstanding.
+
 ## v0.11.7 — National doctrines, field infrastructure and veterancy
 - Added distinct national squad compositions and modest accuracy, fire-rate and suppression-recovery modifiers for all eight playable factions.
 - Added faction-specific weapon profiles and roster entries, including Stugna-P, Kornet, Javelin, HJ-12, SPIKE, Dehlavieh, AK-12, T91, QBZ-191, Tavor, M4A1, M240, PKP, T75, QJY-201, Negev and M249 variants.

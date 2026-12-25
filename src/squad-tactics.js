@@ -1,64 +1,17 @@
-/* IRON LINE squad tactics v1 — individual soldier status, ammunition and fire discipline. */
+/* IRON LINE squad tactics v1.1 — soldier status and optional fire-team assault AI. */
 (() => {
   "use strict";
 
-  const AMMO = {
-    rifle:[30,90,2.4], lmg:[100,300,3.2], pkm:[100,300,3.2], m2:[100,300,3.8],
-    gl:[1,4,4.2], rpg:[1,3,5.0], thermo:[1,2,5.0], atgm:[1,2,6.0],
-    fpv:[1,2,5.0], heavyDrone:[1,2,6.0], dmr:[10,30,2.8],
-    auto:[30,90,2.8], gun100:[8,24,4.0], coax:[100,300,3.2],
-    cannon:[8,24,4.5], tos:[1,3,6.0]
-  };
-  const profiles = (weapon) => AMMO[weapon] || [30,90,3];
   const isPlayerInfantry = (u) => !!(G && u && u.p === G.me && !u.K?.armor);
-
-  function ensureAmmo(m, weapon) {
-    if (!m.ammoState) {
-      const [mag,reserve] = profiles(weapon);
-      m.ammoState = { weapon, loaded:mag, reserve, reload:0, capacity:mag };
-    }
-    return m.ammoState;
-  }
-
-  function posture(u,m) {
+  const posture = (u,m) => {
     const mode = u.stance || "auto";
     if (mode !== "auto") return mode;
     if ((m.pin || 0) >= 55) return "prone";
     if (u.cover) return "crouch";
     return "stand";
-  }
-
-  // Keep the existing combat resolver; add per-soldier ammunition and squad fire discipline.
-  const originalShoot = shoot;
-  shoot = function(u,m,wi,wname,dt) {
-    if (!isPlayerInfantry(u)) return originalShoot(u,m,wi,wname,dt);
-    if (u.fire === "hold") return false;
-
-    const state = ensureAmmo(m,wname);
-    if (state.reload > 0) {
-      state.reload = Math.max(0,state.reload-dt);
-      if (state.reload === 0 && state.reserve > 0) {
-        const refill = Math.min(state.capacity,state.reserve);
-        state.loaded = refill;
-        state.reserve -= refill;
-      }
-      return false;
-    }
-    if (state.loaded <= 0) {
-      if (state.reserve <= 0) return false;
-      state.reload = profiles(wname)[2] * (u.cover ? 0.85 : 1.25);
-      return false;
-    }
-
-    const fired = originalShoot(u,m,wi,wname,dt);
-    if (fired) {
-      const rounds = Math.max(1,WP[wname]?.n || 1);
-      state.loaded = Math.max(0,state.loaded-rounds);
-    }
-    return fired;
   };
 
-  // Apply posture protection only in the open; existing cover protection remains authoritative.
+  // Posture only changes exposure; the original weapon/ammunition model stays untouched.
   const originalHurt = hurt;
   hurt = function(u,m,d,by,kind) {
     if (isPlayerInfantry(u) && !u.cover) {
@@ -67,6 +20,33 @@
       else if (p === "crouch") d *= 0.88;
     }
     return originalHurt(u,m,d,by,kind);
+  };
+
+  // Fire-team bounding is an optional assault behaviour, never the default.
+  // It only activates while the player has issued Charge to this squad.
+  const originalMoveSquad = moveSquad;
+  moveSquad = function(u,dt) {
+    if (isPlayerInfantry(u) && u.order === "adv" && u.charge && u.squadAiMode === "bounding") {
+      u.boundingClock = (u.boundingClock || 0) + dt;
+      if (u.boundingClock >= 3.2) {
+        u.boundingClock = 0;
+        u.boundingPhase = u.boundingPhase === "alpha" ? "bravo" : "alpha";
+      }
+      return; // The team members move by fire-team bounds; keep the squad anchor steady.
+    }
+    return originalMoveSquad(u,dt);
+  };
+
+  const originalSlot = slot;
+  slot = function(u,m,i) {
+    const target = originalSlot(u,m,i);
+    if (!isPlayerInfantry(u) || u.order !== "adv" || !u.charge || u.squadAiMode !== "bounding" || u.m.length < 2) return target;
+    const split = Math.ceil(u.m.length / 2);
+    const team = i < split ? "alpha" : "bravo";
+    const movingTeam = u.boundingPhase || "bravo";
+    if (team !== movingTeam) return {x:m.x,y:m.y}; // Support team halts and fires.
+    const direction = G.P[u.p].dir;
+    return {x:target.x + direction * 5.5,y:target.y};
   };
 
   const card = document.createElement("section");
@@ -94,18 +74,18 @@
 
     u.stance = u.stance || "auto";
     u.fire = u.fire || "free";
+    u.squadAiMode = u.squadAiMode || "standard";
     const roster = u.rosterSize || (u.rosterSize = u.m.length);
-    const members = u.m.map((m,i) => {
-      const weapon = m.w?.[0] || "rifle";
-      const state = ensureAmmo(m,weapon);
-      return {
-        name:m.res?.name || m.label || ("SOLDIER "+(i+1)),
-        hp:Math.max(0,m.hp), max:m.max || 42,
-        pin:m.pin || 0, pose:posture(u,m), loaded:state.loaded,
-        reserve:state.reserve, reload:state.reload, weapon
-      };
-    });
-    const signature = JSON.stringify([u.id,u.stance,u.fire,roster,members]);
+    const split = Math.ceil(u.m.length / 2);
+    const members = u.m.map((m,i) => ({
+      name:m.res?.name || m.label || ("SOLDIER "+(i+1)),
+      hp:Math.max(0,m.hp), max:m.max || 42,
+      pin:m.pin || 0, pose:posture(u,m),
+      team:i < split ? "ALPHA" : "BRAVO",
+      rescuing:!!m.res
+    }));
+    const activeBounding = u.order === "adv" && u.charge && u.squadAiMode === "bounding";
+    const signature = JSON.stringify([u.id,u.stance,u.fire,u.squadAiMode,roster,u.order,u.charge,u.boundingPhase,Math.floor(u.boundingClock||0),members]);
     if (signature === lastSignature) return;
     lastSignature = signature;
     card.replaceChildren();
@@ -124,21 +104,28 @@
       item.className = "squadMember";
       const top = document.createElement("div"); top.className="squadMemberTop";
       const name = document.createElement("b"); name.textContent = m.name;
-      const hp = document.createElement("span"); hp.textContent = Math.ceil(m.hp)+"/"+m.max+" HP";
-      top.append(name,hp);
+      const team = document.createElement("span"); team.textContent = m.team;
+      top.append(name,team);
       const bar = document.createElement("div"); bar.className="soldierHp";
-      const fill = document.createElement("i"); fill.style.width=(Math.max(0,Math.min(1,m.hp/m.max))*100)+"%";
+      const fill = document.createElement("i");
+      fill.style.width=(Math.max(0,Math.min(1,m.hp/m.max))*100)+"%";
       fill.className=m.hp/m.max>.6?"healthy":m.hp/m.max>.3?"wounded":"critical";
       bar.appendChild(fill);
       const detail = document.createElement("small");
-      detail.textContent = m.pin>=55 ? "PINNED · "+m.pose.toUpperCase()
-        : m.reload>0 ? "RELOADING · "+m.pose.toUpperCase()
-        : m.pose.toUpperCase()+" · "+m.loaded+" / "+m.reserve+" RDS";
+      detail.textContent = m.rescuing ? "WOUNDED" : m.pin>=55 ? "PINNED · "+m.pose.toUpperCase() : m.pose.toUpperCase();
       item.append(top,bar,detail); men.appendChild(item);
     });
     card.appendChild(men);
 
     const controls = document.createElement("div"); controls.className="squadControlGroup";
+    const aiLabel = document.createElement("small"); aiLabel.textContent="ASSAULT AI MODE";
+    const aiRow = document.createElement("div"); aiRow.className="squadControlRow";
+    makeButton(aiRow,"STANDARD CHARGE",u.squadAiMode==="standard",()=>{u.squadAiMode="standard"});
+    makeButton(aiRow,"FIRE-TEAM BOUNDING",u.squadAiMode==="bounding",()=>{u.squadAiMode="bounding";u.boundingPhase="bravo";u.boundingClock=0});
+    const aiNote = document.createElement("small");
+    aiNote.textContent = activeBounding
+      ? ((u.boundingPhase||"bravo").toUpperCase()+" MOVING · "+((u.boundingPhase||"bravo")==="alpha"?"BRAVO":"ALPHA")+" COVERING")
+      : "BOUNDING ONLY ACTIVATES WHEN CHARGE IS ORDERED";
     const postureLabel = document.createElement("small"); postureLabel.textContent="POSTURE";
     const postureRow = document.createElement("div"); postureRow.className="squadControlRow";
     [["auto","AUTO"],["stand","STAND"],["crouch","CROUCH"],["prone","PRONE"]]
@@ -147,11 +134,10 @@
     const fireRow = document.createElement("div"); fireRow.className="squadControlRow";
     [["free","FIRE AT WILL"],["hold","HOLD FIRE"]]
       .forEach(([key,label])=>makeButton(fireRow,label,u.fire===key,()=>{u.fire=key}));
-    controls.append(postureLabel,postureRow,fireLabel,fireRow);
+    controls.append(aiLabel,aiRow,aiNote,postureLabel,postureRow,fireLabel,fireRow);
     card.appendChild(controls);
   }
 
-  // Update autonomous posture and the compact status card without rebuilding it every frame.
   setInterval(() => {
     if (!G) { card.hidden=true; return; }
     for (const u of G.U) {

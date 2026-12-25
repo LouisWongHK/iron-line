@@ -1,4 +1,4 @@
-/* IRON LINE squad tactics v1.2 — soldier status, posture and fire control. */
+/* IRON LINE squad status v1.3 — casualty tracking, posture and fire control. */
 (() => {
   "use strict";
 
@@ -6,8 +6,9 @@
   const isPlayerInfantry = (u) => !!(G && u && u.p === G.me && !u.K?.armor);
   const posture = (u,m) => {
     const mode = u.stance || "auto";
-    if (mode !== "auto") return mode;
+    // Suppression overrides a manual upright stance until the soldier recovers.
     if ((m.pin || 0) >= 55) return "prone";
+    if (mode !== "auto") return mode;
     if (u.cover) return "crouch";
     return "stand";
   };
@@ -49,12 +50,19 @@
     u.stance = u.stance || "auto";
     u.fire = u.fire || "free";
     const roster = u.rosterSize || (u.rosterSize = u.m.length);
-    const members = u.m.map((m,i) => ({
-      name:m.res?.name || m.label || ("SOLDIER "+(i+1)),
-      hp:Math.max(0,m.hp), max:m.max || 42,
-      pin:m.pin || 0, pose:posture(u,m),
-      rescuing:!!m.res
-    }));
+    const members = [
+      ...u.m.map((m,i) => ({
+        name:m.label || ("SOLDIER "+(i+1)),
+        hp:Math.max(0,m.hp), max:m.max || 42,
+        pin:m.pin || 0, pose:posture(u,m),
+        rescueStage:m.res?.stage || null, casualty:false
+      })),
+      ...(G.cas || []).filter(c => !c.gone && c.uid === u.id).map((c,i) => ({
+        name:c.m.label || ("SOLDIER "+(u.m.length+i+1)),
+        hp:0, max:c.m.max || 42, pin:0, pose:"prone",
+        casualty:true, casualtyStage:c.stage || "down"
+      }))
+    ];
     const signature = JSON.stringify([u.id,u.stance,u.fire,roster,members]);
     if (signature === lastSignature) return;
     lastSignature = signature;
@@ -64,7 +72,7 @@
     const title = document.createElement("strong");
     title.textContent = T("SQUAD STATUS","小隊狀態");
     const strength = document.createElement("span");
-    strength.textContent = u.m.length+" / "+roster+" EFFECTIVE";
+    strength.textContent = u.m.length+" ACTIVE / "+roster+" ROSTER";
     header.append(title,strength); card.appendChild(header);
 
     const men = document.createElement("div");
@@ -81,7 +89,15 @@
       fill.className=m.hp/m.max>.6?"healthy":m.hp/m.max>.3?"wounded":"critical";
       bar.appendChild(fill);
       const detail = document.createElement("small");
-      detail.textContent = m.rescuing ? T("WOUNDED","受傷") : m.pin>=55 ? T("PINNED","受壓制")+" · "+T(m.pose.toUpperCase(),({"STAND":"站立","CROUCH":"蹲姿","PRONE":"臥倒"})[m.pose.toUpperCase()]||"自動") : T(m.pose.toUpperCase(),({"STAND":"站立","CROUCH":"蹲姿","PRONE":"臥倒","AUTO":"自動"})[m.pose.toUpperCase()]||"");
+      if (m.casualty) {
+        const status = ({down:["WOUNDED · DOWN","受傷倒地"],go:["RESCUE IN PROGRESS","救援途中"],drag:["BEING EVACUATED","正被後送"],treat:["UNDER TREATMENT","正在救治"]})[m.casualtyStage] || ["WOUNDED","受傷"];
+        detail.textContent = T(status[0],status[1]);
+      } else if (m.rescueStage) {
+        const status = ({go:["RESCUING","前往救援"],drag:["DRAGGING CASUALTY","拖行傷兵"],treat:["TREATING CASUALTY","救治傷兵"]})[m.rescueStage] || ["RESCUING","救援中"];
+        detail.textContent = T(status[0],status[1]);
+      } else {
+        detail.textContent = m.pin>=55 ? T("PINNED","受壓制")+" · "+T(m.pose.toUpperCase(),({"STAND":"站立","CROUCH":"蹲姿","PRONE":"臥倒"})[m.pose.toUpperCase()]||"自動") : T(m.pose.toUpperCase(),({"STAND":"站立","CROUCH":"蹲姿","PRONE":"臥倒","AUTO":"自動"})[m.pose.toUpperCase()]||"");
+      }
       item.append(top,bar,detail); men.appendChild(item);
     });
     card.appendChild(men);

@@ -2,6 +2,7 @@
 (() => {
   "use strict";
 
+  const T = (en,zh) => uiText(en,zh);
   const isPlayerInfantry = (u) => !!(G && u && u.p === G.me && !u.K?.armor);
   const posture = (u,m) => {
     const mode = u.stance || "auto";
@@ -30,6 +31,7 @@
       u.boundingClock = (u.boundingClock || 0) + dt;
       if (u.boundingClock >= 3.2) {
         u.boundingClock = 0;
+        u.boundingAdvance = (u.boundingAdvance || 0) + 5.5;
         u.boundingPhase = u.boundingPhase === "alpha" ? "bravo" : "alpha";
       }
       return; // The team members move by fire-team bounds; keep the squad anchor steady.
@@ -46,7 +48,7 @@
     const movingTeam = u.boundingPhase || "bravo";
     if (team !== movingTeam) return {x:m.x,y:m.y}; // Support team halts and fires.
     const direction = G.P[u.p].dir;
-    return {x:target.x + direction * 5.5,y:target.y};
+    return {x:target.x + direction * ((u.boundingAdvance || 0) + 5.5),y:target.y};
   };
 
   const card = document.createElement("section");
@@ -92,7 +94,7 @@
 
     const header = document.createElement("header");
     const title = document.createElement("strong");
-    title.textContent = "SQUAD STATUS";
+    title.textContent = T("SQUAD STATUS","小隊狀態");
     const strength = document.createElement("span");
     strength.textContent = u.m.length+" / "+roster+" EFFECTIVE";
     header.append(title,strength); card.appendChild(header);
@@ -112,27 +114,27 @@
       fill.className=m.hp/m.max>.6?"healthy":m.hp/m.max>.3?"wounded":"critical";
       bar.appendChild(fill);
       const detail = document.createElement("small");
-      detail.textContent = m.rescuing ? "WOUNDED" : m.pin>=55 ? "PINNED · "+m.pose.toUpperCase() : m.pose.toUpperCase();
+      detail.textContent = m.rescuing ? T("WOUNDED","受傷") : m.pin>=55 ? T("PINNED","受壓制")+" · "+T(m.pose.toUpperCase(),({"STAND":"站立","CROUCH":"蹲姿","PRONE":"臥倒"})[m.pose.toUpperCase()]||"自動") : T(m.pose.toUpperCase(),({"STAND":"站立","CROUCH":"蹲姿","PRONE":"臥倒","AUTO":"自動"})[m.pose.toUpperCase()]||"");
       item.append(top,bar,detail); men.appendChild(item);
     });
     card.appendChild(men);
 
     const controls = document.createElement("div"); controls.className="squadControlGroup";
-    const aiLabel = document.createElement("small"); aiLabel.textContent="ASSAULT AI MODE";
+    const aiLabel = document.createElement("small"); aiLabel.textContent=T("ASSAULT AI MODE","突擊 AI 模式");
     const aiRow = document.createElement("div"); aiRow.className="squadControlRow";
-    makeButton(aiRow,"STANDARD CHARGE",u.squadAiMode==="standard",()=>{u.squadAiMode="standard"});
-    makeButton(aiRow,"FIRE-TEAM BOUNDING",u.squadAiMode==="bounding",()=>{u.squadAiMode="bounding";u.boundingPhase="bravo";u.boundingClock=0});
+    makeButton(aiRow,T("STANDARD CHARGE","標準衝鋒"),u.squadAiMode==="standard",()=>{u.squadAiMode="standard"});
+    makeButton(aiRow,T("FIRE-TEAM BOUNDING","分組交替掩護"),u.squadAiMode==="bounding",()=>{u.squadAiMode="bounding";u.boundingPhase="bravo";u.boundingClock=0;u.boundingAdvance=0});
     const aiNote = document.createElement("small");
     aiNote.textContent = activeBounding
-      ? ((u.boundingPhase||"bravo").toUpperCase()+" MOVING · "+((u.boundingPhase||"bravo")==="alpha"?"BRAVO":"ALPHA")+" COVERING")
-      : "BOUNDING ONLY ACTIVATES WHEN CHARGE IS ORDERED";
-    const postureLabel = document.createElement("small"); postureLabel.textContent="POSTURE";
+      ? T((u.boundingPhase||"bravo").toUpperCase()+" MOVING · "+((u.boundingPhase||"bravo")==="alpha"?"BRAVO":"ALPHA")+" COVERING",(u.boundingPhase||"bravo")==="alpha"?"A 組移動 · B 組掩護":"B 組移動 · A 組掩護")
+      : T("BOUNDING ONLY ACTIVATES WHEN CHARGE IS ORDERED","只有下達「衝鋒」命令時才會啟動交替掩護");
+    const postureLabel = document.createElement("small"); postureLabel.textContent=T("POSTURE","姿勢");
     const postureRow = document.createElement("div"); postureRow.className="squadControlRow";
-    [["auto","AUTO"],["stand","STAND"],["crouch","CROUCH"],["prone","PRONE"]]
+    [["auto",T("AUTO","自動")],["stand",T("STAND","站立")],["crouch",T("CROUCH","蹲姿")],["prone",T("PRONE","臥倒")]]
       .forEach(([key,label])=>makeButton(postureRow,label,u.stance===key,()=>{u.stance=key}));
-    const fireLabel = document.createElement("small"); fireLabel.textContent="FIRE CONTROL";
+    const fireLabel = document.createElement("small"); fireLabel.textContent=T("FIRE CONTROL","射擊控制");
     const fireRow = document.createElement("div"); fireRow.className="squadControlRow";
-    [["free","FIRE AT WILL"],["hold","HOLD FIRE"]]
+    [["free",T("FIRE AT WILL","自由射擊")],["hold",T("HOLD FIRE","停止射擊")]]
       .forEach(([key,label])=>makeButton(fireRow,label,u.fire===key,()=>{u.fire=key}));
     controls.append(aiLabel,aiRow,aiNote,postureLabel,postureRow,fireLabel,fireRow);
     card.appendChild(controls);

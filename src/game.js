@@ -257,7 +257,7 @@ function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)r
  const x=at!==undefined?at:(P.dir>0?(G.camp&&G.spawnX!==undefined?G.spawnX:12):LEN-12),u={id:++G.uid,p,k,K,lane,x,m:[],order:"adv",cover:null,skip:new Set(),charge:false,botT:0,mines:k==="eng"?2:0};
  const add=(o)=>u.m.push(Object.assign({x:x-P.dir*R()*3,pin:0,y:LANES[lane]+(R()-.5)*3,cool:R()*2,flash:0,walk:R()*6,moving:false,hit:0,wcool:[R()*2,R()*2]},o));
  if(K.armor){const [spr,,main]=P.D.veh[k],hp=K.hp*(P.up.armor?1.3:1);add({veh:spr,hp,max:hp,w:[main,"coax"],y:LANES[lane]})}
- else {const entry=hasUnit(P.D,k)?P.D[k]:null;if(!entry)return null;const members=window.IRON_LINE_SQUAD_AI?.buildRoster(P,k,entry)||entry[1];members.forEach((m,i)=>add({hp:42,max:42,w:[m.w],s:m.s,label:m.n,fireteam:m.fireteam||(i<Math.ceil(members.length/2)?"alpha":"bravo"),fireteamLeader:!!m.fireteamLeader,role:m.role||m.n}))}
+ else {const entry=hasUnit(P.D,k)?P.D[k]:null;if(!entry)return null;const members=window.IRON_LINE_SQUAD_AI?.buildRoster(P,k,entry)||entry[1];members.forEach(m=>add({hp:42,max:42,w:[m.w],s:m.s,label:m.n,role:m.role||m.n}))}
  if(G.camp&&p===G.me)enlist(u);
  if(G.camp&&p===G.me){const b=unitBonus(campSave(),k);for(const m of u.m){m.unitAcc=b.acc;m.unitRate=b.rate;m.unitDamage=b.damage;m.unitNerve=b.nerve;m.unitWork=b.work;m.kitTier=b.kit}}
  const st=G.stats?.[p];if(st){st.squadsDeployed++;if(K.armor)st.vehiclesDeployed++;else{st.personnelCommitted+=u.m.length}}
@@ -733,7 +733,7 @@ function updateBattleIntel(){
  set("intelWia",String(wia));
  set("intelPinned",String(pinned));
  const u=G.U.find(x=>x.id===G.sel&&x.p===G.me);
- const order=u?(u.teamAI?.mode==="retreat"?"TACTICAL WITHDRAWAL":u.teamAI?.mode==="rescue"?"CASUALTY RESCUE":u.teamAI?.mode==="bound"?"FIRE-TEAM BOUNDING":u.order==="adv"?"ADVANCING":u.order==="retreat"?"RETREATING":u.charge?"CHARGING":u.dig?"DIGGING":u.lay?"MINELAYING":u.cover?"IN COVER":"HOLDING"):"NO SQUAD SELECTED";
+ const order=u?(u.teamAI?.mode==="rescue"?"CASUALTY RESCUE":u.order==="adv"?"ADVANCING":u.order==="retreat"?"RETREATING":u.charge?"CHARGING":u.dig?"DIGGING":u.lay?"MINELAYING":u.cover?"IN COVER":"HOLDING"):"NO SQUAD SELECTED";
  set("intelPosture",u?(unitName(G.P[u.p].D,u.k)+" · "+order+" · LANE "+(u.lane+1)):order);
 }
 function hud(){const P=G.P[G.me];$("m1").style.width=clamp(G.P[0].morale,0,100)+"%";$("m2").style.width=clamp(G.P[1].morale,0,100)+"%";

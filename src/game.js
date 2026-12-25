@@ -482,8 +482,14 @@ function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)r
  const st=G.stats?.[p];if(st){st.squadsDeployed++;if(K.armor)st.vehiclesDeployed++;else{st.personnelCommitted+=u.m.length}}
  for(const m of u.m)if(!m.veh){m.squadKind=k;m.combatOwner=p;m.combatSide=P.D.name;m.combatStats=m.combatStats||{kills:0,vehicleKills:0,damage:0};m.combatName=m.rid?m.label:(m.label+" · "+unitDisplayName(P.D,k)+" "+u.id);G.personnel?.push(m)}
  G.U.push(u);if(G.conquestBattle&&p===0&&!free)G.conquestSquadsUsed=(G.conquestSquadsUsed||0)+1;if(G.camp&&p===0&&G.M.id===0&&G.deploy)fieldGuideEvent("deploy");return u}
-function dig(u,c){u.cover=c;u.x=c.x-G.P[u.p].dir*(c.type==="trench"?.1:1.7);u.botT=9+R()*9}
-function advance(u){cancelWork(u);u.repairTarget=null;u.retreatX=null;u.retreatCover=null;if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";panel();if(G?.camp&&u.p===0)fieldGuideEvent("advance")}
+function dig(u,c){
+ const dir=G.P[u.p].dir;let occupied=G.U.filter(o=>o!==u&&o.p===u.p&&o.cover===c);
+ if(occupied.length>=2){const alt=G.covers.filter(v=>v!==c&&v.lane===u.lane&&!u.skip.has(v.id)&&G.U.filter(o=>o!==u&&o.p===u.p&&o.cover===v).length<2).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];if(!alt)return false;c=alt;occupied=G.U.filter(o=>o!==u&&o.p===u.p&&o.cover===c)}
+ const used=new Set();occupied.forEach((o,i)=>{if(Number.isInteger(o.coverSlot))used.add(o.coverSlot);else{o.coverSlot=i;used.add(i)}});
+ u.cover=c;u.coverSlot=used.has(0)?1:0;
+ u.x=c.x-dir*(c.type==="trench"?.1:1.7)+dir*(u.coverSlot===0?-1.35:1.35);u.botT=9+R()*9;return true
+ }
+function advance(u){cancelWork(u);u.repairTarget=null;u.retreatX=null;u.retreatCover=null;if(u.cover){u.skip.add(u.cover.id);u.cover=null;u.coverSlot=null}u.order="adv";panel();if(G?.camp&&u.p===0)fieldGuideEvent("advance")}
 function slot(u,m,i){const n=u.m.length,d=G.P[u.p].dir,ly=LANES[u.lane];if(m.veh)return{x:u.x,y:ly+1};
  if(u.cover){const t=u.cover.type==="trench",gap=Math.min(2.2,11/n);return{x:u.x+(t?(i%2?-.45:.45):-d*(i%2)*1.6),y:ly+(i-(n-1)/2)*gap+.8}}
  return{x:u.x-d*((i*2)%3)*2.8,y:ly+(i-(n-1)/2)*Math.min(1.5,8.5/n)+.8}}
@@ -551,7 +557,7 @@ function moveSquad(u,dt){const P=G.P[u.p],armor=u.K.armor,retreating=u.order==="
   const stop=armor?42:u.charge?7:u.k==="mg"?36:u.k==="sniper"||u.k==="at"||u.k==="atgm"||u.k==="rpg"||u.k==="drone"?48:22;for(const e of G.U){if(e.p===u.p||e.lane!==u.lane)continue;const g=(e.x-u.x)*P.dir;if(g>-2&&g<stop&&e.x>-2&&e.x<LEN+2)return}}
  const nx=u.x+d*speed*dt;
  if(!armor&&!u.charge&&!retreating){for(const c of G.covers){if(c.lane!==u.lane||u.skip.has(c.id))continue;const at=c.x-P.dir*(c.type==="trench"?.1:1.7);
-   if((at-u.x)*d>=-.05&&(at-nx)*d<=0&&!G.U.some(o=>o!==u&&o.p===u.p&&o.cover===c)){dig(u,c);if(G.sel===u.id)panel();return}}}
+   if((at-u.x)*d>=-.05&&(at-nx)*d<=0&&G.U.filter(o=>o!==u&&o.p===u.p&&o.cover===c).length<2){dig(u,c);if(G.sel===u.id)panel();return}}}
  u.x=clamp(nx,-6,LEN+6);
  if(retreating&&((d<0&&u.x<=u.retreatX)||(d>0&&u.x>=u.retreatX)||Math.abs(u.x-u.retreatX)<.25)){u.x=u.retreatX;u.order="hold";const c=u.retreatCover;u.retreatCover=null;u.retreatX=null;if(c&&!armor)dig(u,c);if(G.sel===u.id)panel()}
  if(u.order==="adv"&&!(G.camp&&u.p===0)&&(P.dir>0?u.x>=LEN:u.x<=0)){const E=G.P[1-u.p];E.morale-=armor?25:4*u.m.length;u.m.forEach(m=>m.hp=0);toast(P.D.short+" BREAKS THROUGH")}}
@@ -1005,7 +1011,7 @@ function tap(px,py){const wx=(px-W/2)/S+cam.x,wy=(py-TOP)/S+cam.y;$("upg").style
   return}
  const chev=(G.hot||[]).find(h=>Math.hypot(h.x-px,h.y-py)<18&&!(G.mode==="duo"&&h.u?.aiControlled));if(chev){if(!G.pause)advance(chev.u);return}
  let hit=null,bd=30;for(const u of G.U){if(u.p!==G.me&&G.mode!=="pvp")continue;if(G.mode==="duo"&&u.aiControlled)continue;for(const m of u.m){const d=m.veh?Math.hypot(Math.max(0,Math.abs(sx(m.x)-px)-VEH[m.veh].hull*.5*PPM*S),sy(m.y)-1.4*PPM*S-py):Math.hypot(sx(m.x)-px,sy(m.y)-U*2-py);if(d<bd){bd=d;hit=u}}}
- G.sel=hit?hit.id:null;panel();if(hit&&hit.p===0&&G.camp)fieldGuideEvent("select")}
+ if(window.IRON_LINE_TRENCH?.tap?.(hit,wx,wy,p))return;G.sel=hit?hit.id:null;panel();if(hit&&hit.p===0&&G.camp)fieldGuideEvent("select")}
 mini.onpointerdown=e=>{const r=mini.getBoundingClientRect();cam.x=clampCam((e.clientX-r.left)/r.width*LEN)};
 addEventListener("keydown",e=>{if(!G)return;if(e.key==="ArrowLeft")cam.x=clampCam(cam.x-4);if(e.key==="ArrowRight")cam.x=clampCam(cam.x+4);if(e.key==="+"||e.key==="=")setZoom(zoom*1.15);if(e.key==="-")setZoom(zoom/1.15)});
 $("zIn").onclick=()=>setZoom(zoom*1.2);$("zOut").onclick=()=>setZoom(zoom/1.2);

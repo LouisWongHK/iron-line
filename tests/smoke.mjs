@@ -77,7 +77,7 @@ assert.match(game, /e\.key==="Escape"&&G\.armed\?\.\[G\.me\]/,
   "Escape must cancel a selected deployment card");
 assert.match(game, /addEventListener\("contextmenu"/,
   "Right-click must cancel deployment without placing a unit");
-assert.match(cssText, /\.card\.on\{border:2px solid/,
+assert.match(gameCss, /\.card\.on\{border:2px solid/,
   "Selected deployment cards must have a prominent visual state");
 
 

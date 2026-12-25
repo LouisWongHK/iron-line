@@ -62,18 +62,26 @@
       "cost": 3
     },
     {
+      "id": "combinedArmsDrill",
+      "unit": "all",
+      "name": "Combined-Arms Combat Drills",
+      "description": "All friendly units gain +8% accuracy and recover suppression 10% faster",
+      "cost": 3
+    },
+    {
       "id": "grenadeTraining",
       "unit": "all",
       "name": "Infantry Grenade Drills",
-      "description": "Frag grenade cooldown reduced by 20%",
+      "description": "All infantry squads and specialist teams reduce fragmentation grenade cooldown by 20%",
       "cost": 2
     },
     {
       "id": "smokeTraining",
       "unit": "all",
       "name": "Smoke Discipline",
-      "description": "Smoke grenade radius increased by 17%",
+      "description": "All infantry squads and specialist teams increase smoke grenade radius by 17%",
       "cost": 1
     }
-  ]
+  ],
+  "version": "0.10.1"
 }

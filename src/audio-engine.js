@@ -33,7 +33,8 @@
     const attenuation=clamp(1-Math.abs(x-view.x)/(Math.max(35,view.width*.95)),.12,1);
     const gain=ctx.createGain(),panner=ctx.createStereoPanner?ctx.createStereoPanner():null;
     gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(Math.min(.9,intensity*attenuation),now+.008);
-    if(panner){panner.pan.value=pan;gain.connect(panner);panner.connect(buses.sfx)}else gain.connect(buses.sfx);
+    const output=(type==="distant"||type==="vehicle"||type==="tracks")?buses.ambience:buses.sfx;
+    if(panner){panner.pan.value=pan;gain.connect(panner);panner.connect(output)}else gain.connect(output);
     const makeNoise=(duration,filterType,frequency,q,level,delay=0)=>{
       const src=ctx.createBufferSource();noise=noise||noiseBuffer(1.5);src.buffer=noise;
       const f=ctx.createBiquadFilter();f.type=filterType;f.frequency.value=frequency;f.Q.value=q||.7;
@@ -51,7 +52,15 @@
     else if(type==="explosion"){makeNoise(.82,"lowpass",230,.45,1);makeNoise(.22,"bandpass",1150,.8,.45);tone(58,24,.85,"sine",.48)}
     else if(type==="grenade"){makeNoise(.36,"lowpass",390,.7,.85);makeNoise(.16,"highpass",1300,.8,.32);tone(82,35,.38,"triangle",.28)}
     else if(type==="rocket"){makeNoise(.32,"bandpass",620,.7,.55);tone(130,52,.34,"sawtooth",.2)}
-    else if(type==="vehicle"){makeNoise(.42,"lowpass",115,.5,.3);tone(48,42,.4,"sawtooth",.16)}
+    else if(type==="vehicle"||type==="tracks"){makeNoise(.42,"lowpass",115,.5,.3);makeNoise(.28,"bandpass",420,.7,.22);tone(48,42,.4,"sawtooth",.16)}
+    else if(type==="armourHit"){makeNoise(.22,"bandpass",520,.9,.55);tone(115,48,.3,"triangle",.22)}
+    else if(type==="whizz"){makeNoise(.22,"highpass",2100,1.1,.3);tone(1200,450,.2,"sine",.12)}
+    else if(type==="casing"){makeNoise(.055,"highpass",3800,1.2,.16);tone(1700,900,.06,"triangle",.12)}
+    else if(type==="mortar"){makeNoise(.38,"lowpass",360,.65,.72);tone(88,34,.44,"sine",.32)}
+    else if(type==="fire"){makeNoise(.32,"bandpass",700,.5,.12)}
+    else if(type==="collapse"){makeNoise(.9,"lowpass",190,.45,.7);tone(45,20,.9,"sine",.3)}
+    else if(type==="alarm"){tone(760,540,.8,"sawtooth",.18)}
+    else if(type==="turret"){makeNoise(.25,"bandpass",260,.7,.18);tone(90,70,.3,"triangle",.1)}
     else {makeNoise(.24,"bandpass",520,.6,.45)}
     setTimeout(()=>{activeVoices=Math.max(0,activeVoices-1)},1000);
   }
@@ -73,7 +82,7 @@
     const intensity=clamp(state.intensity||.25,.1,1);
     ambientClock=5+Math.random()*9;
     if(Math.random()<.72)burst(Math.random()<.14?"artillery":"distant",view.x+(Math.random()-.5)*view.width*1.5,.08+intensity*.12);
-    if(state.armour&&Math.random()<.28)burst("vehicle",view.x+(Math.random()-.5)*view.width*.6,.05+intensity*.07);
+    if(state.armour&&Math.random()<.38)burst("vehicle",Number.isFinite(state.vehicleX)?state.vehicleX:view.x+(Math.random()-.5)*view.width*.6,.08+intensity*.1);
   }
   function setView(x,width){view={x:Number(x)||130,width:Math.max(30,Number(width)||110)}}
   function setVolume(kind,value){if(!(kind in volumes))return;volumes[kind]=clamp(Number(value)||0,0,1);applyVolumes()}

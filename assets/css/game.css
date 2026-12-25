@@ -597,3 +597,8 @@ button{min-height:38px}
 
 /* v0.16.2: Conquest strategic map must use the full desktop content width. */
 #conquestScreen>div{max-width:1480px}
+
+/* v0.18.0 deployment UX */
+.card.on{border:2px solid #f2d477!important;box-shadow:0 0 0 2px #f2d47755,0 0 16px #f2d477aa,inset 0 0 10px #f2d47733;filter:none!important;transform:translateY(-2px)}
+.card{touch-action:manipulation}
+@media(pointer:coarse){.card{flex-basis:68px;min-width:68px;min-height:76px}.cards{gap:6px;scrollbar-width:thin}#sel .acts button,.cmBtn{min-height:44px}}

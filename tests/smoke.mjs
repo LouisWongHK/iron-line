@@ -8,6 +8,8 @@ const conquest = read("../src/conquest-mode.js");
 const html = read("../index.html");
 const gameCss = read("../assets/css/game.css");
 const armoryCss = read("../assets/css/armory.css");
+const trench = read("../src/trench-command.js");
+const trenchCss = read("../assets/css/trench-command.css");
 
 assert.match(tactical, /G\.aiAllySupply=Math\.min\(900,/,
   "Guardian must have a replenishing independent supply reserve");
@@ -38,4 +40,32 @@ assert.match(gameCss, /#conquestScreen>div\{max-width:1480px\}/,
 assert.match(armoryCss, /orientation:landscape/,
   "Armory must have a landscape-specific compact layout");
 
-console.log("IRON LINE smoke checks passed (14 assertions).");
+
+assert.match(game, /G\.U\.filter\(o=>o!==u&&o\.p===u\.p&&o\.cover===c\)\.length<2/,
+  "A cover must admit up to two squads from the same side");
+assert.match(game, /u\.coverSlot=used\.has\(0\)\?1:0/,
+  "Squads sharing a cover must receive distinct cover slots");
+assert.match(game, /u\.coverSlot=null/,
+  "Leaving cover must release the squad's slot");
+assert.match(game, /IRON_LINE_TRENCH\?\.tap\?\.\(hit,wx,wy,p\)/,
+  "Battlefield taps must open the trench menu for a covered squad or cover");
+assert.match(tactical, /G\.U\.filter\(o=>o!==u&&o\.p===u\.p&&o\.cover===c\)\.length<2/,
+  "AI cover selection must respect the two-squad side capacity");
+assert.match(trench, /c\.auto\[active\.p\]/,
+  "AUTO/HOLD state must be stored independently for each side");
+assert.match(trench, /if\(!G\|\|G\.over\|\|G\.pause\|\|G\.deploy\|\|G\.tutorial\?\.active\)return/,
+  "AUTO must not issue orders while paused, deploying or in the tutorial");
+assert.match(trench, /squadPin\(u\)>=35/,
+  "AUTO squads must wait until suppression falls below the release threshold");
+assert.match(trench, /AUTO: squads leave when suppression eases/,
+  "The menu must explain AUTO behaviour");
+assert.match(trench, /HOLD: squads remain in cover/,
+  "The menu must clearly explain HOLD behaviour");
+assert.match(trenchCss, /#coverMenu\[hidden\]\{display:none\}/,
+  "The trench menu must support hidden state");
+assert.match(html, /src\/trench-command\.js\?v=0\.17\.0/,
+  "The trench command script must load after the tactical layer");
+assert.match(html, /trench-command\.css\?v=0\.17\.0/,
+  "The trench command stylesheet must load");
+
+console.log("IRON LINE smoke checks passed (27 assertions).");

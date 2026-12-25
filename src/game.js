@@ -644,10 +644,10 @@ function bot(dt){const e=1-G.me,P=G.P[e];
  const spawnX=(P.dir>0?12:LEN-12)+P.dir*Math.min(8,laneCount*2.6);
  const preferred=roll(lane),armourCount=G.U.filter(u=>u.p===e&&u.K.armor).length;let chosen=preferred;if(KINDS[preferred]?.armor&&armourCount>=(G.aiLevel>=2?2:1))chosen="rifle";if(!spawn(e,chosen,lane,false,spawnX))spawn(e,"rifle",lane,false,spawnX);
  if(P.pts){const k=["supply","optics","cover","armor","rations"].find(k=>!P.up[k]||k==="rations");P.pts--;P.up[k]=1;if(k==="rations")P.morale+=15}}
-function finish(w){if(G.camp)return campFinish(w);if(G.over)return;G.over=true;const win=w===G.me,pvp=G.mode==="pvp",game=G;save.coins+=win?100:35;saveCustomBattleRecords(game,w);persist();
+function finish(w){if(G.camp)return campFinish(w);if(G.over)return;G.over=true;const win=w===G.me,pvp=G.mode==="pvp",game=G;if(game.conquestBattle)window.IRON_LINE_CONQUEST?.onBattleEnd?.({win,sectorId:game.conquestSectorId,kia:game.stats?.[0]?.kia||0,wounded:game.stats?.[0]?.wounded||0,stats:game.stats?.[0],time:Math.round(game.t)});save.coins+=win?100:35;saveCustomBattleRecords(game,w);persist();
  setTimeout(()=>{if(G!==game)return;$("hud").style.display="none";$("end").style.display="block";$("eTitle").textContent=pvp?G.P[w].D.name+" wins":win?"VICTORY":"DEFEAT";
   const result=pvp?G.P[w].D.name+" "+uiText("WINS","獲勝"):win?uiText("VICTORY","勝利"):uiText("DEFEAT","戰敗");
-  const modeName=G.mode==="defend"?uiText("ENDLESS DEFENCE","無盡防守"):G.mode==="pvp"?uiText("LOCAL VERSUS","本機對戰"):uiText("FREE BATTLE","自由戰鬥");
+  const modeName=G.conquestBattle?uiText("CONQUEST · SECTOR BATTLE","征服模式 · 區域戰鬥"):G.mode==="defend"?uiText("ENDLESS DEFENCE","無盡防守"):G.mode==="pvp"?uiText("LOCAL VERSUS","本機對戰"):uiText("FREE BATTLE","自由戰鬥");
   $("eText").innerHTML='<div class="aarLead"><small>'+modeName+' · '+result+'</small><p>'+uiText("After-action report · Both forces accounted for","戰後報告 · 雙方兵力統計")+'</p>'+(G.mode==="defend"?'<b>'+uiText("Highest wave reached: ","最高抵達波次：")+G.wave+'</b>':'')+'</div>'+combatReportHTML(game);
  },1500)}
 /* ---------- suppression ---------- */
@@ -1290,7 +1290,7 @@ function campFinish(w){if(G.over)return;G.over=true;const game=G,M=G.M,i=G.campa
  },1200)}
 
 /* ---------- layered campaign interface ---------- */
-const SCREEN_IDS=["landing","mainMenu","campaignHub","difficultyScreen","introScreen","briefingScreen","armoryScreen","personnelScreen","remembranceScreen","manualScreen","quickScreen","tutorialScreen"];
+const SCREEN_IDS=["landing","mainMenu","campaignHub","difficultyScreen","introScreen","briefingScreen","armoryScreen","personnelScreen","remembranceScreen","manualScreen","quickScreen","tutorialScreen","conquestScreen"];
 const DIFFICULTIES={recruit:{name:"RECRUIT",desc:"More supplies and a gentler enemy presence. Learn the systems and keep the group in the fight.",supply:1.28,income:1.25,enemy:.88},regular:{name:"REGULAR",desc:"Balanced campaign pressure and baseline logistics.",supply:1,income:1,enemy:1},veteran:{name:"VETERAN",desc:"Tighter logistics and tougher enemy formations. Preparation and casualty management matter.",supply:.84,income:.82,enemy:1.12},realism:{name:"REALISM",desc:"Severe supply limits and stronger opposition. Campaign losses remain consequential.",supply:.70,income:.68,enemy:1.24}};
 let selectedDifficulty="regular",selectedMission=0;
 function hideScreens(){SCREEN_IDS.forEach(id=>{const e=$(id);if(e)e.style.display="none"})}
@@ -1671,3 +1671,15 @@ renderArmory=function(){
 };
 
 showScreen("landing");requestAnimationFrame(loop);
+
+window.IRON_LINE_CONQUEST_BRIDGE={
+ factions:Object.keys(SIDES).map(key=>({key,name:SIDES[key].name})),
+ launch(config={}){
+  pick.theatre="open";pick.map=config.map||"desert-outpost";pick.player=config.player||"ua";pick.enemy=config.enemy||"ru";pick.mode="skirmish";pick.ai=1;
+  pick.assignment=(ASSIGNMENTS[pick.player]||[])[0]?.[0]||"";
+  start();
+  G.conquestBattle=true;G.conquestSectorId=config.sectorId||"";
+  G.P[0].sup=Math.max(180,config.supply||420);G.P[1].sup=Math.max(220,config.enemySupply||360);
+  panel();
+ }
+};

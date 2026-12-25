@@ -15,12 +15,9 @@
   const isPlayerInfantry = (u) => !!(isInfantry(u) && u.p === G.me);
 
   function ensureAmmo(m, weapon) {
-    if (!m.ammoState) {
-      const [mag,reserve] = profiles(weapon);
+    if (!m.ammoState || m.ammoState.weapon !== weapon) {
+      const [mag] = profiles(weapon);
       m.ammoState = { weapon, loaded:mag, reserve:Infinity, reload:0, capacity:mag };
-    } else {
-      // Magazines stay finite; reserve ammunition is replenished indefinitely.
-      m.ammoState.reserve = Infinity;
     }
     return m.ammoState;
   }
@@ -40,11 +37,7 @@
     if (u.fire === "hold") return false;
 
     const state = ensureAmmo(m,wname);
-    if (state.reload > 0) {
-      state.reload = Math.max(0,state.reload-dt);
-      if (state.reload === 0) state.loaded = state.capacity;
-      return false;
-    }
+    if (state.reload > 0) return false;
     if (state.loaded <= 0) {
 
       state.reload = profiles(wname)[2] * (u.cover ? 0.85 : 1.25);
@@ -60,6 +53,19 @@
   };
 
   // Apply posture protection only in the open; existing cover protection remains authoritative.
+  const originalStep = step;
+  step = function(dt) {
+    const result = originalStep(dt);
+    if (G) for (const u of G.U) for (const m of u.m) {
+      const state = m.ammoState;
+      if (state?.reload > 0) {
+        state.reload = Math.max(0,state.reload-dt);
+        if (state.reload === 0) state.loaded = state.capacity;
+      }
+    }
+    return result;
+  };
+
   const originalHurt = hurt;
   hurt = function(u,m,d,by,kind) {
     if (isPlayerInfantry(u) && !u.cover) {
@@ -132,21 +138,19 @@
       item.className = "squadMember";
       const top = document.createElement("div"); top.className="squadMemberTop";
       const name = document.createElement("b"); name.textContent = m.name;
-      const hp = document.createElement("span"); hp.textContent = Math.ceil(m.hp)+"/"+m.max+" HP";
-      top.append(name,hp);
-      const bar = document.createElement("div"); bar.className="soldierHp";
-      const fill = document.createElement("i"); fill.style.width=(Math.max(0,Math.min(1,m.hp/m.max))*100)+"%";
-      fill.className=m.hp/m.max>.6?"healthy":m.hp/m.max>.3?"wounded":"critical";
-      bar.appendChild(fill);
+      const condition = document.createElement("span");
+      condition.className = "soldierCondition "+(m.hp/m.max>.6?"healthy":m.hp/m.max>.3?"wounded":"critical");
+      condition.textContent = m.hp/m.max>.6?"FIT":m.hp/m.max>.3?"WOUNDED":"CRITICAL";
+      top.append(name,condition);
       const team = document.createElement("small"); team.className="squadMemberTeam";
       team.textContent = u.boundingAI&&u.k==="rifle" ? m.team.toUpperCase()+" · "+(u.boundingAI.coverTeam===m.team?"COVERING":"MOVING")+" · "+(m.traits.experience>=2?"VETERAN":"INFANTRY") : (m.traits.experience>=2?"VETERAN":"INFANTRY");
       const detail = document.createElement("small");
       detail.textContent = m.pin>=55 ? "PINNED · "+m.pose.toUpperCase()
         : m.reload>0 ? "RELOADING · "+m.pose.toUpperCase()
-        : m.pose.toUpperCase()+" · "+m.loaded+" / "+(Number.isFinite(m.reserve)?m.reserve:"∞")+" RDS";
+        : m.pose.toUpperCase()+" · MAG "+m.loaded+" / "+profiles(m.weapon)[0];
       const trait = document.createElement("small"); trait.className="squadTraits";
       trait.textContent = L("REACTION ","反應 ")+Math.round((m.traits.reaction||1)*100)+" · "+L("DISCIPLINE ","紀律 ")+Math.round((m.traits.discipline||1)*100)+" · "+L("MORALE ","士氣 ")+Math.round((m.traits.morale||1)*100);
-      item.append(top,bar,team,detail,trait); men.appendChild(item);
+      item.append(top,team,detail,trait); men.appendChild(item);
     });
     card.appendChild(men);
 

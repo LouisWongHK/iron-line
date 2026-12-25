@@ -1,3 +1,9 @@
+## v0.11.4 — Faction identity and release preparation
+- Fixed missing soldier and unit-card sprite palettes for Israel, Palestinian Forces, Iran and the United States.
+- Simplified the Custom Battle “Build the Matchup” nation choices to show only each nation's flag emoji and full name; unit roster details and abbreviations are no longer shown there.
+- Retained the separate campaign faction roster information used by the Israel–Palestine and Iran–USA campaign selector.
+- Updated the visible build version and asset cache keys to v0.11.4.
+
 ## v0.10.8 — Audio hooks and campaign expansion foundation
 - Added a flag-led theatre selector for Taiwan, Israel–Palestine, Iran–USA and Ukraine; unsupported theatres are clearly marked as in development rather than launching placeholder battles.
 - Expanded Taiwan — Island Shield to five stages with separate map presets for Taoyuan Airport, Taipei City, 淡水, Hong Kong and Tiananmen Square; campaign map selection now reads each stage's mapId instead of relying only on the old campaign-level hardcoded map list.

@@ -159,7 +159,7 @@ function mapThemeFor(key){
  if(/iran-last-channel/.test(key))return "urban";
  return "rural";
 }
-const MODES={defend:["Endless Defence","Survive unlimited enemy waves. The pressure escalates every wave."],skirmish:["1 vs 1 · AI","Fight an adaptive AI opponent in a one-on-one national matchup."],pvp:["Local Versus","Two players command opposing forces on the same device."]};
+const MODES={defend:["Endless Defence","Survive unlimited enemy waves. The pressure escalates every wave."],skirmish:["1 vs 1 · AI","Fight one adaptive AI opponent in a national matchup."],duo:["2 vs 2 · AI TEAMMATE","Lead your force alongside an AI commander against two independent AI commanders."]};
 let save={coins:1000,own:["rifle","mg","eng","rpg"],customPersonnel:[],customMvpRecords:[],customPersonnelNextId:1};
 try{const s=JSON.parse(localStorage.getItem("ironline"));if(s&&Array.isArray(s.own))save=s}catch(e){}
 save.coins=Number.isFinite(save.coins)?save.coins:1000;save.own=Array.isArray(save.own)?save.own:["rifle","mg","eng","rpg"];if(!save.own.length)save.own=["rifle","mg","eng","rpg"];for(const k of ["atgm","drone","sniper","assault","recon","sf"])if(!save.own.includes(k))save.own.push(k);save.loadouts=save.loadouts&&typeof save.loadouts==="object"?save.loadouts:{};save.assignments=save.assignments&&typeof save.assignments==="object"?save.assignments:{};save.customPersonnel=Array.isArray(save.customPersonnel)?save.customPersonnel:[];save.customMvpRecords=Array.isArray(save.customMvpRecords)?save.customMvpRecords:[];save.customPersonnelNextId=Number.isFinite(save.customPersonnelNextId)?save.customPersonnelNextId:save.customPersonnel.length+1;
@@ -201,7 +201,7 @@ function factionChips(el,cur,set){
   b.onclick=()=>{set(key);menu()};el.appendChild(b);
  }
 }
-function renderBattleSummary(){const root=$("setupSummary");if(!root)return;const mode=MODES[pick.mode],ai=AI_LEVELS[pick.ai],map=MAP_PRESETS[pick.map],a=(ASSIGNMENTS[pick.player]||[]).find(x=>x[0]===pick.assignment);root.innerHTML='<small>'+uiText("MISSION CONFIGURATION","作戰設定")+'</small><div class="summaryForces"><b>'+SIDES[pick.player].name+'</b><span>VS</span><b>'+SIDES[pick.enemy].name+'</b></div><p>'+map.name+' · '+THEATRES[pick.theatre].name+'</p><p>'+mode[0]+' · '+(pick.mode==="pvp"?uiText("AI disabled","不使用 AI"):ai.name+" · "+ai.desc)+'</p><p>FORMATION · '+(a?.[1]||"Standard")+'</p><p>LOADOUT · '+loadoutFor(pick.player).length+' / 10</p>'}
+function renderBattleSummary(){const root=$("setupSummary");if(!root)return;const mode=MODES[pick.mode],ai=AI_LEVELS[pick.ai],map=MAP_PRESETS[pick.map],a=(ASSIGNMENTS[pick.player]||[]).find(x=>x[0]===pick.assignment);root.innerHTML='<small>'+uiText("MISSION CONFIGURATION","作戰設定")+'</small><div class="summaryForces"><b>'+SIDES[pick.player].name+'</b><span>VS</span><b>'+SIDES[pick.enemy].name+'</b></div><p>'+map.name+' · '+THEATRES[pick.theatre].name+'</p><p>'+mode[0]+' · '+(pick.mode==="duo"?uiText("AI TEAMMATE + TWO AI COMMANDERS","AI隊友 + 兩名AI指揮官"):ai.name+" · "+ai.desc)+'</p><p>FORMATION · '+(a?.[1]||"Standard")+'</p><p>LOADOUT · '+loadoutFor(pick.player).length+' / 10</p>'}
 function renderMapChoices(){
  const root=$("mMap"),filters=$("mapFilters");if(!root)return;root.innerHTML="";
  const categories=[["all","ALL MAPS"],["airfield","AIRFIELD"],["urban","URBAN"],["industrial","INDUSTRIAL"],["rural","COUNTRYSIDE"],["coastal","COASTAL / RIVER"],["desert","DESERT"]];
@@ -499,7 +499,7 @@ function explode(x,y,r,big){cam.shake=Math.max(cam.shake,r*(big?2.4:.9));snd(big
  for(let i=0;i<r*2.4;i++)smoke(x+(R()-.5)*r,y,.5+R()*r*.6,r*(.4+R()*.5),1.6+R()*2.4,i%3?"#33302a":"#6b604a",1+R()*2);
  for(let i=0;i<r*8;i++)G.fx.push({type:"dirt",x,y:y+(R()-.5),z:.2,vx:(R()-.5)*r*5,vz:4+R()*r*4,t:.6+R()*.8,s:.1+R()*.25});
  G.fx.push({type:"flash",x,y,t:.14,max:.14,s:r*2.2});
- if(r>=2.4){const s={x,y,r:r*.62};G.scars.push(s);if(G.scars.length>60)G.scars.shift();if(bgx)crater(bgx,x,y,s.r,S)}}
+ if(r>=2.4){const s={x,y,r:r*.62};G.scars.push(s);if(G.scars.length>120)G.scars.shift();if(bgx)crater(bgx,x,y,s.r,S)}}
 function award(p,xp,sup){const P=G.P[p];P.xp+=xp;P.sup+=sup;while(P.xp>=45){P.xp-=45;if(!G.camp){P.pts++;if(p===G.me)toast("FIELD REQUISITION READY ★",1000)}}}
 function hurt(u,m,d,by,kind){if(m.hp<=0)return;const armor=!!m.veh;if(!armor){if(u.cover)d*=COVER[u.cover.type].dmg*(G.P[u.p].up.cover?.75:1);else if((m.pin||0)>55&&!m.moving)d*=.75}
  if(u.cover&&m.coverDamageReduction)d*=1-m.coverDamageReduction;if(m.damageReduction)d*=1-m.damageReduction;
@@ -647,7 +647,7 @@ function bot(dt){const e=1-G.me,P=G.P[e];
 function finish(w){if(G.camp)return campFinish(w);if(G.over)return;G.over=true;const win=w===G.me,pvp=G.mode==="pvp",game=G;if(game.conquestBattle)window.IRON_LINE_CONQUEST?.onBattleEnd?.({win,sectorId:game.conquestSectorId,kia:game.stats?.[0]?.kia||0,wounded:game.stats?.[0]?.wounded||0,stats:game.stats?.[0],time:Math.round(game.t)});save.coins+=win?100:35;saveCustomBattleRecords(game,w);persist();
  setTimeout(()=>{if(G!==game)return;$("hud").style.display="none";$("end").style.display="block";$("eTitle").textContent=pvp?G.P[w].D.name+" wins":win?"VICTORY":"DEFEAT";
   const result=pvp?G.P[w].D.name+" "+uiText("WINS","獲勝"):win?uiText("VICTORY","勝利"):uiText("DEFEAT","戰敗");
-  const modeName=G.conquestBattle?uiText("CONQUEST · SECTOR BATTLE","征服模式 · 區域戰鬥"):G.mode==="defend"?uiText("ENDLESS DEFENCE","無盡防守"):G.mode==="pvp"?uiText("LOCAL VERSUS","本機對戰"):uiText("FREE BATTLE","自由戰鬥");
+  const modeName=G.conquestBattle?uiText("CONQUEST · SECTOR BATTLE","征服模式 · 區域戰鬥"):G.mode==="defend"?uiText("ENDLESS DEFENCE","無盡防守"):G.mode==="duo"?uiText("2 VS 2 · AI TEAMMATE","2對2 · AI隊友"):uiText("FREE BATTLE","自由戰鬥");
   $("eText").innerHTML='<div class="aarLead"><small>'+modeName+' · '+result+'</small><p>'+uiText("After-action report · Both forces accounted for","戰後報告 · 雙方兵力統計")+'</p>'+(G.mode==="defend"?'<b>'+uiText("Highest wave reached: ","最高抵達波次：")+G.wave+'</b>':'')+'</div>'+combatReportHTML(game);
  },1500)}
 /* ---------- suppression ---------- */
@@ -1264,9 +1264,9 @@ function campFinish(w){if(G.over)return;G.over=true;const game=G,M=G.M,i=G.campa
  const taiwan=G.campaignKey==="taiwan",isKyiv=G.campaignId==="kyiv-2022",stageCount=selectedCampaignData()?.stages?.length||3;const got=!win?[false,false,false]:taiwan?(i===0?[true,dead.length<=12,G.t<=360]:i===1?[true,G.t<=360,dead.length<=6]:[true,dead.length<=6,!vets.some(r=>dead.includes(r))]):isKyiv?[true,[dead.length<=12,G.t<=360,dead.length<=3][Math.min(i,2)],[G.helidown>=1,dead.length<=4,!vets.some(r=>dead.includes(r))][Math.min(i,2)]]:[true,dead.length<=(i===0?12:6),G.t<=480];
  const n=got.filter(Boolean).length;
  // Persist personnel outcomes even after a failed attempt: the battlefield has consequences.
- for(const r of C.roster)if(r.rest)r.rest=0;
+ for(const r of C.roster)if(r.rest)r.rest=Math.max(0,(r.rest|0)-1);
  const merged=new Map();for(const r of all)merged.set(r.id,r);C.roster=[...merged.values()];
- for(const r of used){ensureSoldierRecord(r);const mem=r.memory;mem.deployments++;mem.lastMission=i;mem.comradesLost+=dead.length;if(dead.includes(r)){r.dead=true;r.rest=0;mem.kia++;mem.lastOutcome="KIA";assignLastWords(r)}else if(ev.includes(r)){r.rest=1;mem.wounds++;mem.lastOutcome="WIA / EVACUATED"}else{r.xp++;r.rest=0;mem.survived++;mem.lastOutcome="SURVIVED";if(r.xp>=2)r.veteran=true}}
+ for(const r of used){ensureSoldierRecord(r);const mem=r.memory;mem.deployments++;mem.lastMission=i;mem.comradesLost+=dead.length;if(dead.includes(r)){r.dead=true;r.rest=0;mem.kia++;mem.lastOutcome="KIA";assignLastWords(r)}else if(ev.includes(r)){r.rest=1;r.recoveryMissions=1;mem.wounds++;mem.lastOutcome="WIA / EVACUATED"}else{r.xp++;r.rest=0;mem.survived++;mem.lastOutcome="SURVIVED";if(r.xp>=2)r.veteran=true}}
  const deployedKinds=[...new Set(G.U.filter(u=>u.p===0&&(u.K.armor||(G.used.size&&u.m.some(m=>m.rid&&G.used.has(m.rid))))).map(u=>u.k).filter(k=>UNIT_DEVELOPMENT[k]))];
  for(const k of deployedKinds){const ur=unitRecord(C,k);ur.xp+=(win?2:1);const thresholds=[0,0,3,7,12,18];while(ur.level<5&&ur.xp>=thresholds[ur.level+1]){ur.level++;toast(UNIT_DEVELOPMENT[k].name+" PROMOTED · LEVEL "+ur.level,1800)}}
  C.requisition=(C.requisition??3)+(win?2:1)+n+(win&&dead.length===0?2:dead.length<=3?1:0);

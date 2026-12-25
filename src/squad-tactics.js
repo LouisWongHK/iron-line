@@ -30,11 +30,12 @@
   document.body.appendChild(card);
 
   let lastSignature = "";
-  function makeButton(parent,label,active,action) {
+  function makeButton(parent,label,active,action,disabled=false) {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = label;
     if (active) b.classList.add("active");
+    b.disabled = !!disabled;
     b.addEventListener("click",() => { action(); lastSignature=""; render(); });
     parent.appendChild(b);
   }
@@ -55,6 +56,7 @@
         name:m.label || ("SOLDIER "+(i+1)),
         hp:Math.max(0,m.hp), max:m.max || 42,
         pin:m.pin || 0, pose:posture(u,m),
+        ammo:window.IRON_LINE_AMMO?.state(m,0) || null,
         rescueStage:m.res?.stage || null, casualty:false
       })),
       ...(G.cas || []).filter(c => !c.gone && c.uid === u.id).map((c,i) => ({
@@ -98,7 +100,19 @@
       } else {
         detail.textContent = m.pin>=55 ? T("PINNED","受壓制")+" · "+T(m.pose.toUpperCase(),({"STAND":"站立","CROUCH":"蹲姿","PRONE":"臥倒"})[m.pose.toUpperCase()]||"自動") : T(m.pose.toUpperCase(),({"STAND":"站立","CROUCH":"蹲姿","PRONE":"臥倒","AUTO":"自動"})[m.pose.toUpperCase()]||"");
       }
-      item.append(top,bar,detail); men.appendChild(item);
+      item.append(top,bar,detail);
+      if (m.ammo) {
+        const ammo = document.createElement("small");
+        ammo.className = "soldierAmmo";
+        ammo.textContent = m.ammo.reload > 0
+          ? T("RELOADING","重新裝填中")+" · "+m.ammo.reload.toFixed(1)+"s"
+          : T("AMMO","彈藥")+" "+m.ammo.ammo+"/"+m.ammo.size+" · "+T("RESERVE UNLIMITED","後備無限");
+        item.appendChild(ammo);
+        if (!m.casualty) makeButton(item,T("RELOAD","換彈"),false,
+          () => window.IRON_LINE_AMMO?.reload(u.m[i],0),
+          m.ammo.reload > 0 || m.ammo.ammo >= m.ammo.size);
+      }
+      men.appendChild(item);
     });
     card.appendChild(men);
 

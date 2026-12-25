@@ -1,3 +1,11 @@
+## v0.11.6 — National economy and selection feedback
+- Restored the selected-squad horizontal ground oval and individual soldier / vehicle contact rings; these are visual selection cues and do not change weapon ranges.
+- Split faction Demo Coin unit-unlock pricing from in-battle supply consumption so the two systems can be balanced independently.
+- Added national procurement modifiers for unlock prices and supply costs across Ukraine, Russia, Taiwan, China, Israel, Palestinian Forces, Iran and the United States.
+- Palestinian Forces receive the lowest unit unlock and deployment supply costs, reflecting a lighter force structure and limited heavy equipment; vehicle access remains unavailable.
+- Applied faction supply modifiers consistently to deployment cards, unit deployment, fire-support cards and actual fire-support spending in campaign and custom battles.
+- Updated asset cache and visible build identifiers to v0.11.6.
+
 ## v0.11.5 — Combat clarity, smoke discipline and battlefield audio
 - Removed automatic infantry smoke deployment when suppressed, retreating or rescuing; smoke grenades remain available as a deliberate player command.
 - Kept automatic fragmentation-grenade behaviour unchanged.

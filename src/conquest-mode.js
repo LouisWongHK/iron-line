@@ -73,6 +73,7 @@ function render(){
  $("conquestOutcome").textContent=state.victory?t("VICTORY — Redoubt HQ captured. The theatre is secured.","勝利 — 已攻佔堡壘總部，戰區已經穩定。"):state.defeated?t("DEFEAT — Ironhold HQ has fallen. The campaign is over.","戰敗 — 鐵堡總部失守，戰役結束。"):t("Select a connected sector to inspect its garrison, terrain and reward.","選擇相連區域，查看敵軍駐守、地形及戰利品。");
  $("conquestRebuild").disabled=state.reserve>=12||state.supply<150||state.victory||state.defeated;
  $("conquestRebuild").textContent=t("REBUILD A SQUAD · 150 SUPPLY","重建一支小隊 · 150 補給");
+ $("conquestEndTurn").disabled=state.victory||state.defeated;
 }
 function selectSector(id){
  const s=sector(id);if(!s||!accessible(s))return;
@@ -91,7 +92,7 @@ function enemyCounterattack(){
  if(neighbours("hq").filter(id=>owner(id)==="enemy").length>=2){setOwner("hq","enemy");state.defeated=true;addLog(t("Enemy forces break through to Ironhold HQ.","敵軍突破防線並攻陷鐵堡總部。"));}
 }
 function advanceTurn(){
- state.turn++;state.supply+=income();
+ state.turn++;state.supply+=Math.max(40,income());
  if(state.turn%3===0)enemyCounterattack();
  if(owner("hq")!=="player")state.defeated=true;
  persist();render();
@@ -122,12 +123,13 @@ window.IRON_LINE_CONQUEST={onBattleEnd};
 $("openConquest").addEventListener("click",()=>{normalize();render();$("mainMenu").style.display="none";$("conquestScreen").style.display="block";});
 $("conquestBack").addEventListener("click",()=>{ $("conquestScreen").style.display="none";$("mainMenu").style.display="block";});
 $("conquestRebuild").addEventListener("click",()=>{if(state.reserve>=12||state.supply<150)return;state.supply-=150;state.reserve++;addLog(t("One squad rebuilt from the reserve pool.","已從預備隊重建一支小隊。"));persist();render()});
+$("conquestEndTurn").addEventListener("click",()=>{if(state.victory||state.defeated)return;addLog(t("Command passes the initiative. Supply lines resupply the force.","指揮部結束本回合，補給線開始補充物資。"));advanceTurn()});
 $("conquestNew").addEventListener("click",()=>{if(!confirm(t("Start a new Conquest campaign? Current sector progress will be lost.","開始新征服戰役？目前區域進度將會清除。")))return;state=fresh();normalize();persist();render()});
 $("conquestFactionPlayer").innerHTML=FACTIONS.map(f=>'<option value="'+f[0]+'">'+(FactionFlag[f[0]]||"")+' '+f[1]+'</option>').join("");
 $("conquestFactionEnemy").innerHTML=FACTIONS.map(f=>'<option value="'+f[0]+'">'+(FactionFlag[f[0]]||"")+' '+f[1]+'</option>').join("");
 $("conquestFactionPlayer").value=state.player;$("conquestFactionEnemy").value=state.enemy;
 $("conquestFactionPlayer").addEventListener("change",e=>{state.player=e.target.value;persist();render()});
 $("conquestFactionEnemy").addEventListener("change",e=>{state.enemy=e.target.value;persist();render()});
-$("again").addEventListener("click",()=>{if(window.__IRON_LINE_CONQUEST_RETURN){window.__IRON_LINE_CONQUEST_RETURN=false;setTimeout(()=>{ $("end").style.display="none";$("conquestScreen").style.display="block";render();},0)}});
+$("again").addEventListener("click",()=>{if(window.__IRON_LINE_CONQUEST_RETURN){window.__IRON_LINE_CONQUEST_RETURN=false;setTimeout(()=>{$("end").style.display="none";$("mainMenu").style.display="none";$("conquestScreen").style.display="block";render();},0)}});
 render();
 })();

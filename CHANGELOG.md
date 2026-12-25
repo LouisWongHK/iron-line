@@ -1,3 +1,28 @@
+## v0.16.2 — Conquest Reliability & AI Team Economy
+- Guardian AI now spends from a separate reserve that replenishes independently; it cannot drain the player's supply pool.
+- Squad health bars use each member's actual maximum HP, and Guardian squads use a distinct blue health bar.
+- Added an explicit Conquest end-turn action and a minimum HQ logistics resupply each turn to prevent supply deadlocks.
+- Fixed the Conquest Again flow so the results screen and main menu do not remain visible with the campaign map.
+- Conquest exits now require confirmation and explain that committed supply and the assault squad are lost.
+- Removed the duplicate generic battle coin award from Conquest victories; sector coin rewards remain.
+- Corrected the Conquest battle HUD label and expanded the strategic map to the full desktop width.
+- Reduced Armory title, flag-row and navigation height on mobile landscape displays.
+
+## v0.16.0 — Tactical Warfare & Intelligent AI
+
+## v0.16.1 — 2v2 AI & fieldwork fixes
+- AI commander squads are now explicitly owned by Guardian, Aggressor or Flanker and cannot be selected or ordered by the player.
+- Separated the new commander logic from the legacy enemy bot so AI orders are not continuously overwritten.
+- Improved support positioning, lane selection, specialist selection, cover use and contact responses.
+- Trenches are permanent defensive terrain and ignore ordinary fieldwork blast damage; other constructed cover remains destructible.
+
+- Restores the merged v0.15.0 Conquest interface and module while retaining the later Armory additions from main.
+- Replaces Local Versus with 2 vs 2: one player and an AI teammate against two independent AI commanders.
+- Adds commander personalities, lane assessment, threat-responsive reinforcement and autonomous squad orders; AI teammate squads cannot be directly selected or commanded by the player.
+- Adds destructible walls, ruins, sandbags, logs and anti-vehicle obstacles. Trenches withstand ordinary blast damage and may show surface wear without being removed. Persistent rubble/crater damage, artillery impact feedback and vehicle damage smoke.
+- Adds finite specialist ammunition and mission-cycle wounded recovery.
+- Adds mission-specific campaign terrain profiles and tactical suppression reactions.
+
 ## v0.13.0 — Individual infantry combat doctrine and national equipment
 - Rebuilt standard, assault and special-forces infantry loadouts across all eight factions, with nation-specific rifles and different LMG, grenade-launcher, RPG / anti-armour and medic roles.
 - Added distinct individual weapon profiles for UAR-15, HK416, M27 and national service rifles. Every soldier's damage continues to derive from that soldier's own weapon profile rather than a squad-wide attack statistic.

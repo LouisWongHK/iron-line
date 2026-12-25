@@ -1,0 +1,26 @@
+name: IRON LINE smoke tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          set -e
+          for file in src/*.js; do
+            node --check "$file"
+          done
+      - name: Run regression smoke tests
+        run: node tests/smoke.mjs

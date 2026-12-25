@@ -121,8 +121,9 @@
   function finishBoundPhase(u) {
     const state=u.teamAI,team=state.movingTeam,group=membersOf(u,team);
     group.forEach(m=>{
-      const c=state.targetCover;
-      setMemberGoal(m,m.x,m.y,c||nearestCover(m.x,u.lane,direction(u),"near"),false);
+      const c=state.targetCover||nearestCover(m.x,u.lane,direction(u),"near");
+      const settled=c&&Math.abs(m.x-coverPosition(c,direction(u)))<3.2;
+      setMemberGoal(m,m.x,m.y,settled?c:null,false);
     });
     if(state.targetCover) (u.aiUsedCovers||(u.aiUsedCovers=[])).push(state.targetCover.id);
     const next=team==="alpha"?"bravo":"alpha";
@@ -146,7 +147,11 @@
   }
   function finishRetreatPhase(u) {
     const state=u.teamAI,team=state.movingTeam,group=membersOf(u,team);
-    group.forEach(m=>setMemberGoal(m,m.x,m.y,state.targetCover||nearestCover(m.x,u.lane,direction(u),"near"),false));
+    group.forEach(m=>{
+      const c=state.targetCover||nearestCover(m.x,u.lane,direction(u),"near");
+      const settled=c&&Math.abs(m.x-coverPosition(c,direction(u)))<3.2;
+      setMemberGoal(m,m.x,m.y,settled?c:null,false);
+    });
     if(state.targetCover)(u.retreatUsedCovers||(u.retreatUsedCovers=[])).push(state.targetCover.id);
     const next=team==="alpha"?"bravo":"alpha";
     if(!membersOf(u,next).length){setMode(u,"hold");toast("TACTICAL WITHDRAWAL COMPLETE",1300);return}

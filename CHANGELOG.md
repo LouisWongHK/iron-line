@@ -1,3 +1,12 @@
+## v0.12.1 — National Infantry, Reconnaissance & Special Forces
+- Added three new infantry tiers for all eight nations: assault infantry, reconnaissance infantry and special forces, alongside the existing standard infantry.
+- Added 24 nation-specific formations with distinct national names, squad sizes and weapon combinations.
+- Added role-specific deployment costs and cooldowns. Recon formations have extended spotting range and reduced detection; special forces have strong spotting and concealment at a premium cost.
+- Expanded default custom-battle loadouts to include the new infantry tiers. Existing saves automatically receive access to the new unit categories.
+- Added a dedicated AT4 weapon profile for the American/Ukrainian light anti-armour loadouts.
+- New formations integrate with the existing campaign, deployment, supply, fog-of-war and squad AI systems.
+
+Validation: JavaScript syntax checked. Existing weapon profiles and the new AT4 profile should be checked against runtime weapon registry; browser deployment, AI selection, visual labels and combat balance require playtesting.
 ## v0.12.0 — Fog of war, reconnaissance and rear-area national facilities
 - Replaced engineer-built national facilities with a player/AI rear-area construction action. Select the national facility card, click a valid position in your own rear area, and pay the displayed supply cost. Facility limits and escalating costs remain faction-specific.
 - AI opponents now build their national facility from their rear reserve without requiring an engineer squad.

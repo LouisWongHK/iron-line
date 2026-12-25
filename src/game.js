@@ -1409,7 +1409,7 @@ function updateNationalStructures(dt){
      for(let i=0;i<5;i++)G.bombs.push({x:x+(R()-.5)*9,y:y+(R()-.5)*4,t:2+i*.25,r:3.4,d:92,p:st.p,supportSound:"artillery",supportLead:i===0});
      toast("ROCKET BATTERY FIRING",1100);
     }
-    st.timer=d.interval;
+    st.timer=NATIONAL_DOCTRINE[P.key]?.interval||38;
    }
   }
  }

@@ -314,3 +314,38 @@ button{min-height:38px}
 @keyframes radioLine{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:620px){.opening{gap:10px;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}.openingMap{max-width:100%}.openingLines{min-height:80px}.openingSkip{width:min(260px,100%)}.fieldGuide{width:calc(100vw - 16px);right:8px;left:8px;padding:10px 12px}.fieldGuide h3{font-size:17px}.fieldGuide p{font-size:11px;line-height:1.4}.tutGlow{z-index:41!important}}
 @media(max-width:390px){.opening>strong{font-size:14px}.openingLines{font-size:12px}.openingMap{max-height:31vh}.openingMap svg{max-height:31vh}}
+
+/* Squad tactics v1 — compact soldier-by-soldier command panel */
+#squadTactics{position:fixed;z-index:24;right:7px;top:160px;width:min(390px,calc(100vw - 14px));max-height:43vh;overflow:auto;padding:8px;background:#111710f2;border:1px solid #8b8058;color:#e9e4d2;box-shadow:0 8px 24px #0009;font:11px/1.35 system-ui,sans-serif}
+#squadTactics[hidden]{display:none}
+#squadTactics header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 2px 7px;border-bottom:1px solid #77704a}
+#squadTactics header strong{letter-spacing:.12em;font-size:11px}
+#squadTactics header span{color:#c7bd93;font-size:9px}
+.squadMembers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px 0}
+.squadMember{min-width:0;padding:5px;background:#252b20;border:1px solid #4a4b37}
+.squadMemberTop{display:flex;justify-content:space-between;gap:3px;align-items:center}
+.squadMemberTop b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.squadMemberTop span{white-space:nowrap;color:#d5cda9;font-size:9px}
+.soldierHp{height:4px;margin:4px 0;background:#080a08}
+.soldierHp i{display:block;height:100%}
+.soldierHp i.healthy{background:#9acb70}
+.soldierHp i.wounded{background:#e0b34d}
+.soldierHp i.critical{background:#d45b48}
+.squadMember small{display:block;color:#c7c0a7;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.squadControlGroup{display:grid;gap:4px;padding-top:5px;border-top:1px solid #625b40}
+.squadControlGroup>small{color:#b8ad83;font-weight:800;letter-spacing:.12em;font-size:9px}
+.squadControlRow{display:flex;gap:4px}
+.squadControlRow button{flex:1;min-width:0;min-height:30px;padding:4px 3px;background:#30382a;border:1px solid #60664b;color:#eee9d7;font-size:9px;font-weight:800}
+.squadControlRow button.active{border-color:#f0ce68;color:#ffdf7b;box-shadow:inset 0 0 0 1px #f0ce68}
+@media(max-width:620px){
+ #squadTactics{top:calc(190px + env(safe-area-inset-top));right:5px;width:min(340px,calc(100vw - 10px));max-height:34vh;padding:6px}
+ .squadMembers{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px 0}
+ .squadMember{padding:4px}
+ .squadControlRow button{min-height:32px;font-size:9px}
+}
+
+/* v1.1 soldier magazine and reload controls */
+.soldierAmmo{display:block;margin-top:3px;color:#d8c99a;font-size:8px;line-height:1.3;white-space:normal}
+.squadMember>button{width:100%;min-height:22px;margin-top:4px;padding:2px 4px;background:#343d2c;border:1px solid #77704a;color:#f0e6c9;font-size:8px;font-weight:800;letter-spacing:.08em}
+.squadMember>button:disabled{opacity:.45;cursor:default}
+.squadMember>button:not(:disabled):active{background:#596344}

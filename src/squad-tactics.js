@@ -115,10 +115,7 @@
     const title = document.createElement("strong");
     title.textContent = "SQUAD STATUS";
     const strength = document.createElement("span");
-    const alphaCount=u.m.filter(m=>m.fireteam==="alpha").length;
-    const bravoCount=u.m.filter(m=>m.fireteam==="bravo").length;
-    const hqCount=u.m.filter(m=>m.fireteam==="hq").length;
-    strength.textContent = u.rescueTask ? L("RESCUE IN PROGRESS","救援行動中") : u.m.length+" / "+roster+" · A "+alphaCount+(hqCount?" / HQ "+hqCount:"")+" / B "+bravoCount;
+    strength.textContent = u.rescueTask ? L("RESCUE IN PROGRESS","救援行動中") : u.m.length+" / "+roster+" PERSONNEL";
     header.append(title,strength); card.appendChild(header);
 
     const men = document.createElement("div");
@@ -135,7 +132,7 @@
       fill.className=m.hp/m.max>.6?"healthy":m.hp/m.max>.3?"wounded":"critical";
       bar.appendChild(fill);
       const team = document.createElement("small"); team.className="squadMemberTeam";
-      team.textContent = (m.team==="hq"?L("SQUAD HQ","班部"):m.team==="alpha"?"ALPHA":"BRAVO")+(m.team==="hq"?"":" TEAM")+(m.fireteamLeader?" · TL":"")+(m.traits.experience>=2?" · VETERAN":"");
+      team.textContent = (m.traits.experience>=2?"VETERAN":"INFANTRY");
       const detail = document.createElement("small");
       detail.textContent = m.pin>=55 ? "PINNED · "+m.pose.toUpperCase()
         : m.reload>0 ? "RELOADING · "+m.pose.toUpperCase()
@@ -155,12 +152,7 @@
     const fireRow = document.createElement("div"); fireRow.className="squadControlRow";
     [["free","FIRE AT WILL"],["hold","HOLD FIRE"]]
       .forEach(([key,label])=>makeButton(fireRow,label,u.fire===key,()=>{u.fire=key}));
-    const teamLabel = document.createElement("small"); teamLabel.textContent=L("FIRE TEAM ORDERS","火力小組命令");
-    const teamRow = document.createElement("div"); teamRow.className="squadControlRow";
-    const mode=u.teamAI?.mode||"hold";
-    [["bound",L("AUTO BOUND","交替掩護")],["hold",L("HOLD POSITION","原地堅守")],["retreat",L("TACTICAL WITHDRAW","分組撤退")]]
-      .forEach(([key,label])=>makeButton(teamRow,label,mode===key,()=>window.IRON_LINE_SQUAD_AI?.setMode(u,key)));
-    controls.append(postureLabel,postureRow,fireLabel,fireRow,teamLabel,teamRow);
+    controls.append(postureLabel,postureRow,fireLabel,fireRow);
     card.appendChild(controls);
   }
 

@@ -19,32 +19,32 @@ Object.assign(WP,{
  stugna:{...WP.atgm,r:82,h:215,a:.86,cd:11},kornet:{...WP.atgm,r:88,h:235,a:.88,cd:10.5},
  javelin:{...WP.atgm,r:84,h:225,a:.9,cd:11.5},hj12:{...WP.atgm,r:80,h:220,a:.86,cd:11.5},
  spike:{...WP.atgm,r:92,h:245,a:.91,cd:12},dehlavieh:{...WP.atgm,r:86,h:230,a:.87,cd:11},
- m240:{...WP.lmg,r:52,s:12,a:.44,cd:1.15,n:9,sup:22},qjy201:{...WP.lmg,r:49,s:11,a:.42,cd:1.1,n:9,sup:20}
+ m240:{...WP.lmg,r:52,s:12,a:.44,cd:1.15,n:9,sup:22},m249:{...WP.lmg,r:48,s:10,a:.43,cd:1.08,n:9,sup:20},pkp:{...WP.pkm,r:55,s:12,a:.43,cd:1.12,n:11,sup:24},negev:{...WP.lmg,r:50,s:11,a:.45,cd:1.05,n:9,sup:21},t75:{...WP.lmg,r:47,s:10,a:.42,cd:1.08,n:8,sup:18},qjy201:{...WP.lmg,r:49,s:11,a:.42,cd:1.1,n:9,sup:20}
 });
 // member = [weapon stats, sprite weapon, label]
 const M=(w,s,n)=>({w,s,n});
 const SIDES={
 ua:{name:"Ukraine",unitPriceScale:1,supplyScale:1,eng:["Sapper section",[M("rifle","ak","Sapper (leader)"),M("rifle","m4","Sapper"),M("rifle","ak","Sapper"),M("rifle","m4","Sapper")]],short:"UKRAINE",tag:"#54a8ff",fire:["155 mm artillery","HIMARS strike"],veh:{ifv:["bradley","M2 Bradley","auto"],tank:["leo","Leopard 2A6","cannon"]},
  rifle:["Infantry squad",[M("ak74m","ak","AK-74 (leader)"),M("lmg","rpk","RPK-74"),M("pkm","pkm","PKM"),M("rpg","rpg","RPG-7"),M("gl","gp","AK + GP-25"),M("rifle","m4","M4 carbine"),M("rifle","ak","AK-74 rifleman"),M("rifle","m4","M4 carbine rifleman"),M("gl","gp","Grenadier / GP-25"),M("rifle","ak","Rifleman / assistant")]],
- mg:["Heavy gun team",[M("m2","m2","Browning M2"),M("rifle","ak","AK-74"),M("rifle","m4","M4 carbine")]],
+ mg:["Heavy gun team",[M("m240","m2","M240 machine gun"),M("rifle","ak","AK-74"),M("rifle","m4","M4 carbine")]],
  rpg:["RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","m4","Assistant / security"),M("rifle","m4","Assistant / security")]],
  atgm:["ATGM team",[M("stugna","javelin","Stugna-P guided missile"),M("rifle","m4","Assistant / security"),M("rifle","m4","Assistant / security")]],
  drone:["FPV crew",[M("fpv","remote","FPV pilot"),M("rifle","ak","AK-74"),M("rifle","m4","M4 carbine")]],babayaga:["Baba Yaga heavy bomber team",[M("heavyDrone","remote","Heavy UAV pilot"),M("rifle","ak","Security / payload operator"),M("rifle","m4","Security / payload operator")]],hkvol:["Hong Kong volunteer reconnaissance team · fictional",[M("dmr","dmr","Volunteer observer / marksman"),M("rifle","m4","Reconnaissance partner")]],sniper:["Sniper pair",[M("dmr","dmr","Sniper rifle"),M("rifle","m4","Spotter M4")]]},
 ru:{name:"Russia",unitPriceScale:.94,supplyScale:.92,eng:["Sapper section",[M("rifle","ak","Sapper (leader)"),M("rifle","ak","Sapper"),M("rifle","ak","Sapper"),M("rifle","ak","Sapper")]],short:"RUSSIA",tag:"#ff6b52",fire:["152 mm artillery","FAB glide bomb"],veh:{ifv:["bmp","BMP-3","gun100"],tank:["t90","T-90M","cannon"],tos:["tos","TOS-1A Solntsepyok","tos"]},
  rifle:["Motor rifle squad",[M("ak12","ak","AK-12 (leader)"),M("lmg","rpk","RPK-74"),M("pkm","pkm","PKM"),M("rpg","rpg","RPG-7V"),M("gl","gp","AK + GP-25"),M("rifle","ak","AK-74M"),M("rifle","ak","Motor rifleman")]],
- mg:["PKM team",[M("pkm","pkm","PKM"),M("pkm","pkm","PKM"),M("rifle","ak","AK-74M")]],
+ mg:["PKP team",[M("pkp","pkm","PKP machine gun"),M("pkm","pkm","PKM"),M("rifle","ak","AK-74M")]],
  rpg:["RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","ak","Assistant / security"),M("rifle","ak","Assistant / security")]],
  atgm:["ATGM team",[M("kornet","kornet","Kornet guided missile"),M("rifle","ak","Assistant / security"),M("rifle","ak","Assistant / security")]],
  drone:["FPV crew",[M("fpv","remote","FPV pilot"),M("rifle","ak","AK-74M"),M("rifle","ak","AK-12")]],sniper:["Marksman pair",[M("dmr","dmr","SVD"),M("rifle","ak","AK-74M")]]},
 tw:{name:"Taiwan (ROC)",unitPriceScale:1.05,supplyScale:1,eng:["Engineer section",[M("rifle","t91","Sapper (leader)"),M("rifle","t91","Sapper"),M("rifle","t91","Sapper"),M("rifle","t91","Sapper")]],short:"TAIWAN",tag:"#4fd2f0",fire:["155 mm artillery","HIMARS strike"],veh:{ifv:["cm34","CM-34 Clouded Leopard","auto"],tank:["abrams","M1A2T Abrams","cannon"]},
  rifle:["Infantry squad",[M("t91","t91","T91 (leader)"),M("lmg","lmg","T75 SAW"),M("lmg","lmg","T75 SAW"),M("rpg","at4","Kestrel rocket"),M("gl","t85","T91 + T85"),M("rifle","t91","T91"),M("rifle","t91","T91 rifleman"),M("rifle","t91","T91 rifleman"),M("rifle","t91","T91 grenadier / assistant")]],
- mg:["T74 gun team",[M("pkm","pkm","T74 GPMG"),M("pkm","pkm","T74 GPMG"),M("rifle","t91","T91")]],
+ mg:["T75 gun team",[M("t75","lmg","T75 squad automatic weapon"),M("pkm","pkm","T74 GPMG"),M("rifle","t91","T91")]],
  rpg:["RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","t91","Assistant / security"),M("rifle","t91","Assistant / security")]],
  atgm:["ATGM team",[M("javelin","javelin","Guided anti-armour system"),M("rifle","t91","Assistant / security"),M("rifle","t91","Assistant / security")]],
  drone:["Drone crew",[M("fpv","remote","FPV pilot"),M("rifle","t91","T91"),M("rifle","t91","T91")]],sniper:["Sniper pair",[M("dmr","dmr","Sniper rifle"),M("rifle","t91","Spotter T91")]]},
 cn:{name:"China (PLA)",unitPriceScale:.86,supplyScale:.84,eng:["Engineer section",[M("rifle","qbz","Sapper (leader)"),M("rifle","qbz","Sapper"),M("rifle","qbz","Sapper"),M("rifle","qbz","Sapper")]],short:"CHINA",tag:"#ff6b52",fire:["Naval gunfire","PHL-16 rockets"],veh:{ifv:["zbd","ZBD-05 amphibious IFV","auto"],tank:["ztd","ZTD-05 assault gun","gun100"]},
  rifle:["Amphibious squad",[M("qbz191","qbz","QBZ-191 (leader)"),M("lmg","lmg","QJB-201"),M("lmg","lmg","QJB-201"),M("rpg","at4","PF-89 rocket"),M("dmr","dmr","QBU-191"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191 rifleman"),M("gl","gp","Grenadier / QBZ-191")]],
- mg:["QJY-201 team",[M("pkm","pkm","QJY-201"),M("pkm","pkm","QJY-201"),M("rifle","qbz","QBZ-191")]],
+ mg:["QJY-201 team",[M("qjy201","pkm","QJY-201"),M("qjy201","pkm","QJY-201"),M("rifle","qbz","QBZ-191")]],
  rpg:["RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","qbz","Assistant / security"),M("rifle","qbz","Assistant / security")]],
  atgm:["ATGM team",[M("hj12","hj","HJ-12 guided system"),M("rifle","qbz","Assistant / security"),M("rifle","qbz","Assistant / security")]],
  drone:["Drone crew",[M("fpv","remote","FPV pilot"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191")]],sniper:["Sniper pair",[M("dmr","dmr","QBU-202"),M("rifle","qbz","QBZ-191")]]},
@@ -52,7 +52,7 @@ cn:{name:"China (PLA)",unitPriceScale:.86,supplyScale:.84,eng:["Engineer section
 il:{name:"Israel",short:"IDF",tag:"#78b9d6",fire:["Mortar support","Air-support call"],unitPriceScale:1.16,supplyScale:1.12,veh:{ifv:["namer","Namer armoured personnel carrier","auto"],tank:["merkava","Merkava Mk.4 main battle tank","cannon"]},
  eng:["Combat engineering section",[M("rifle","m4","Engineer (leader)"),M("rifle","m4","Engineer"),M("rifle","m4","Engineer"),M("rifle","m4","Engineer")]],
  rifle:["Infantry section",[M("tavor","tavor","Tavor rifle (leader)"),M("lmg","lmg","Squad automatic weapon"),M("rifle","m4","Rifleman"),M("rifle","m4","Rifleman"),M("rifle","m4","Rifleman"),M("rifle","m4","Rifleman"),M("rpg","rpg","Support operator"),M("rifle","m4","Rifleman")]],
- mg:["Support weapon team",[M("m2","m2","Heavy machine gun"),M("rifle","m4","Assistant"),M("rifle","m4","Security")]],rpg:["Anti-armour team",[M("rpg","rpg","Launcher operator"),M("rifle","m4","Assistant"),M("rifle","m4","Security")]],atgm:["Guided support team",[M("spike","spike","SPIKE guided system operator"),M("rifle","m4","Assistant"),M("rifle","m4","Security")]],drone:["Reconnaissance drone team",[M("fpv","remote","Remote operator"),M("rifle","m4","Security")]],sniper:["Reconnaissance pair",[M("dmr","dmr","Marksman"),M("rifle","m4","Observer")]]},
+ mg:["Negev support team",[M("negev","lmg","Negev light machine gun"),M("rifle","m4","Assistant"),M("rifle","m4","Security")]],rpg:["Anti-armour team",[M("rpg","rpg","Launcher operator"),M("rifle","m4","Assistant"),M("rifle","m4","Security")]],atgm:["Guided support team",[M("spike","spike","SPIKE guided system operator"),M("rifle","m4","Assistant"),M("rifle","m4","Security")]],drone:["Reconnaissance drone team",[M("fpv","remote","Remote operator"),M("rifle","m4","Security")]],sniper:["Reconnaissance pair",[M("dmr","dmr","Marksman"),M("rifle","m4","Observer")]]},
 ps:{name:"Palestinian Forces",short:"PALESTINIAN",tag:"#7eaa70",fire:["Limited mortar support"],unitPriceScale:.72,supplyScale:.68,veh:{},
  eng:["Field support team",[M("rifle","ak","Team lead"),M("rifle","ak","Field support"),M("rifle","ak","Field support")]],
  rifle:["Light infantry group",[M("akpattern","ak","Group lead"),M("lmg","rpk","Automatic rifle"),M("rifle","ak","Rifleman"),M("rifle","ak","Rifleman"),M("rpg","rpg","Support operator")]],
@@ -64,7 +64,7 @@ ir:{name:"Iran",short:"IRAN",tag:"#65ad77",fire:["Rocket-support call","Drone-su
 us:{name:"United States",short:"US ARMY",tag:"#70a7df",fire:["Artillery support","Joint air-support call"],unitPriceScale:1.12,supplyScale:1.15,veh:{ifv:["bradley","M2 Bradley","auto"],tank:["abrams","M1 Abrams","cannon"]},
  eng:["Combat engineer squad",[M("rifle","m4","Engineer (leader)"),M("rifle","m4","Engineer"),M("rifle","m4","Engineer"),M("rifle","m4","Engineer")]],
  rifle:["Mechanised infantry squad",[M("m4a1","m4","M4A1 squad leader"),M("lmg","m2","Automatic weapon"),M("rifle","m4","Grenadier"),M("rifle","m4","Rifleman"),M("rifle","m4","Rifleman"),M("rifle","m4","Rifleman"),M("rpg","rpg","Support operator"),M("rifle","m4","Rifleman"),M("rifle","m4","Rifleman")]],
- mg:["Heavy weapons team",[M("m2","m2","Heavy machine gun"),M("rifle","m4","Assistant"),M("rifle","m4","Security")]],rpg:["Anti-armour team",[M("rpg","rpg","Launcher operator"),M("rifle","m4","Assistant"),M("rifle","m4","Security")]],atgm:["Guided anti-armour team",[M("javelin","javelin","Javelin system operator"),M("rifle","m4","Assistant"),M("rifle","m4","Security")]],drone:["Reconnaissance drone team",[M("fpv","remote","Remote operator"),M("rifle","m4","Assistant")]],sniper:["Reconnaissance pair",[M("dmr","dmr","Marksman"),M("rifle","m4","Observer")]]},
+ mg:["M249 weapons team",[M("m249","lmg","M249 squad automatic weapon"),M("rifle","m4","Assistant"),M("rifle","m4","Security")]],rpg:["Anti-armour team",[M("rpg","rpg","Launcher operator"),M("rifle","m4","Assistant"),M("rifle","m4","Security")]],atgm:["Guided anti-armour team",[M("javelin","javelin","Javelin system operator"),M("rifle","m4","Assistant"),M("rifle","m4","Security")]],drone:["Reconnaissance drone team",[M("fpv","remote","Remote operator"),M("rifle","m4","Assistant")]],sniper:["Reconnaissance pair",[M("dmr","dmr","Marksman"),M("rifle","m4","Observer")]]},
 };
 const KINDS={rifle:{cost:100,cd:5},mg:{cost:120,cd:8},eng:{cost:110,cd:10},rpg:{cost:125,cd:11},atgm:{cost:190,cd:15},at:{cost:190,cd:15},drone:{cost:180,cd:15},babayaga:{cost:260,cd:22},hkvol:{cost:160,cd:14},sniper:{cost:100,cd:11,price:300},tos:{cost:620,cd:38,price:1200,armor:1,hp:680},ifv:{cost:300,cd:20,price:500,armor:1,hp:420},tank:{cost:460,cd:30,price:900,armor:1,hp:750}};
 const KEYS=Object.keys(KINDS).filter(k=>k!=="at");

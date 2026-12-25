@@ -1,0 +1,61 @@
+{
+  "version": "1.0.0",
+  "note": "These are gameplay roster baselines, not claims that every unit in a national army uses one fixed squad size. Actual establishments vary by formation, period, mission and manning.",
+  "factions": {
+    "ua": {
+      "display": "Ukraine",
+      "gameplay_size": 10,
+      "fire_teams": {
+        "alpha": 5,
+        "bravo": 5
+      },
+      "classification": "reinforced gameplay section",
+      "historical_context": "The 10-person size is the requested IRON LINE reinforced roster. RUSI's 2025 analysis describes an optimised Ukrainian section of seven soldiers; this game model is intentionally larger and should not be read as a universal current Ukrainian establishment."
+    },
+    "ru": {
+      "display": "Russia",
+      "gameplay_size": 7,
+      "fire_teams": {
+        "alpha": 4,
+        "bravo": 3
+      },
+      "classification": "dismount infantry element",
+      "historical_context": "A seven-person dismount model is used. Published descriptions vary, often giving seven to nine personnel depending on vehicle crew and unit structure."
+    },
+    "tw": {
+      "display": "Taiwan (ROC)",
+      "gameplay_size": 9,
+      "fire_teams": {
+        "alpha": 4,
+        "bravo": 4,
+        "leader": 1
+      },
+      "classification": "documented nine-person model",
+      "historical_context": "A Taiwan Ministry of National Defense document illustrates a nine-person arrangement: two four-person teams and a squad leader. Actual units and periods may differ."
+    },
+    "cn": {
+      "display": "China (PLA)",
+      "gameplay_size": 9,
+      "fire_teams": {
+        "alpha": 5,
+        "bravo": 4
+      },
+      "classification": "configurable gameplay baseline",
+      "historical_context": "Nine is a configurable gameplay baseline only; PLA squad size and role composition vary by unit and task, and this file does not claim a universal establishment."
+    }
+  },
+  "references": [
+    {
+      "title": "RUSI — Emergent Approaches to Combined Arms Manoeuvre in Ukraine (2025)",
+      "url": "https://www.rusi.org/explore-our-research/publications/insights-papers/emergent-approaches-combined-arms-manoeuvre-ukraine"
+    },
+    {
+      "title": "U.S. Army University Press — The Russian Way of War",
+      "url": "https://www.armyupress.army.mil/portals/7/hot%20spots/documents/russia/2017-07-the-russian-way-of-war-grau-bartles.pdf"
+    },
+    {
+      "title": "Taiwan Ministry of National Defense — Operations (modern infantry squad diagram)",
+      "url": "https://www.mnd.gov.tw/File/28951"
+    }
+  ]
+}

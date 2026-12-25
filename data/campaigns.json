@@ -1,7 +1,7 @@
 {
-  "version": "0.10.0",
+  "version": "0.10.1",
   "status": "content-foundation",
-  "notes": "The game timeline is set in 2030. Historical battles from 2022–2025 are inspirations for fictional future scenarios; characters, dialogue, units and mission events are fictionalised unless explicitly identified as documented history.",
+  "notes": "The Ukraine campaign is set during the 2022–2025 Russo-Ukrainian War and uses documented battles as historical context; the player-led tactical group, individual characters, dialogue and specific mission events are fictionalised. The separate Taiwan campaign is a hypothetical 2030 scenario, not a prediction.",
   "tutorial": {
     "id": "field-school",
     "title": "FIELD SCHOOL",
@@ -101,7 +101,7 @@
     {
       "id": "kyiv-2022",
       "title": "The Road to Kyiv",
-      "period": "2030 · Alternate-history setting inspired by February–April 2022",
+      "period": "February–April 2022 · Ukraine",
       "historicalFocus": [
         "Hostomel / Antonov Airport",
         "Irpin and the north-western approaches",
@@ -132,12 +132,14 @@
           "focus": "Protect a withdrawal route, preserve experienced personnel and complete an orderly defensive repositioning.",
           "historicalNote": "Planned playable stage. A composite scenario reflecting the failed Russian drive on Kyiv and subsequent withdrawal from northern Ukraine."
         }
-      ]
+      ],
+      "setting": "Historical Russo-Ukrainian War, 2022–2025",
+      "disclaimer": "Historical battles provide the setting. The player's tactical group, named characters, dialogue and mission events are fictionalised."
     },
     {
       "id": "donbas-2022",
       "title": "The Donbas Crucible",
-      "period": "2030 · Alternate-history setting inspired by April–July 2022",
+      "period": "April–July 2022 · Ukraine",
       "historicalFocus": [
         "Sievierodonetsk",
         "Lysychansk",
@@ -162,12 +164,14 @@
           "focus": "Conduct a fighting withdrawal and keep specialist teams from being isolated.",
           "historicalNote": "Composite scenario; not a recreation of a single documented engagement."
         }
-      ]
+      ],
+      "setting": "Historical Russo-Ukrainian War, 2022–2025",
+      "disclaimer": "Historical battles provide the setting. The player's tactical group, named characters, dialogue and mission events are fictionalised."
     },
     {
       "id": "liberation-2022",
       "title": "The 2022 Counteroffensives",
-      "period": "2030 · Alternate-history setting inspired by August–November 2022",
+      "period": "August–November 2022 · Ukraine",
       "historicalFocus": [
         "Kharkiv counteroffensive",
         "Kupiansk and Izium",
@@ -192,12 +196,14 @@
           "focus": "Pressure a defensive line, protect crossing infrastructure and manage the risks of a river-bound opponent.",
           "historicalNote": "Inspired by the Kherson campaign and Russian withdrawal from the city in November 2022."
         }
-      ]
+      ],
+      "setting": "Historical Russo-Ukrainian War, 2022–2025",
+      "disclaimer": "Historical battles provide the setting. The player's tactical group, named characters, dialogue and mission events are fictionalised."
     },
     {
       "id": "attrition-2023",
       "title": "Attrition & the Southern Front",
-      "period": "2030 · Alternate-history setting inspired by January–November 2023",
+      "period": "January–November 2023 · Ukraine",
       "historicalFocus": [
         "Bakhmut",
         "The 2023 Ukrainian counteroffensive",
@@ -222,12 +228,14 @@
           "focus": "Coordinate infantry, engineers and armour against prepared positions; assess costly progress against mission objectives.",
           "historicalNote": "Composite scenario inspired by the southern counteroffensive."
         }
-      ]
+      ],
+      "setting": "Historical Russo-Ukrainian War, 2022–2025",
+      "disclaimer": "Historical battles provide the setting. The player's tactical group, named characters, dialogue and mission events are fictionalised."
     },
     {
       "id": "eastern-front-2024-25",
       "title": "The Long Eastern Front",
-      "period": "2030 · Alternate-history setting inspired by October 2023–2025",
+      "period": "2022–2025 · Ukraine",
       "historicalFocus": [
         "Avdiivka",
         "Kursk operation",
@@ -252,14 +260,16 @@
           "focus": "Defend a threatened logistics hub with layered positions, drone-era reconnaissance and costly reinforcement choices.",
           "historicalNote": "A composite 2025 eastern-front scenario drawing on fighting around Pokrovsk and Chasiv Yar; front-line details are simplified."
         }
-      ]
+      ],
+      "setting": "Historical Russo-Ukrainian War, 2022–2025",
+      "disclaimer": "Historical battles provide the setting. The player's tactical group, named characters, dialogue and mission events are fictionalised."
     }
   ],
   "taiwanCampaign": {
     "id": "taiwan-defence",
     "title": "Island Shield",
-    "period": "2030 · Hypothetical near-future scenario",
-    "disclaimer": "Entirely fictional 2030 scenario. This campaign does not imply that an invasion has occurred or predict future events. Its forces, missions and outcomes are gameplay fiction.",
+    "period": "2030 · Hypothetical Taiwan scenario",
+    "disclaimer": "Entirely hypothetical 2030 scenario. This campaign is fictional and is not a prediction of future events or a claim that a conflict has occurred.",
     "stages": [
       {
         "id": "coastal-warning",
@@ -276,7 +286,8 @@
         "title": "Island Countermove",
         "focus": "Preserve reserves, coordinate joint elements and secure a final objective without unnecessary losses."
       }
-    ]
+    ],
+    "setting": "Fictional future scenario set in 2030"
   },
   "briefingFormat": {
     "style": "military command briefing with sequential speaker cards",
@@ -359,8 +370,8 @@
     "compatibility": "Preserve existing localStorage campaign data; add defaults and migrate old three-mission saves without deleting personnel records."
   },
   "scenarioFrame": {
-    "year": 2030,
-    "description": "Both campaign theatres take place in a fictional 2030 alternate-history setting. Ukraine campaign arcs draw thematic inspiration from documented 2022–2025 battles; Taiwan campaign is entirely hypothetical and is not a prediction.",
+    "ukraine": "2022–2025 · Russo-Ukrainian War",
+    "taiwan": "2030 · Hypothetical future scenario",
     "separateProgressSaves": true
   }
 }

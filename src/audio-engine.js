@@ -86,7 +86,7 @@
   }
   function setView(x,width){view={x:Number(x)||130,width:Math.max(30,Number(width)||110)}}
   function setVolume(kind,value){if(!(kind in volumes))return;volumes[kind]=clamp(Number(value)||0,0,1);applyVolumes()}
-  function setMuted(value){muted=!!value;applyVolumes()}
+  function setMuted(value){muted=!!value;applyVolumes();window.dispatchEvent(new CustomEvent("iron-line-audio-mute",{detail:muted}))}
   function buildControls(){
     const info=document.getElementById("info");if(!info||document.getElementById("audioSettingsBtn"))return;
     const btn=document.createElement("button");btn.id="audioSettingsBtn";btn.type="button";btn.textContent="Audio";btn.setAttribute("aria-expanded","false");

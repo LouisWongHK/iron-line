@@ -15,25 +15,25 @@ const WP={rifle:{r:34,s:11,h:0,a:.52,cd:1.3,n:3,sup:5},lmg:{r:46,s:9,h:0,a:.38,c
 const M=(w,s,n)=>({w,s,n});
 const SIDES={
 ua:{name:"Ukraine",eng:["Sapper section",[M("rifle","ak","Sapper (leader)"),M("rifle","m4","Sapper"),M("rifle","ak","Sapper"),M("rifle","m4","Sapper")]],short:"UKRAINE",tag:"#54a8ff",fire:["155 mm artillery","HIMARS strike"],veh:{ifv:["bradley","M2 Bradley","auto"],tank:["leo","Leopard 2A6","cannon"]},
- rifle:["Infantry squad",[M("rifle","ak","AK-74 (leader)"),M("lmg","rpk","RPK-74"),M("pkm","pkm","PKM"),M("rpg","rpg","RPG-7"),M("gl","gp","AK + GP-25"),M("rifle","m4","M4 carbine")]],
+ rifle:["Infantry squad",[M("rifle","ak","AK-74 (leader)"),M("lmg","rpk","RPK-74"),M("pkm","pkm","PKM"),M("rpg","rpg","RPG-7"),M("gl","gp","AK + GP-25"),M("rifle","m4","M4 carbine"),M("rifle","ak","AK-74 rifleman"),M("rifle","m4","M4 carbine rifleman"),M("gl","gp","Grenadier / GP-25"),M("rifle","ak","Rifleman / assistant")]],
  mg:["Heavy gun team",[M("m2","m2","Browning M2"),M("rifle","ak","AK-74"),M("rifle","m4","M4 carbine")]],
  rpg:["RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","m4","Assistant / security"),M("rifle","m4","Assistant / security")]],
  atgm:["ATGM team",[M("atgm","javelin","Anti-tank guided missile"),M("rifle","m4","Assistant / security"),M("rifle","m4","Assistant / security")]],
  drone:["FPV crew",[M("fpv","remote","FPV pilot"),M("rifle","ak","AK-74"),M("rifle","m4","M4 carbine")]],babayaga:["Baba Yaga heavy bomber team",[M("heavyDrone","remote","Heavy UAV pilot"),M("rifle","ak","Security / payload operator"),M("rifle","m4","Security / payload operator")]],hkvol:["Hong Kong volunteer reconnaissance team · fictional",[M("dmr","dmr","Volunteer observer / marksman"),M("rifle","m4","Reconnaissance partner")]],sniper:["Sniper pair",[M("dmr","dmr","Sniper rifle"),M("rifle","m4","Spotter M4")]]},
 ru:{name:"Russia",eng:["Sapper section",[M("rifle","ak","Sapper (leader)"),M("rifle","ak","Sapper"),M("rifle","ak","Sapper"),M("rifle","ak","Sapper")]],short:"RUSSIA",tag:"#ff6b52",fire:["152 mm artillery","FAB glide bomb"],veh:{ifv:["bmp","BMP-3","gun100"],tank:["t90","T-90M","cannon"],tos:["tos","TOS-1A Solntsepyok","tos"]},
- rifle:["Motor rifle squad",[M("rifle","ak","AK-12 (leader)"),M("lmg","rpk","RPK-74"),M("pkm","pkm","PKM"),M("rpg","rpg","RPG-7V"),M("gl","gp","AK + GP-25"),M("rifle","ak","AK-74M")]],
+ rifle:["Motor rifle squad",[M("rifle","ak","AK-12 (leader)"),M("lmg","rpk","RPK-74"),M("pkm","pkm","PKM"),M("rpg","rpg","RPG-7V"),M("gl","gp","AK + GP-25"),M("rifle","ak","AK-74M"),M("rifle","ak","Motor rifleman")]],
  mg:["PKM team",[M("pkm","pkm","PKM"),M("pkm","pkm","PKM"),M("rifle","ak","AK-74M")]],
  rpg:["RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","ak","Assistant / security"),M("rifle","ak","Assistant / security")]],
  atgm:["ATGM team",[M("atgm","kornet","Anti-tank guided missile"),M("rifle","ak","Assistant / security"),M("rifle","ak","Assistant / security")]],
  drone:["FPV crew",[M("fpv","remote","FPV pilot"),M("rifle","ak","AK-74M"),M("rifle","ak","AK-12")]],sniper:["Marksman pair",[M("dmr","dmr","SVD"),M("rifle","ak","AK-74M")]]},
 tw:{name:"Taiwan (ROC)",eng:["Engineer section",[M("rifle","t91","Sapper (leader)"),M("rifle","t91","Sapper"),M("rifle","t91","Sapper"),M("rifle","t91","Sapper")]],short:"TAIWAN",tag:"#4fd2f0",fire:["155 mm artillery","HIMARS strike"],veh:{ifv:["cm34","CM-34 Clouded Leopard","auto"],tank:["abrams","M1A2T Abrams","cannon"]},
- rifle:["Infantry squad",[M("rifle","t91","T91 (leader)"),M("lmg","lmg","T75 SAW"),M("lmg","lmg","T75 SAW"),M("rpg","at4","Kestrel rocket"),M("gl","t85","T91 + T85"),M("rifle","t91","T91")]],
+ rifle:["Infantry squad",[M("rifle","t91","T91 (leader)"),M("lmg","lmg","T75 SAW"),M("lmg","lmg","T75 SAW"),M("rpg","at4","Kestrel rocket"),M("gl","t85","T91 + T85"),M("rifle","t91","T91"),M("rifle","t91","T91 rifleman"),M("rifle","t91","T91 rifleman"),M("rifle","t91","T91 grenadier / assistant")]],
  mg:["T74 gun team",[M("pkm","pkm","T74 GPMG"),M("pkm","pkm","T74 GPMG"),M("rifle","t91","T91")]],
  rpg:["RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","t91","Assistant / security"),M("rifle","t91","Assistant / security")]],
  atgm:["ATGM team",[M("atgm","javelin","Anti-tank guided missile"),M("rifle","t91","Assistant / security"),M("rifle","t91","Assistant / security")]],
  drone:["Drone crew",[M("fpv","remote","FPV pilot"),M("rifle","t91","T91"),M("rifle","t91","T91")]],sniper:["Sniper pair",[M("dmr","dmr","Sniper rifle"),M("rifle","t91","Spotter T91")]]},
 cn:{name:"China (PLA)",eng:["Engineer section",[M("rifle","qbz","Sapper (leader)"),M("rifle","qbz","Sapper"),M("rifle","qbz","Sapper"),M("rifle","qbz","Sapper")]],short:"CHINA",tag:"#ff6b52",fire:["Naval gunfire","PHL-16 rockets"],veh:{ifv:["zbd","ZBD-05 amphibious IFV","auto"],tank:["ztd","ZTD-05 assault gun","gun100"]},
- rifle:["Amphibious squad",[M("rifle","qbz","QBZ-191 (leader)"),M("lmg","lmg","QJB-201"),M("lmg","lmg","QJB-201"),M("rpg","at4","PF-89 rocket"),M("dmr","dmr","QBU-191"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191")]],
+ rifle:["Amphibious squad",[M("rifle","qbz","QBZ-191 (leader)"),M("lmg","lmg","QJB-201"),M("lmg","lmg","QJB-201"),M("rpg","at4","PF-89 rocket"),M("dmr","dmr","QBU-191"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191"),M("rifle","qbz","QBZ-191 rifleman"),M("gl","gp","Grenadier / QBZ-191")]],
  mg:["QJY-201 team",[M("pkm","pkm","QJY-201"),M("pkm","pkm","QJY-201"),M("rifle","qbz","QBZ-191")]],
  rpg:["RPG team",[M("rpg","rpg","RPG launcher"),M("rifle","qbz","Assistant / security"),M("rifle","qbz","Assistant / security")]],
  atgm:["ATGM team",[M("atgm","hj","Anti-tank guided missile"),M("rifle","qbz","Assistant / security"),M("rifle","qbz","Assistant / security")]],
@@ -127,7 +127,7 @@ function icon(fac,k,w,h){const c=mk(w*2,h*2),g=c.getContext("2d");g.scale(2,2);c
  else{const list=S[k][1],s=h/82;const two=k==="rifle"?[list[2],list[0]]:[list[1],list[0]];two.forEach((m,i)=>g.drawImage(soldierSprite(fac,m.s,i?"k":"s",false,1),w*(i?.56:.3)-60*s,h+(i?3:8)-112*s,150*s,124*s))}
  return c}
 function chips(el,list,cur,set){if(!el)return;el.innerHTML="";for(const [k,t,s] of list){const b=document.createElement("button");b.innerHTML="<b>"+t+"</b><small>"+s+"</small>";b.className=k===cur?"on":"";b.onclick=()=>{set(k);menu()};el.appendChild(b)}}
-function factionRosterSummary(key){const side=SIDES[key];if(!side)return "";const keys=["rifle","mg","eng","rpg","atgm","drone","sniper","ifv","tank"];return keys.filter(k=>hasUnit(side,k)).map(k=>unitName(side,k)).join(" · ")||uiText("No deployable units","沒有可部署部隊")}
+function factionRosterSummary(key){const side=SIDES[key];if(!side)return "";const keys=["rifle","mg","eng","rpg","atgm","drone","sniper","ifv","tank"];return keys.filter(k=>hasUnit(side,k)).map(k=>unitName(side,k)+" ("+(KINDS[k].armor?1+" vehicle":side[k][1].length+" personnel")+")").join(" · ")||uiText("No deployable units","沒有可部署部隊")}
 function factionChips(el,cur,set){
  if(!el)return;el.innerHTML="";
  for(const [key,side] of Object.entries(SIDES)){
@@ -309,9 +309,9 @@ function start(){const mode=pick.mode,me=0;
  const tx=G.covers.filter(c=>c.type==="trench");[0,1].forEach(p=>{if(mode==="defend"&&p!==me)return;const c=tx.find(c=>c.lane===1&&(p?c.x>LEN/2:c.x<LEN/2)),startX=c?c.x:(p?LEN-22:22),u=spawn(p,"rifle",1,true,startX);if(c)dig(u,c);u.m.forEach(m=>{const q=slot(u,m,u.m.indexOf(m));m.x=q.x;m.y=q.y})});
  toast(mode==="defend"?"ENDLESS DEFENCE · WAVE 0":"FIGHT!");try{ac=ac||new AudioContext();ac.resume();window.IRON_LINE_AUDIO?.init()}catch(e){}}
 function deck(p,el){el.innerHTML="";const P=G.P[p],list=[];
- (G.camp?G.M.units.concat(G.bmd?["ifv"]:[]):KEYS).forEach(k=>{if(!hasUnit(P.D,normalizeUnitKey(k)))return;const key=normalizeUnitKey(k);list.push({k:key,name:unitDisplayName(P.D,key),cost:G.camp&&key==="ifv"?0:Math.round(KINDS[key].cost*(P.costScale||1))})});
+ (G.camp?G.M.units.concat(G.bmd?["ifv"]:[]):KEYS).forEach(k=>{if(!hasUnit(P.D,normalizeUnitKey(k)))return;const key=normalizeUnitKey(k);list.push({k:key,name:unitDisplayName(P.D,key),size:KINDS[key].armor?"1 vehicle":P.D[key][1].length+" personnel",cost:G.camp&&key==="ifv"?0:Math.round(KINDS[key].cost*(P.costScale||1))})});
  P.D.fire.forEach((n,i)=>(!G.camp||G.M.fires.includes(i))&&list.push({k:"fire"+i,name:n,cost:i?350:220}));
- for(const c of list){const b=document.createElement("button");b.className="card";b.title=c.name;b.appendChild(icon(G.camp&&c.k==="ifv"?"ru":P.key,c.k,80,46));b.insertAdjacentHTML("beforeend","<span>"+c.name+"</span><em>"+c.cost+"</em><u></u>");
+ for(const c of list){const b=document.createElement("button");b.className="card";b.title=c.name+(c.size?" · "+c.size:"");b.appendChild(icon(G.camp&&c.k==="ifv"?"ru":P.key,c.k,80,46));b.insertAdjacentHTML("beforeend","<span>"+c.name+(c.size?" · "+c.size:"")+"</span><em>"+c.cost+"</em><u></u>");
   b.onclick=()=>{G.armed[p]=G.armed[p]===c.k?null:c.k;if(G.armed[p])toast(c.k[0]==="f"?"TAP THE TARGET":"TAP A LANE",900)};el.appendChild(b);c.el=b}
  decks[p]=list}
 function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)return null;const K=KINDS[k];if(!K)return null;if(!free){const unitCost=Math.round(K.cost*(P.costScale||1));if(P.sup<unitCost||P.cd[k]>0)return null;P.sup-=unitCost;P.cd[k]=K.cd}

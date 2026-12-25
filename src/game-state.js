@@ -58,6 +58,21 @@ function renderMapChoices(){
  }
  if(!entries.length){root.textContent=uiText("No maps in this category yet.","此類別暫時沒有地圖。")}
 }
+function renderSelectedMapPreview(){
+ const map=MAP_PRESETS[pick.map],canvas=$("selectedMapPreview");if(!map||!canvas)return;
+ const theme=mapThemeFor(pick.map),palette={airfield:"#34413d",urban:"#34383d",industrial:"#454139",rural:"#414638",coastal:"#344b4c",desert:"#695337"},c=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
+ c.clearRect(0,0,w,h);c.fillStyle=palette[theme]||"#414638";c.fillRect(0,0,w,h);
+ const seed=[...pick.map].reduce((n,ch)=>n+ch.charCodeAt(0),0);
+ for(let i=0;i<85;i++){const x=(i*97+seed*13)%w,y=(i*53+seed*7)%h,r=8+(i%6)*5;c.fillStyle=i%3===0?"#d1c18a12":"#10170f20";c.beginPath();c.ellipse(x,y,r*1.7,r,((i%7)-3)*.12,0,Math.PI*2);c.fill()}
+ c.strokeStyle="#d9d0a022";c.lineWidth=1;for(let x=0;x<w;x+=36){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=0;y<h;y+=34){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
+ for(let l=0;l<3;l++){const y=55+l*112;c.fillStyle="#20261e";c.fillRect(0,y-17,w,34);c.fillStyle="#b5a36c";c.fillRect(0,y-3,w,6);c.fillStyle="#d7c58b22";c.fillRect(0,y-17,w,2)}
+ for(const [type,x,lanes] of map.rows){for(const lane of lanes){const y=55+(+lane)*112,px=x/260*w;c.fillStyle=type==="trench"?"#b9a56a":type==="teeth"?"#c5c2ad":type==="ruin"||type==="wall"?"#858477":type==="crater"?"#292a24":"#8b805a";c.fillRect(px-10,y-10,20,20);c.strokeStyle="#161b14";c.strokeRect(px-10,y-10,20,20)}}
+ c.fillStyle="#c5a85a";for(const x of map.wires){const px=x/260*w;c.fillRect(px-2,10,4,h-20)}
+ c.fillStyle="#76a9df";c.fillRect(22,18,8,8);c.fillStyle="#f1dfad";c.font="bold 15px system-ui";c.fillText("BLUE DEPLOYMENT",38,27);
+ c.fillStyle="#d66d5c";c.fillRect(w-168,h-31,8,8);c.fillStyle="#f1dfad";c.fillText("RED DEPLOYMENT",w-153,h-22);
+ const name=$("selectedMapName"),details=$("selectedMapDetails"),theatre=$("selectedMapTheatre"),type=$("selectedMapType"),tag=$("mapPreviewTheme");
+ if(name)name.textContent=map.name;if(details)details.textContent=map.sub+" · Select this map to set the battlefield for the match.";if(theatre)theatre.textContent=THEATRES[pick.theatre]?.name||pick.theatre.toUpperCase();if(type)type.textContent=theme.toUpperCase();if(tag)tag.textContent=theme.toUpperCase()+" · TERRAIN OVERVIEW";
+}
 function renderLoadoutChoices(){const root=$("mLoadout");if(!root)return;const side=SIDES[pick.player],owned=new Set(save.own),loadout=loadoutFor(pick.player);root.innerHTML="";const items=KEYS.filter(k=>hasUnit(side,k)&&owned.has(k)).map(k=>({k,name:unitDisplayName(side,k)}));side.fire.forEach((name,i)=>items.push({k:"fire"+i,name}));for(const item of items){const b=document.createElement("button");b.className="loadoutChoice"+(loadout.includes(item.k)?" on":"");const art=document.createElement("canvas");art.width=72;art.height=46;art.getContext("2d").drawImage(icon(pick.player,item.k,72,46),0,0);const copy=document.createElement("span");copy.innerHTML='<b>'+item.name+'</b><small>'+item.k.toUpperCase()+'</small>';b.append(art,copy);b.onclick=()=>{const a=loadoutFor(pick.player);if(a.includes(item.k))setLoadoutFor(pick.player,a.filter(x=>x!==item.k));else if(a.length<10)setLoadoutFor(pick.player,a.concat(item.k));else toast("LOADOUT LIMIT · 10 SLOTS",1400);menu()};root.appendChild(b)}const info=$("mLoadoutInfo");if(info)info.textContent="SELECTED "+loadout.length+" / 10 · "+save.coins+" DEMO COINS"}
 function menu(){
  chips($("mTheatre"),Object.entries(THEATRES).map(([k,v])=>[k,v.name,v.sub]),pick.theatre,k=>pick.theatre=k);renderMapChoices();
@@ -66,5 +81,5 @@ function menu(){
  chips($("mMode"),Object.entries(MODES).map(([k,v])=>[k,v[0],v[1]]),pick.mode,k=>pick.mode=k);
  chips($("mAI"),Object.entries(AI_LEVELS).map(([k,v])=>[+k,v.name,v.desc]),pick.ai,k=>pick.ai=k);$("mAI").style.opacity=pick.mode==="pvp"?".35":"1";$("mAI").style.pointerEvents=pick.mode==="pvp"?"none":"auto";
  const assignments=ASSIGNMENTS[pick.player]||[];if(!assignments.some(a=>a[0]===pick.assignment))pick.assignment=save.assignments[pick.player]||assignments[0]?.[0];const ar=$("mAssignment");if(ar){ar.innerHTML="";assignments.forEach(a=>{const b=document.createElement("button");b.className="assignmentChoice"+(a[0]===pick.assignment?" on":"");b.innerHTML="<b>"+a[1]+"</b><small>"+a[2]+"</small>";b.onclick=()=>{pick.assignment=a[0];save.assignments[pick.player]=a[0];persist();menu()};ar.appendChild(b)})}
- renderLoadoutChoices();$("brief").textContent=THEATRES[pick.theatre].brief+"  ·  "+MAP_PRESETS[pick.map].name+" — "+MAP_PRESETS[pick.map].sub;$("forceNote").textContent=SIDES[pick.player].name+" VS "+SIDES[pick.enemy].name+" · Armory unlocks · Maximum 10 loadout slots";renderBattleSummary()
+ renderLoadoutChoices();$("brief").textContent=THEATRES[pick.theatre].brief+"  ·  "+MAP_PRESETS[pick.map].name+" — "+MAP_PRESETS[pick.map].sub;$("forceNote").textContent=SIDES[pick.player].name+" VS "+SIDES[pick.enemy].name+" · Armory unlocks · Maximum 10 loadout slots";renderSelectedMapPreview();renderBattleSummary()
 }

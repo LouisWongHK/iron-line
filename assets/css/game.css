@@ -397,3 +397,7 @@ button{min-height:38px}
   #squadTactics{top:44px;bottom:auto;right:5px;width:min(290px,38vw);max-height:34vh}
   body:has(#hud[style*="display: block"]) .languageToggle{display:none}
 }
+
+
+/* Visible build identifier on the title screen */
+.buildVersion{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));z-index:20;text-align:center;color:#777b69;font:700 9px/1.4 system-ui,sans-serif;letter-spacing:2.2px;text-transform:uppercase;pointer-events:none;text-shadow:0 1px 3px #000;}

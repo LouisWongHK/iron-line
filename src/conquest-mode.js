@@ -102,13 +102,13 @@ function launchSector(s){
  state.supply-=180;state.reserve--;persist();
  addLog(t("Deploying force to ","部隊正部署至 ")+t(s.name,s.zh)+".");
  const maps={highland:"mountain-pass",signal:"forest-road",crossing:"forest-road",quarry:"mountain-pass",depot:"river-industrial",urban:"desert-outpost",factory:"river-industrial",airfield:"kharkiv",causeway:"river-industrial",port:"river-industrial","enemy-hq":"bakhmut"};
- window.IRON_LINE_CONQUEST_BRIDGE.launch({sectorId:s.id,player:state.player,enemy:state.enemy,map:maps[s.type]||"desert-outpost",supply:420,enemySupply: s.owner==="enemy"?470:340});
+ window.IRON_LINE_CONQUEST_BRIDGE.launch({sectorId:s.id,player:state.player,enemy:state.enemy,map:maps[s.type]||"desert-outpost",supply:420,enemySupply: s.owner==="enemy"?470:340,squadLimit:state.reserve+1});
 }
 function onBattleEnd(result){
  const s=sector(result.sectorId);if(!s)return;
  if(result.win){
-  state.wins++;setOwner(s.id,"player");state.supply+=s.reward;state.reserve=Math.min(12,state.reserve+1);
-  addLog(t("Sector secured: ","已控制區域：")+t(s.name,s.zh)+". "+t("Supply captured: ","取得補給：")+s.reward+".");
+  state.wins++;setOwner(s.id,"player");state.supply+=s.reward;state.reserve=Math.min(12,state.reserve+1);window.IRON_LINE_CONQUEST_BRIDGE?.awardCoins?.(Math.max(20,Math.round(s.reward*.25)));
+  addLog(t("Sector secured: ","已控制區域：")+t(s.name,s.zh)+". "+t("Supply captured: ","取得補給：")+s.reward+" · "+t("Armory coins awarded.","已獲得軍械庫代幣。"));
   if(s.type==="enemy-hq"){state.victory=true;addLog(t("Enemy HQ captured. Conquest complete.","已攻佔敵軍總部，征服戰役完成。"));}
   else advanceTurn();
  }else{

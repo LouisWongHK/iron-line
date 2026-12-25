@@ -1674,6 +1674,7 @@ showScreen("landing");requestAnimationFrame(loop);
 
 window.IRON_LINE_CONQUEST_BRIDGE={
  factions:Object.keys(SIDES).map(key=>({key,name:SIDES[key].name})),
+ awardCoins(amount){save.coins+=Math.max(0,Math.floor(amount||0));persist();},
  launch(config={}){
   pick.theatre="open";pick.map=config.map||"desert-outpost";pick.player=config.player||"ua";pick.enemy=config.enemy||"ru";pick.mode="skirmish";pick.ai=1;
   pick.assignment=(ASSIGNMENTS[pick.player]||[])[0]?.[0]||"";

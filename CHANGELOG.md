@@ -1,4 +1,6 @@
 ## v0.10.8 — Audio hooks and campaign expansion foundation
+- Added a flag-led theatre selector for Taiwan, Israel–Palestine, Iran–USA and Ukraine; unsupported theatres are clearly marked as in development rather than launching placeholder battles.
+- Expanded Taiwan — Island Shield to five stages with separate map presets for Taoyuan Airport, Taipei City, 淡水, Hong Kong and Tiananmen Square; campaign map selection now reads each stage's mapId instead of relying only on the old campaign-level hardcoded map list.
 - Added local Pixabay sample hooks for artillery support and wounded-soldier groans; procedural audio remains the fallback until the MP3 files are added.
 - Kept ambientgunfire as the primary recorded battlefield ambience source.
 - Reduced battle-map thumbnail height and tightened the responsive map picker grid.

@@ -1,3 +1,18 @@
+## v0.11.7 — National doctrines, field infrastructure and veterancy
+- Added distinct national squad compositions and modest accuracy, fire-rate and suppression-recovery modifiers for all eight playable factions.
+- Added faction-specific weapon profiles and roster entries, including Stugna-P, Kornet, Javelin, HJ-12, SPIKE, Dehlavieh, AK-12, T91, QBZ-191, Tavor, M4A1, M240, PKP, T75, QJY-201, Negev and M249 variants.
+- Made sniper / reconnaissance, ATGM and drone teams free specialist unlocks for every faction; players can add them to each nation's loadout without spending Demo Coins.
+- Added three-rank individual soldier veterancy. Damage and kills earn experience; one, two and three stars appear above veteran soldiers and provide cumulative accuracy, fire-rate, damage and suppression-recovery bonuses.
+- Campaign veterans retain their earned rank when redeployed.
+- Added engineer-built national field structures: Ukraine drone workshop, Russia missile command post, Taiwan coastal bunker, China forward command post, Israel sensor post, Palestinian tunnel network, Iran rocket support cell and US forward supply depot.
+- Added structure effects: periodic abstract strikes, automatic light-infantry reinforcements, additional supply income, local reconnaissance and reinforced cover. The opposing AI can also establish its national facility in non-PvP matches.
+- Added faction-specific second-slot support patterns rather than using one generic strike for every nation.
+- Added distinct concrete building and reinforced bunker cover to urban map layouts; open maps retain more dispersed field fortifications.
+- Added `data/national-doctrine.json` and expanded squad doctrine metadata for all eight factions; the data loader validates and exposes the catalogue for modding tools.
+- Fixed the v0.11.6 fire-support card syntax issue before this release.
+
+Validation: JavaScript syntax checks passed for game, rendering, data-loader and squad-AI scripts; national doctrine JSON and squad doctrine JSON parse successfully. Static checks confirm specialist unlocks are free, veterancy is credited from damage / kills, structures and faction support patterns are wired. Live browser balance and visual playtesting remain outstanding.
+
 ## v0.11.6 — National economy and selection feedback
 - Restored the selected-squad horizontal ground oval and individual soldier / vehicle contact rings; these are visual selection cues and do not change weapon ranges.
 - Split faction Demo Coin unit-unlock pricing from in-battle supply consumption so the two systems can be balanced independently.

@@ -115,7 +115,9 @@
     const title = document.createElement("strong");
     title.textContent = "SQUAD STATUS";
     const strength = document.createElement("span");
-    strength.textContent = u.rescueTask ? L("RESCUE IN PROGRESS","救援行動中") : u.m.length+" / "+roster+" "+L("EFFECTIVE","現役");
+    const alphaCount=u.m.filter(m=>m.fireteam==="alpha"||m.fireteam==="hq").length;
+    const bravoCount=u.m.filter(m=>m.fireteam==="bravo").length;
+    strength.textContent = u.rescueTask ? L("RESCUE IN PROGRESS","救援行動中") : u.m.length+" / "+roster+" · A "+alphaCount+" / B "+bravoCount;
     header.append(title,strength); card.appendChild(header);
 
     const men = document.createElement("div");
@@ -132,13 +134,13 @@
       fill.className=m.hp/m.max>.6?"healthy":m.hp/m.max>.3?"wounded":"critical";
       bar.appendChild(fill);
       const team = document.createElement("small"); team.className="squadMemberTeam";
-      team.textContent = (m.team==="alpha"?"ALPHA":"BRAVO")+" TEAM"+(m.traits.experience>=2?" · VETERAN":"");
+      team.textContent = (m.team==="hq"?L("SQUAD HQ","班部"):m.team==="alpha"?"ALPHA":"BRAVO")+(m.team==="hq"?"":" TEAM")+(m.traits.experience>=2?" · VETERAN":"");
       const detail = document.createElement("small");
       detail.textContent = m.pin>=55 ? "PINNED · "+m.pose.toUpperCase()
         : m.reload>0 ? "RELOADING · "+m.pose.toUpperCase()
         : m.pose.toUpperCase()+" · "+m.loaded+" / "+m.reserve+" RDS";
       const trait = document.createElement("small"); trait.className="squadTraits";
-      trait.textContent = L("REACTION ","反應 ")+Math.round((m.traits.reaction||1)*100)+" · "+L("DISCIPLINE ","紀律 ")+Math.round((m.traits.discipline||1)*100);
+      trait.textContent = L("REACTION ","反應 ")+Math.round((m.traits.reaction||1)*100)+" · "+L("DISCIPLINE ","紀律 ")+Math.round((m.traits.discipline||1)*100)+" · "+L("MORALE ","士氣 ")+Math.round((m.traits.morale||1)*100);
       item.append(top,bar,team,detail,trait); men.appendChild(item);
     });
     card.appendChild(men);

@@ -21,7 +21,7 @@
   const baseEnlist=enlist;
   enlist=function(u){baseEnlist(u);if(G?.camp&&u?.p===G.me){const C=campSave();for(const m of u.m){const r=C.roster.concat(G.recs||[]).find(x=>x.id===m.rid);if(r)m.traits=persistentTraits(r);}}};
   const baseSlot=slot;
-  slot=function(u,m,i){if(u?.k==="rifle"&&u.teamAI?.mode==="rescue"&&m.aiGoal)return{x:m.aiGoal.x,y:m.aiGoal.y};return baseSlot(u,m,i);};
+  slot=function(u,m,i){if(!u?.K?.armor&&u.teamAI?.mode==="rescue"&&m.aiGoal)return{x:m.aiGoal.x,y:m.aiGoal.y};return baseSlot(u,m,i);};
   const baseShoot=shoot;
   shoot=function(u,m,wi,wname,dt){if(m?.traits){const reaction=clamp(m.traits.reaction||1,.75,1.25),experience=clamp(m.traits.experience||0,0,8);dt*=reaction*(1+experience*.012);}return baseShoot(u,m,wi,wname,dt);};
   const baseFindRescuer=findRescuer;
@@ -38,7 +38,7 @@
   };
   const baseStep=step;
   step=function(dt){
-    if(G&&!G.pause){for(const u of G.U){if(u.k!=="rifle"||u.teamAI?.mode!=="rescue")continue;
+    if(G&&!G.pause){for(const u of G.U){if(u.K?.armor||u.teamAI?.mode!=="rescue")continue;
       const c=u.teamAI.casualty;let rescuer=u.teamAI.rescuer;
       if(!c||c.gone||!G.cas.includes(c)){u.teamAI=null;u.rescueTask=null;for(const m of u.m){m.aiGoal=null;m.aiMoving=false;m.res=null;}continue;}
       if(!rescuer||rescuer.hp<=0||!u.m.includes(rescuer)){if(rescuer)rescuer.res=null;rescuer=u.m.find(m=>m.hp>0&&!m.res&&(m.pin||0)<78);if(rescuer){rescuer.res=c;c.r=rescuer;u.teamAI.rescuer=rescuer;}else{u.teamAI=null;u.rescueTask=null;continue;}}

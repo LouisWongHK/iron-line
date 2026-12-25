@@ -27,7 +27,7 @@ assert.match(gameData, /window\.IRON_LINE_DATA=Object\.freeze\(/,
 assert.doesNotMatch(game, /const WP=\{|const SIDES=\{|const MAP_PRESETS=\{/,
   "The game engine must not duplicate extracted data definitions");
 
-assert.match(tactical, /G\.aiAllySupply=Math.min\(900,/
+assert.match(tactical, /G\.aiAllySupply=Math.min\(900,/,
   "Guardian must have a replenishing independent supply reserve");
 assert.match(tactical, /if\(ally\)P\.sup=G\.aiAllySupply/,
   "Guardian deployment must temporarily spend from its own pool");

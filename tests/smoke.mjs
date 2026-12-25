@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const game = read("../src/game.js");
+const gameData = read("../src/game-data.js");
 const tactical = read("../src/tactical-overhaul.js");
 const conquest = read("../src/conquest-mode.js");
 const html = read("../index.html");
@@ -11,7 +12,22 @@ const armoryCss = read("../assets/css/armory.css");
 const trench = read("../src/trench-command.js");
 const trenchCss = read("../assets/css/trench-command.css");
 
-assert.match(tactical, /G\.aiAllySupply=Math\.min\(900,/,
+assert.match(html, /src\/game-data\.js\?v=0\.18\.1[^>]*defer><\/script><script src="src\/game\.js\?v=0\.18\.1"/,
+  "Shared game data must load before the game engine");
+assert.match(game, /const \{WP,M,SIDES,NATIONAL_INFANTRY,KINDS,KEYS,/,
+  "The game engine must import shared data from the data module");
+assert.match(gameData, /const WP=\{/,
+  "Weapon definitions must live in the extracted data module");
+assert.match(gameData, /const SIDES=\{/,
+  "Faction definitions must live in the extracted data module");
+assert.match(gameData, /const MAP_PRESETS=\{/,
+  "Map presets must live in the extracted data module");
+assert.match(gameData, /window\.IRON_LINE_DATA=Object\.freeze\(/,
+  "The data module must expose a stable shared namespace");
+assert.doesNotMatch(game, /const WP=\{|const SIDES=\{|const MAP_PRESETS=\{/,
+  "The game engine must not duplicate extracted data definitions");
+
+assert.match(tactical, /G\.aiAllySupply=Math.min\(900,/,
   "Guardian must have a replenishing independent supply reserve");
 assert.match(tactical, /if\(ally\)P\.sup=G\.aiAllySupply/,
   "Guardian deployment must temporarily spend from its own pool");
@@ -94,4 +110,4 @@ assert.match(html, /id="saveStatus"/,
 assert.match(gameCss, /#saveStatus\[data-state="error"\]/,
   "Save failures must have a distinct visible state");
 
-console.log("IRON LINE smoke checks passed (38 assertions).");
+console.log("IRON LINE smoke checks passed (45 assertions).");

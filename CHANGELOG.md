@@ -1,3 +1,8 @@
+## v0.19.3 — Movement & Mobility Balance
+- Increased operational vehicle movement speeds so every vehicle class is faster than ordinary infantry; tanks, SPGs, APCs and IFVs receive clearer mobility profiles, while scout vehicles remain the fastest.
+- Infantry movement now scales inversely with deployment supply cost: low-cost formations move faster, while expensive specialist formations move more deliberately.
+- Kept existing suppression, wire, weather, retreat and damaged-vehicle movement effects in place.
+
 ## v0.19.2 — Mechanised Squad Replenishment
 - APCs can replenish up to four lost infantry squad members; IFVs can replenish up to three.
 - Replenishment takes seven seconds per replacement and costs 24 supply per soldier.

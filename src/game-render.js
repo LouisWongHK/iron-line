@@ -110,7 +110,7 @@ function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5
   const hp=u.m.reduce((a,m)=>a+m.hp,0)/Math.max(1,u.m.reduce((a,m)=>a+(m.max||42),0));
   cx.fillStyle="#100e08cc";cx.fillRect(x-17,y,34,5);cx.fillStyle=u.aiControlled&&u.aiCommander==="Guardian"?"#58aaff":P.D.tag;cx.fillRect(x-16,y+1,32*clamp(hp,0,1),3);
   drawRoleBadge(u,x,y);
-  const pin=u.K.armor?0:squadPin(u);if(pin>8){cx.fillStyle="#100e08cc";cx.fillRect(x-17,y+6,34,4);cx.fillStyle=pin>55?"#ff9a2a":"#e8d27a";cx.fillRect(x-16,y+7,32*pin/100,2);if(pin>55){cx.fillStyle="#ffb347";cx.font="bold 10px sans-serif";cx.textAlign="center";cx.textBaseline="bottom";cx.fillText("PINNED",x,y-1)}}
+  const pin=u.K.armor?0:squadPin(u);if(pin>8){cx.fillStyle="#100e08cc";cx.fillRect(x-17,y+6,34,4);cx.fillStyle=pin>55?"#ff9a2a":"#e8d27a";cx.fillRect(x-16,y+7,32*pin/100,2);if(pin>18){const state=u.moraleState||"suppressed",label=state==="routed"?"ROUTED":state==="panic"?"PANIC":state==="shaken"?"SHAKEN":state==="suppressed"?"SUPPRESSED":"CALM";cx.fillStyle=state==="routed"?"#ff5a48":state==="panic"?"#ff874c":state==="shaken"?"#ffc06a":"#e8d27a";cx.font="bold 9px sans-serif";cx.textAlign="center";cx.textBaseline="bottom";cx.fillText(label,x,y-1)}}
   const job=u.dig||u.lay;if(job){cx.fillStyle="#100e08cc";cx.fillRect(x-20,y+11,40,6);cx.fillStyle="#9fd46a";cx.fillRect(x-19,y+12,38*clamp(job.t/job.need,0,1),4)}
   if(u.id===G.sel){
    // Selected element: pulsing ground halo, individual contact rings and command brackets.

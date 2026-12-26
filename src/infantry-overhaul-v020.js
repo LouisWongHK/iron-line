@@ -15,7 +15,7 @@ const nationalRoster={
   rifle:["US rifle squad · M4A1 / two fire teams",[...team("m4a1","m4","M4A1 rifleman",3),member("m249","lmg","M249 automatic rifleman · Alpha"),member("m249","lmg","M249 automatic rifleman · Bravo"),member("m320","gp","M320 grenadier · Alpha"),member("m320","gp","M320 grenadier · Bravo"),member("at4","at4","AT4 light anti-armour rifleman"),member("m4a1","m4","M4A1 rifleman · CLS trained",{cls:true})]],
   assault:["US assault squad · M27 IAR",[...team("m27","m4","M27 IAR rifleman",3),member("m240b","m2","M240B support gunner"),member("m27","m4","M27 IAR machine-gun assistant"),member("m320","gp","M320 grenadier"),member("at4","at4","AT4 assault anti-armour rifleman"),member("m27","m4","M27 IAR assault rifleman")]],
   recon:["US reconnaissance patrol",[...team("m4a1","m4","M4A1 scout",2),member("m110","dmr","M110 marksman"),member("m4a1","m4","M4A1 observer")]],
-  sf:["US special operations team",[...team("mk18","m4","Mk 18 CQBR operator",2),member("m110","dmr","M110 precision marksman"),member("m249","lmg","Mk 46 support gunner"),member("m320","gp","M320 grenadier"),member("mk18","m4","Mk 18 CLS-trained operator",{cls:true})]],
+  sf:["US special operations team",[...team("mk18","m4","Mk 18 CQBR operator",2),member("m110","dmr","M110 precision marksman"),member("m249","lmg","Mk 46 support gunner"),member("m320","gp","M320 grenadier"),member("mk18","m4","Mk 18 CLS-trained operator",{cls:true}),member("mk18","m4","Mk 18 CQBR operator")]],
   mg:["US M240B machine-gun team",[member("m240b","m2","M240B gunner"),member("m4a1","m4","M4A1 assistant gunner"),member("m4a1","m4","M4A1 security")]],
   eng:["US combat engineer assault section",[...team("m4a1","m4","M4A1 assault engineer",3),member("m249","lmg","M249 engineer support gunner"),member("m4a1","m4","M4A1 breacher · CLS trained",{cls:true})]],
   rpg:["US light anti-armour team",[member("at4","at4","AT4 operator"),member("m4a1","m4","M4A1 assistant / security")]],
@@ -134,6 +134,7 @@ const basePackages={
 };
 Object.assign(WP,{qbz95:{...WP.rifle,r:32,s:9.5,a:.49,cd:1.38,n:3,sup:4}});
 Object.assign(WP,{pf89:{...WP.pf89,r:34,s:24,h:90,a:.38,cd:9.2,sp:2.1,sup:36},rshg2:{...WP.rshg2,r:34,s:30,h:24,a:.38,cd:10,sp:2.2,sup:40}});
+Object.assign(WP,{ak74m:{...WP.ak74m,r:39},qbz95:{...WP.qbz95,r:37},t91:{...WP.t91,r:40},g3a3:{...WP.g3a3,r:38},akm:{...WP.akm,r:35},m4a1:{...WP.m4a1,r:42},tavorx95:{...WP.tavorx95,r:40},ak12:{...WP.ak12,r:40},qbz191:{...WP.qbz191,r:42},uar15:{...WP.uar15,r:43},hk416:{...WP.hk416,r:44},m27:{...WP.m27,r:44}});
 const isRifleRole=m=>/rifleman|rifle operator|team leader|assistant|security|spotter|observer|combat lifesaver|cls|sapper|engineer/i.test(m.label||"");
 function pkgFor(f,k){return basePackages[f]?.[k]||null}
 function currentPackage(f,k){const opts=pkgFor(f,k);if(!opts)return 0;const id=save.infantryPackages?.[f]?.[k]||0;return clampN(Number(id)||0,0,opts.length-1)}
@@ -159,16 +160,16 @@ spawn=function(p,k,lane,free,at){
  if(k==="assault")for(const m of u.m){m.hp=50;m.max=50}
  const nation=G.P[p].key;
  const pkg=selectedPackage(nation,k);
- const armour={rifle:.035,assault:.18,recon:.06,sf:.20,mg:.05,eng:.10,rpg:.04,atgm:.04,drone:.025,babayaga:.025,sniper:.06,thermo:.04}[k]||.035;
- const training={rifle:1,assault:1.20,recon:1.08,sf:1.25,mg:1.03,eng:1.1,rpg:1.02,atgm:1.05,drone:1.04,babayaga:1.05,sniper:1.14,thermo:1.02}[k]||1;
+ const armour={rifle:.035,assault:.18,recon:.06,sf:.22,mg:.05,eng:.10,rpg:.04,atgm:.04,drone:.025,babayaga:.025,sniper:.06,thermo:.04}[k]||.035;
+ const training={rifle:1,assault:1.20,recon:1.08,sf:1.28,mg:1.03,eng:1.1,rpg:1.02,atgm:1.05,drone:1.04,babayaga:1.05,sniper:1.14,thermo:1.02}[k]||1;
  for(const m of u.m){
   configureMember(m,pkg);
   m.armourClass=armour;
   m.damageReduction=armour;
   m.trainingTier=training;
-  m.unitAcc=(m.unitAcc||0)+({rifle:0,assault:.18,recon:.09,sf:.20,mg:.02,eng:.08,rpg:.02,atgm:.04,drone:.03,babayaga:.03,sniper:.15,thermo:.02}[k]||0);
-  m.unitRate=(m.unitRate||0)+({rifle:0,assault:.18,recon:.06,sf:.18,mg:.03,eng:.05,rpg:.02,atgm:.03,drone:.02,babayaga:.02,sniper:.05,thermo:.02}[k]||0);
-  m.unitNerve=(m.unitNerve||0)+({rifle:0,assault:.20,recon:.08,sf:.24,mg:.04,eng:.08,rpg:.02,atgm:.04,drone:.04,babayaga:.04,sniper:.12,thermo:.02}[k]||0);
+  m.unitAcc=(m.unitAcc||0)+({rifle:0,assault:.18,recon:.09,sf:.22,mg:.02,eng:.08,rpg:.02,atgm:.04,drone:.03,babayaga:.03,sniper:.15,thermo:.02}[k]||0);
+  m.unitRate=(m.unitRate||0)+({rifle:0,assault:.18,recon:.06,sf:.20,mg:.03,eng:.05,rpg:.02,atgm:.03,drone:.02,babayaga:.02,sniper:.05,thermo:.02}[k]||0);
+  m.unitNerve=(m.unitNerve||0)+({rifle:0,assault:.20,recon:.08,sf:.26,mg:.04,eng:.08,rpg:.02,atgm:.04,drone:.04,babayaga:.04,sniper:.12,thermo:.02}[k]||0);
   m._infantry20=true;
  }
  u.doctrinePackage=pkg?.[0]||"National standard";
@@ -195,7 +196,7 @@ const oldShoot=shoot;
 shoot=function(u,m,wi,wname,dt){
  // Hardened training reduces the incoming suppression penalty before accuracy and reload are calculated.
  if(m&&u?.k==="assault")m.pin=Math.max(0,(m.pin||0)*.60);
- else if(m&&u?.k==="sf")m.pin=Math.max(0,(m.pin||0)*.50);
+ else if(m&&u?.k==="sf")m.pin=Math.max(0,(m.pin||0)*.45);
  return oldShoot(u,m,wi,wname,dt);
 };
 // Special forces deploy a short defensive smoke screen on first contact, with a squad-level cooldown.

@@ -15,6 +15,7 @@ const gameCss = read("../assets/css/game.css");
 const armoryCss = read("../assets/css/armory.css");
 const trench = read("../src/trench-command.js");
 const trenchCss = read("../assets/css/trench-command.css");
+const awareness = read("../src/artillery-awareness.js");
 
 const loadOrder = ["src/game-data.js?v=0.18.1", ...moduleNames.map(name => "src/" + name + ".js?v=0.18.3"), "src/input.js?v=0.18.3", "src/game.js?v=0.18.3"];
 let previousIndex = -1;
@@ -32,6 +33,16 @@ assert.match(gameData, /const SIDES=\{/,
   "Faction definitions must live in the extracted data module");
 assert.match(gameData, /const MAP_PRESETS=\{/,
   "Map presets must live in the extracted data module");
+assert.match(gameData, /scout:\{cost:270,cd:25,price:420,armor:1,hp:290\}/,
+  "Scout vehicle must be a deployable armoured unit with a distinct cost and cooldown");
+assert.match(gameData, /side\.veh\.scout=\[base\[0\],"Reconnaissance vehicle",base\[2\]/,
+  "Each faction must receive a scout vehicle adapted to its APC visual and weapon");
+assert.match(gameSource, /u\.k==="scout"\?5\.8/,
+  "Scout vehicles must move faster than standard APCs");
+assert.match(gameSource, /scout:108/,
+  "Scout vehicles must extend friendly spotting range");
+assert.match(awareness, /"hkvol","scout"/,
+  "Scout vehicles must provide artillery spotting and accuracy support");
 assert.match(gameData, /window\.IRON_LINE_DATA=Object\.freeze\(/,
   "The data module must expose a stable shared namespace");
 assert.doesNotMatch(gameSource, /const WP=\{|const SIDES=\{|const MAP_PRESETS=\{/,

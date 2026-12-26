@@ -163,7 +163,7 @@ function hud(){const P=G.P[G.me];$("m1").style.width=clamp(G.P[0].morale,0,100)+
  if(G.camp){const i=G.M.id;$("stat").textContent=G.deploy?uiText("DEPLOYMENT","佈防中"):i===0?uiText("WAVE ","第 ")+G.wave+"/4":i===1?uiText("OBJECTIVES ","據點 ")+G.flags.filter(f=>f.p>=1).length+"/3 · "+uiText("RELIEF COLUMN ","增援縱隊 ")+(G.limit/60|0)+":"+String((G.limit%60)|0).padStart(2,"0"):uiText("ENEMY UNITS ","殘敵 ")+G.U.filter(u=>u.p===1).length;const k=G.wave+"|"+G.helis.length+"|"+G.deploy;if(k!==G.ck){G.ck=k;cbar()}}
  if(G.cas.length){const n=G.cas.filter(c=>c.p===G.me).length;if(n&&G.mode!=="pvp")$("stat").textContent+=" · ✚ "+n+" down"}
  updateBattleIntel();
- decks.forEach((d,p)=>{if(!d)return;for(const c of d){const cd=G.P[p].cd[c.k]||0,max=c.k==="facility"?1:(c.k[0]==="f"?(c.k==="fire1"?45:26):(KINDS[c.k]?.cd||1));if(G.camp&&c.k==="ifv"&&!G.bmd)c.el.style.display="none";const shade=c.el.querySelector("u");shade.style.height=cd>0?cd/max*100+"%":"0";shade.dataset.s=cd>0?String(Math.ceil(cd)):"";c.el.style.filter=G.P[p].sup<c.cost?"grayscale(1) brightness(.65)":"";c.el.classList.toggle("on",G.armed[p]===c.k)}});
+ decks.forEach((d,p)=>{if(!d)return;for(const c of d){const cd=G.P[p].cd[c.k]||0,max=(c.k==="facility"||c.k==="depot")?1:(c.k[0]==="f"?(c.k==="fire1"?45:26):(KINDS[c.k]?.cd||1));if(G.camp&&c.k==="ifv"&&!G.bmd)c.el.style.display="none";const shade=c.el.querySelector("u");shade.style.height=cd>0?cd/max*100+"%":"0";shade.dataset.s=cd>0?String(Math.ceil(cd)):"";c.el.style.filter=G.P[p].sup<c.cost?"grayscale(1) brightness(.65)":"";c.el.classList.toggle("on",G.armed[p]===c.k)}});
  const w=mini.clientWidth,h=mini.clientHeight;if(!w)return;if(mini.width!==w){mini.width=w;mini.height=h}mx.clearRect(0,0,w,h);const mapx=x=>x/LEN*w;
  mx.fillStyle="#7a6a44";for(const c of G.covers)mx.fillRect(mapx(c.x)-1,c.lane*h/3+1,2,h/3-2);
  for(const u of G.U){if(G.camp&&G.M.night&&u.p===1&&!u.seen)continue;mx.fillStyle=G.P[u.p].D.tag;const s=u.K.armor?7:4;mx.fillRect(mapx(u.x)-s/2,u.lane*h/3+h/6-s/2,s,s)}
@@ -182,7 +182,7 @@ function deploymentFailureReason(k,wx,wy,p){
 function drawDeploymentGuides(){
  if(!G||G.over||G.pause)return;
  const p=G.mode==="pvp"?(G.armed[0]&&G.armed[1]?(deployPointer.x<W/2?0:1):G.armed[1]?1:0):G.me,k=G.armed?.[p];
- if(!k||k==="facility"||k[0]==="f")return;
+ if(!k||k==="facility"||k==="depot"||k[0]==="f")return;
  const left=G.camp&&G.deploy?sx(6):sx(0),right=G.camp&&G.deploy?sx(G.M.deploy):sx(LEN);
  cx.save();cx.lineWidth=1.5;
  for(let lane=0;lane<3;lane++){

@@ -6,6 +6,7 @@ function tap(px,py){deployPointer={x:px,y:py};const wx=(px-W/2)/S+cam.x,wy=(py-T
  const k=G.armed[p];
  if(k){if(G.pause)return;
   if(k==="facility"){if(buildNationalStructure(p,wx,wy))G.armed[p]=null;return}
+  if(k==="depot"){if(buildSupplyDepot(p,wx,wy))G.armed[p]=null;return}
   if(G.camp&&G.deploy&&k[0]!=="f"){const reason=deploymentFailureReason(k,wx,wy,p);if(reason){toast(reason,1500);return}if(deployAt(k,wx,wy)){if(k==="ifv")G.bmd=false;G.armed[p]=null}else toast(uiText("DEPLOYMENT REJECTED · CHECK THE LANE AND SUPPLIES","部署失敗 · 請檢查戰線及補給"),1500);return}
   if(G.camp&&G.deploy){toast(uiText("ARTILLERY IS AVAILABLE AFTER THE BATTLE STARTS","開戰後才能呼叫炮火支援"),800);return}
   if(k[0]==="f"){if(fireSupport(p,+k[4],clamp(wx,0,LEN),clamp(wy,2,DEPTH-1)))G.armed[p]=null;else toast("NOT READY",700)}

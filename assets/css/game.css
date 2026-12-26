@@ -664,7 +664,7 @@ button{min-height:38px}
 .lobbyForcePanel .loadoutChoice{min-height:62px}
 .lobbyLaunchPanel{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:13px;padding:13px 15px;background:linear-gradient(100deg,#292e24,#1b201a);border:1px solid #927c45}
 .lobbyLaunchCopy{min-width:0}.lobbyLaunchCopy>b{font-size:10px;letter-spacing:1.5px;color:#dfc477}
-.lobbyLaunchCopy p{margin:5px 0 0;color:#d0cbb8;font-size:10px;line-height:1.5}
+.lobbyLaunchCopy #setupSummary{margin:5px 0 0;color:#d0cbb8;font-size:10px;line-height:1.5}
 .lobbyLaunchPanel .go{flex:none;min-width:220px;margin:0}
 .lobbyManual{margin-top:14px}
 @media(max-width:900px){.lobbyMainGrid{grid-template-columns:1fr}.lobbyMatchPanel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.lobbyMatchPanel>.lobbySectionTitle{grid-column:1/-1}.lobbyRules{grid-column:1/-1}}
@@ -682,7 +682,7 @@ button{min-height:38px}
 .lobbyLaunchPanel{gap:12px;padding:10px 13px}
 .lobbyLaunchCopy{display:flex;align-items:center;gap:14px;flex:1;flex-wrap:wrap}
 .lobbyLaunchCopy>b{flex:none;white-space:nowrap}
-.lobbyLaunchCopy p{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0;min-width:0}
+.lobbyLaunchCopy #setupSummary{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0;min-width:0}
 .summaryForces{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .summaryForces b{font-size:11px;color:#e8dfc5}
 .summaryForces span{font-size:9px;font-weight:900;color:#c5a85a}

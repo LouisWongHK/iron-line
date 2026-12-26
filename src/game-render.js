@@ -9,7 +9,8 @@ function drawProne(fac,mode,weapon,flash,x,y,dir,alpha=1){const k=U/21,img=prone
 function drawVehicle(type,x,y,dir,frame,flash,wreck,damage=0,kitTier=0){const m=PPM*S;if(window.IRON_LINE_SPRITES&&window.IRON_LINE_SPRITES.drawVehicle({ctx:cx,type,scale:m,dir,frame,flash,wreck,damage,moving:frame>0,time:G.t}))return;const ppm=Math.max(6,Math.min(110,Math.ceil(m*DPR/4)*4)),img=vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage,kitTier);
  cx.save();cx.imageSmoothingEnabled=false;cx.translate(x,y);cx.scale(dir,1);cx.drawImage(img,-7*m,-4.8*m,16*m,5*m);cx.restore()}
 function drawHelicopter(x,y,dir=1,frame=0,crashed=false){
- const scale=Math.max(.35,U/8),img=helicopterSprite(frame,crashed,Math.max(1,Math.ceil(scale*2))/2);
+ const scale=Math.max(.35,U/8);if(window.IRON_LINE_SPRITES&&window.IRON_LINE_SPRITES.drawHelicopter({ctx:cx,type:"helicopter",scale,dir,frame,crashed,moving:frame>0,time:G.t}))return;
+ const img=helicopterSprite(frame,crashed,Math.max(1,Math.ceil(scale*2))/2);
  cx.save();cx.imageSmoothingEnabled=false;cx.translate(x,y);cx.scale(dir*scale,scale);cx.drawImage(img,-90,-53,180,100);cx.restore();
 }
 function bubble(x,y,text,col){cx.font="700 "+clamp(U*1.5,11,15)+"px sans-serif";const w=cx.measureText(text).width+10;cx.fillStyle="#f4efdcee";cx.fillRect(x-w/2,y-18,w,17);cx.beginPath();cx.moveTo(x-3,y-1);cx.lineTo(x,y+4);cx.lineTo(x+3,y-1);cx.fill();cx.fillStyle=col||"#3a0d08";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(text,x,y-9)}

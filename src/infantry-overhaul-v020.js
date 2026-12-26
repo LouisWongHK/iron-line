@@ -183,7 +183,7 @@ spawn=function(p,k,lane,free,at){
   m._infantry20=true;
  }
  u.doctrinePackage=pkg?.[0]||"National standard";
- u.armourProfile=armour;
+ u.armourProfile=armour;u.armourKit=ARMOUR_PACKAGES[armourKit].label;u.armourMobility=ARMOUR_PACKAGES[armourKit].mobility;
  return u;
 };
 // A direct hard cap applies equally to the player and all AI commanders because all deploy through spawn().

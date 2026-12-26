@@ -38,7 +38,7 @@ function factionChips(el,cur,set){
   b.onclick=()=>{set(key);menu()};el.appendChild(b);
  }
 }
-function renderBattleSummary(){const root=$("setupSummary");if(!root)return;const mode=MODES[pick.mode],ai=AI_LEVELS[pick.ai],map=MAP_PRESETS[pick.map],a=(ASSIGNMENTS[pick.player]||[]).find(x=>x[0]===pick.assignment);root.innerHTML='<small>'+uiText("MISSION CONFIGURATION","作戰設定")+'</small><div class="summaryForces"><b>'+SIDES[pick.player].name+'</b><span>VS</span><b>'+SIDES[pick.enemy].name+'</b></div><p>'+map.name+' · '+THEATRES[pick.theatre].name+'</p><p>'+mode[0]+' · '+(pick.mode==="duo"?uiText("AI TEAMMATE + TWO AI COMMANDERS","AI隊友 + 兩名AI指揮官"):ai.name+" · "+ai.desc)+'</p><p>FORMATION · '+(a?.[1]||"Standard")+'</p><p>LOADOUT · '+loadoutFor(pick.player).length+' / 10</p>'}
+function renderBattleSummary(){const root=$("setupSummary");if(!root)return;const mode=MODES[pick.mode],ai=AI_LEVELS[pick.ai],map=MAP_PRESETS[pick.map],a=(ASSIGNMENTS[pick.player]||[]).find(x=>x[0]===pick.assignment);root.innerHTML='<div class="summaryForces"><b>'+SIDES[pick.player].name+'</b><span>VS</span><b>'+SIDES[pick.enemy].name+'</b></div><div class="summaryMeta"><span><small>MAP</small><b>'+map.name+'</b></span><span><small>MODE</small><b>'+mode[0]+'</b></span><span><small>COMMAND</small><b>'+(pick.mode==="duo"?uiText("AI TEAM","AI隊友"):ai.name)+'</b></span><span><small>FORMATION</small><b>'+(a?.[1]||"Standard")+'</b></span><span><small>LOADOUT</small><b>'+loadoutFor(pick.player).length+' / 10</b></span></div>'}
 function renderMapChoices(){
  const root=$("mMap"),filters=$("mapFilters");if(!root)return;root.innerHTML="";
  const categories=[["all","ALL MAPS"],["airfield","AIRFIELD"],["urban","URBAN"],["industrial","INDUSTRIAL"],["rural","COUNTRYSIDE"],["coastal","COASTAL / RIVER"],["desert","DESERT"]];
@@ -53,8 +53,8 @@ function renderMapChoices(){
   for(let l=0;l<3;l++){const y=12+l*24;c.fillStyle="#25291f";c.fillRect(0,y-4,240,8);c.fillStyle="#a99b63";c.fillRect(0,y-1,240,2)}
   for(const [type,x,lanes] of map.rows){for(const lane of lanes){const y=12+(+lane)*24;c.fillStyle=type==="trench"?"#b9a56a":type==="teeth"?"#c5c2ad":type==="ruin"||type==="wall"?"#858477":type==="crater"?"#292a24":"#8b805a";c.fillRect(x/260*240-4,y-4,8,8)}}
   c.fillStyle="#c5a85a";for(const x of map.wires)c.fillRect(x/260*240-1,3,2,66);
-  const title=document.createElement("b");title.textContent=map.name;const sub=document.createElement("small");sub.textContent=theme.toUpperCase()+" · "+map.sub;
-  b.append(preview,title,sub);b.onclick=()=>{pick.map=key;menu()};root.appendChild(b);
+  const title=document.createElement("b");title.textContent=map.name;
+  b.append(preview,title);b.onclick=()=>{pick.map=key;menu()};root.appendChild(b);
  }
  if(!entries.length){root.textContent=uiText("No maps in this category yet.","此類別暫時沒有地圖。")}
 }

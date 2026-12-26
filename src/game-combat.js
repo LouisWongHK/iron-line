@@ -9,7 +9,7 @@ function explode(x,y,r,big){cam.shake=Math.max(cam.shake,r*(big?2.4:.9));snd(big
  G.fx.push({type:"flash",x,y,t:.14,max:.14,s:r*2.2});
  if(r>=2.4){const s={x,y,r:r*.62};G.scars.push(s);if(G.scars.length>120)G.scars.shift();if(bgx)crater(bgx,x,y,s.r,S)}}
 function award(p,xp,sup){const P=G.P[p];P.xp+=xp;P.sup+=sup;while(P.xp>=45){P.xp-=45;if(!G.camp){P.pts++;if(p===G.me)toast("FIELD REQUISITION READY ★",1000)}}}
-function hurt(u,m,d,by,kind){if(m.hp<=0)return;const armor=!!m.veh;if(!armor){if(u.cover)d*=COVER[u.cover.type].dmg*(G.P[u.p].up.cover?.75:1);else if((m.pin||0)>55&&!m.moving)d*=.75}
+function vehiclePenetrationFactor(weapon,unitType){const w=String(weapon||"").toLowerCase(),u=String(unitType||"").toLowerCase();let pen=0;if(/atgm|javelin|kornet|stugna|spike|hj12|dehlavieh/.test(w))pen=.98;else if(/rpg|at4|kestrel|matador|pf89|thermo/.test(w))pen=.78;else if(/cannon|gun100/.test(w))pen=.90;else if(/autocannon/.test(w))pen=.62;else if(/how|tos|fpv|heavyDrone|lancet|babayaga/.test(w))pen=.72;else if(/m2|pkm|pkp|m240|m249|negev|qjy|t75|t74/.test(w))pen=.16;else if(/lmg|rpk/.test(w))pen=.10;else pen=.03;const resistance=({tank:.96,tank2:.96,ifv:.78,apc:.62,scout:.48,spg:.82,tos:.84}[u]??.72);return clamp(.24+pen*.76-resistance*.12,.18,1)}\nfunction hurt(u,m,d,by,kind){if(m.hp<=0)return;const armor=!!m.veh;if(armor&&G.currentWeapon)d*=vehiclePenetrationFactor(G.currentWeapon,u.k);if(!armor){if(u.cover)d*=COVER[u.cover.type].dmg*(G.P[u.p].up.cover?.75:1);else if((m.pin||0)>55&&!m.moving)d*=.75}
  if(u.cover&&m.coverDamageReduction)d*=1-m.coverDamageReduction;if(m.damageReduction)d*=1-m.damageReduction;
  const raw=d,actual=Math.min(m.hp,d),attacker=G.currentAttacker||null;if(G.stats){G.stats[u.p].damageTaken+=actual;G.stats[by].damageDealt+=actual;if(attacker?.combatStats)attacker.combatStats.damage+=actual}m.hp-=d;m.hit=.12;if(armor)window.IRON_LINE_AUDIO?.play("armourHit",m.x,.38);if(m.hp>0)return;const P=G.P[u.p];if(armor){if(G.stats){G.stats[u.p].vehiclesLost++;G.stats[by].vehiclesDestroyed++}if(attacker?.combatStats)attacker.combatStats.vehicleKills++}else m.killer=attacker;award(by,armor?40:4,armor?80:7);if(m.res){const c=m.res;c.r=null;c.stage=null;m.res=null}
  if(armor){P.morale-=9;explode(m.x,m.y,5,true);G.fx.push({type:"wreck",veh:m.veh,x:m.x,y:m.y,dir:P.dir,t:90,smk:0});
@@ -48,7 +48,7 @@ function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100;
  if(G.t-lastSnd>.07){lastSnd=G.t;snd(m.w[0]==="m2"?900:2600,w.n>4?.3:.14,(m.w[0]==="m2"?.22:.1)*(.3+.7*hearing(m.x)));window.IRON_LINE_AUDIO?.play(m.w[0]==="m2"||w.n>4?"machinegun":"rifle",m.x,m.w[0]==="m2"?.65:.38);window.IRON_LINE_AUDIO?.play("casing",m.x,.12)}
  // incoming fire suppresses the man aimed at and those around him, hit or not
  if(!t.veh){const v=w.sup*(deployed?1.35:1);addPin(tg.u,t,v*.5);pinArea(t.x,t.y,w.n>6?6:3,v*.55,u.p)}
- if(R()<acc){G.currentAttacker=m;hurt(tg.u,t,(t.veh?w.h:w.s)*dm,u.p);G.currentAttacker=null;window.IRON_LINE_VFX?.burst("impact",t.x,t.y,t.veh?1.8:1)}else{smoke(t.x+(R()-.5)*3,t.y,.1,.6,.4,"#b3a27a",1);window.IRON_LINE_AUDIO?.play("whizz",m.x,.16);window.IRON_LINE_VFX?.burst("impact",t.x,t.y,.65)}
+ if(R()<acc){G.currentAttacker=m;G.currentWeapon=wname;hurt(tg.u,t,(t.veh?w.h:w.s)*dm,u.p);G.currentWeapon=null;G.currentAttacker=null;window.IRON_LINE_VFX?.burst("impact",t.x,t.y,t.veh?1.8:1)}else{smoke(t.x+(R()-.5)*3,t.y,.1,.6,.4,"#b3a27a",1);window.IRON_LINE_AUDIO?.play("whizz",m.x,.16);window.IRON_LINE_VFX?.burst("impact",t.x,t.y,.65)}
  return true}
 function infantryCostMoveFactor(u){const cost=unitSupplyCost(G.P[u.p],u.k);return clamp(.86+(cost-75)*.0018,.86,1.25)}
 const baseInfantryCostMoveFactor=infantryCostMoveFactor;infantryCostMoveFactor=function(u){return baseInfantryCostMoveFactor(u)*(u.armourMobility||1)};
@@ -146,7 +146,7 @@ function autoGrenades(){if(!G)return;for(const u of G.U){if(u.K.armor||!u.m.some
    if(m.x>-3&&m.x<LEN+3&&u.order!=="back"&&u.order!=="retreat")m.w.forEach((w,wi)=>shoot(u,m,wi,w,dt))})}processEngineerRepairs(dt);processMechanizedReplenishment(dt);autoGrenades();
  for(const s of G.shots){s.t+=dt;if(s.tg&&s.tg.hp>0){s.x1=s.tg.x;s.y1=s.tg.y}
   if((s.k==="missile"||s.k==="rocket")&&s.t>0&&R()<dt*30){const k=s.t/s.dur;smoke(s.x0+(s.x1-s.x0)*k,s.y0+(s.y1-s.y0)*k,arc(s,k),.7,.6,"#cfc8b4",.3)}
-  if(s.t>=s.dur&&s.w){explode(s.x1,s.y1,s.w.sp,false);G.currentAttacker=s.attacker||null;splash(s.x1,s.y1,s.w.sp,s.w.s*s.dm,s.w.h*s.dm,s.by);G.currentAttacker=null}}
+  if(s.t>=s.dur&&s.w){explode(s.x1,s.y1,s.w.sp,false);G.currentAttacker=s.attacker||null;G.currentWeapon=s.weapon;splash(s.x1,s.y1,s.w.sp,s.w.s*s.dm,s.w.h*s.dm,s.by);G.currentWeapon=null;G.currentAttacker=null}}
  G.shots=G.shots.filter(s=>s.t<s.dur);
  for(const b of G.bombs){b.t-=dt;if(b.t<=0){if(b.supportLead&&b.supportSound)window.IRON_LINE_AUDIO?.play(b.supportSound,b.x,.58);explode(b.x,b.y,b.r,true);splash(b.x,b.y,b.r,b.d,b.d*.8,b.p,true)}}
  G.bombs=G.bombs.filter(b=>b.t>0);

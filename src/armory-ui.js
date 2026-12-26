@@ -26,7 +26,7 @@ const nameOf=(f,k)=>isFire(k)?SIDES[f].fire[+k.slice(4)]:unitDisplayName(SIDES[f
 const isOwned=k=>isFire(k)||save.own.includes(k);
 const deckOf=f=>loadoutFor(f).filter(k=>allKeys(f).includes(k)&&isOwned(k));
 const assignmentOf=f=>{const list=ASSIGNMENTS[f]||[];return list.find(a=>a[0]===save.assignments[f])||list[0]};
-const supplyOf=(f,k)=>{if(isFire(k))return FIRE_SUPPORT_PROFILES[SIDES[f].fireProfiles[+k.slice(4)]]?.cost;const a=assignmentOf(f);return unitSupplyCost({D:SIDES[f],supplyScale:SIDES[f].supplyScale,assignment:a?a[3]:{}},k)};
+const supplyOf=(f,k)=>{if(isFire(k))return FIRE_SUPPORT_PROFILES[SIDES[f].fireProfiles[+k.slice(4)]]?.cost;const a=assignmentOf(f);return unitSupplyCost({key:f,D:SIDES[f],supplyScale:SIDES[f].supplyScale,assignment:a?a[3]:{}},k)};
 const development=k=>window.IRON_LINE_UNIT_DEVELOPMENT?.[k];
 const recordOf=k=>development(k)?unitRecord(campSave(),k):null;
 
@@ -70,7 +70,7 @@ function summaryOf(f,k){
  if(isFire(k)){const p=FIRE_SUPPORT_PROFILES[SIDES[f].fireProfiles[+k.slice(4)]]||{};return [["SUPPLY","補給",p.cost],["COOLDOWN","冷卻",p.cooldown,"s",true],["ROUNDS","彈數",p.count],["DAMAGE","傷害",p.damage],["BLAST RADIUS","爆炸半徑",p.radius,"m"],["DELAY","到達時間",p.delay,"s",true]]}
  const K=KINDS[k],side=SIDES[f],rows=[["SUPPLY","補給",supplyOf(f,k),"",true],["COOLDOWN","冷卻",K.cd,"s",true]];
  if(K.armor){const p=side.veh[k][3]||{};rows.push(["ARMOUR HP","裝甲耐久",Math.round(K.hp*(p.hp||1))],["MOBILITY","機動",Math.round((p.speed||1)*100),"%"])}
- else rows.push(["PERSONNEL","人數",side[k][1].length],["SQUAD HP","總耐久",side[k][1].reduce((n,m)=>n+(m.hp||42),0)]);
+ else rows.push(["PERSONNEL","人數",side[k][1].length],["SQUAD HP","總耐久",side[k][1].reduce((n,m)=>n+(m.hp||42),0)],["PROTECTION","防護",Math.round(({rifle:.035,assault:.18,recon:.06,sf:.22,mg:.05,eng:.10,rpg:.04,atgm:.04,sniper:.06,thermo:.04}[k]||.035)*100)+"%"]);
  return rows;
 }
 const WEAPON_ROWS=[["RANGE","射程","r",135,w=>w.r+" m"],["ACCURACY","準確","a",1,w=>Math.round(w.a*100)+"%"],["HE / SOFT","對步兵","s",125,w=>w.s],["AP POWER","穿甲","h",245,w=>w.h],["SUPPRESSION","壓制","sup",100,w=>w.sup||0],["RATE","射速","rpm",600,w=>Math.round(w.rpm)+" /min"]];

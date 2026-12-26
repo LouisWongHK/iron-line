@@ -136,7 +136,7 @@ function currentPackage(f,k){const opts=pkgFor(f,k);if(!opts)return 0;const id=s
 function selectedPackage(f,k){const opts=pkgFor(f,k);return opts?.[currentPackage(f,k)]||null}
 function configureMember(m, pkg){
  if(!pkg||!isRifleRole(m))return;
- m.w=[pkg[1]];m.s=pkg[2];m.weaponPackage=pkg[0];
+ m.w=[pkg[1]];m.s=pkg[2];m.weaponPackage=pkg[0];m.cls=/CLS trained/i.test(m.label||"");
  if(pkg[3]){m.unitAcc=(m.unitAcc||0)+.075;m.unitRange=(m.unitRange||1)*1.06;m.optics=true}
 }
 const caps={rifle:4,assault:3,recon:3,sf:2,mg:3,eng:3,rpg:3,atgm:3,drone:3,babayaga:2,sniper:2,thermo:2};

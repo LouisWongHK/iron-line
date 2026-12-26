@@ -71,21 +71,23 @@ function processEngineerRepairs(dt){
   const target=G.U.find(u=>u.id===engineer.repairTarget&&u.p===engineer.p&&u.K.armor);
   const vehicle=target?.m.find(m=>m.veh&&m.hp>0);
   if(!target||!vehicle||vehicle.hp>=vehicle.max-.01){
-   engineer.repairTarget=null;engineer.repairNoSupply=false;
+   engineer.repairTarget=null;engineer.repairNoSupply=false;engineer.repairPause=null;
    if(engineer.order==="repair")engineer.order="hold";
    if(G.sel===engineer.id)panel();
    continue;
   }
-  if(engineer.lane!==target.lane||Math.abs(engineer.x-target.x)>8)continue;
+  const setPause=reason=>{if(engineer.repairPause!==reason){engineer.repairPause=reason;if(G.sel===engineer.id)panel()}};
+  if(engineer.lane!==target.lane||Math.abs(engineer.x-target.x)>8){setPause("MOVING");continue}
+  if(engineer.m.some(m=>m.hp>0&&(m.pin||0)>55)){setPause("SUPPRESSED");continue}
   const threatened=G.U.some(enemy=>enemy.p!==engineer.p&&enemy.lane===target.lane&&Math.abs(enemy.x-target.x)<16&&enemy.m.some(m=>m.hp>0));
-  if(threatened)continue;
+  if(threatened){setPause("THREAT");continue}
   const doctrine=NATIONAL_DOCTRINE?.[G.P[engineer.p].key],rate=3.2*(doctrine?.engineerWork||1);
   const available=(G.P[engineer.p].sup||0),supplyPerHp=.38;
   const restored=Math.min(vehicle.max-vehicle.hp,rate*dt,available/supplyPerHp);
-  if(restored<=0){engineer.repairNoSupply=true;continue}
+  if(restored<=0){setPause("SUPPLY");engineer.repairNoSupply=true;continue}
   G.P[engineer.p].sup=Math.max(0,available-restored*supplyPerHp);
   vehicle.hp=Math.min(vehicle.max,vehicle.hp+restored);
-  engineer.repairNoSupply=false;
+  engineer.repairNoSupply=false;engineer.repairPause=null;
   engineer.repairHudT=(engineer.repairHudT||0)-dt;
   if(engineer.repairHudT<=0){engineer.repairHudT=.45;if(G.sel===engineer.id)panel()}
   if(vehicle.hp>=vehicle.max-.01){

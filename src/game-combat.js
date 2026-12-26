@@ -97,6 +97,41 @@ function processEngineerRepairs(dt){
   }
  }
 }
+function processMechanizedReplenishment(dt){
+ if(!G||G.deploy)return;
+ const COST=24,SECONDS=7,MAX_DISTANCE=9,THREAT_DISTANCE=20;
+ for(const squad of G.U){
+  if(squad.K.armor||!squad.m.some(m=>m.hp>0)||squad.order==="retreat"||squad.order==="back")continue;
+  const original=squad.initialPersonnel||squad.m.length;
+  if(squad.m.length>=original){squad.reinforceVehicle=null;squad.reinforceProgress=0;squad.reinforceState=null;continue}
+  let vehicleUnit=G.U.find(v=>v.id===squad.reinforceVehicle&&v.p===squad.p&&v.K.armor&&["apc","ifv"].includes(v.k)&&v.m.some(m=>m.veh&&m.hp>0));
+  if(!vehicleUnit){
+   const candidates=G.U.filter(v=>v.p===squad.p&&v.K.armor&&["apc","ifv"].includes(v.k)&&v.lane===squad.lane&&v.m.some(m=>m.veh&&m.hp>0&&m.hp/m.max>.25)&&Math.abs(v.x-squad.x)<=MAX_DISTANCE&&(v.m[0].reinforceUsed||0)<(v.k==="apc"?4:3));
+   candidates.sort((a,b)=>Math.abs(a.x-squad.x)-Math.abs(b.x-squad.x));
+   vehicleUnit=candidates[0];if(!vehicleUnit){squad.reinforceVehicle=null;squad.reinforceProgress=0;squad.reinforceState=null;continue}
+   squad.reinforceVehicle=vehicleUnit.id;squad.reinforceProgress=squad.reinforceProgress||0;
+  }
+  const vehicle=vehicleUnit.m.find(m=>m.veh&&m.hp>0);
+  if(vehicleUnit.lane!==squad.lane||Math.abs(vehicleUnit.x-squad.x)>MAX_DISTANCE){squad.reinforceState="RANGE";continue}
+  if(vehicle.hp/vehicle.max<=.25){squad.reinforceState="VEHICLE";continue}
+  const threatened=G.U.some(enemy=>enemy.p!==squad.p&&enemy.lane===squad.lane&&Math.abs(enemy.x-squad.x)<THREAT_DISTANCE&&enemy.m.some(m=>m.hp>0));
+  if(threatened){squad.reinforceState="THREAT";continue}
+  if((G.P[squad.p].sup||0)<COST){squad.reinforceState="SUPPLY";continue}
+  squad.reinforceState="WORKING";squad.reinforceProgress=Math.min(SECONDS,squad.reinforceProgress+dt);
+  if(squad.reinforceProgress<SECONDS)continue;
+  const entry=squad.m.find(m=>!m.veh),roster=window.IRON_LINE_SQUAD_AI?.buildRoster(G.P[squad.p],squad.k,G.P[squad.p].D[squad.k]),template=roster?.[squad.m.length%Math.max(1,roster.length)]||entry;
+  if(!template){squad.reinforceState="UNAVAILABLE";continue}
+  G.P[squad.p].sup-=COST;vehicle.reinforceUsed=(vehicle.reinforceUsed||0)+1;
+  const member={x:squad.x-G.P[squad.p].dir*R()*1.5,y:LANES[squad.lane]+(R()-.5)*2,pin:0,cool:R()*.8,flash:0,walk:0,moving:false,hit:0,wcool:[R(),R()],hp:template.hp||42,max:template.max||template.hp||42,w:[template.w||"rifle"],s:template.s||"rifle",label:template.n||template.role||"Rifleman",role:template.role||template.n||"Rifleman",damageReduction:template.damageReduction||0};
+  member.squadKind=squad.k;member.combatOwner=squad.p;member.combatSide=G.P[squad.p].D.name;member.combatStats={kills:0,vehicleKills:0,damage:0};member.combatName=member.label+" · "+unitDisplayName(G.P[squad.p].D,squad.k)+" "+squad.id;
+  if(window.IRON_LINE_SQUAD_AI?.traitsFor)member.traits=window.IRON_LINE_SQUAD_AI.traitsFor(squad.id*31+squad.m.length*13);
+  squad.m.push(member);G.personnel?.push(member);
+  if(G.custom&&(squad.p===G.me||G.mode==="pvp"))enlistCustom({...squad,m:[member]});
+  squad.reinforceProgress=0;squad.reinforceState="COMPLETE";
+  toast(uiText("MECHANISED REINFORCEMENT · "+(squad.k||"SQUAD").toUpperCase(),"機械化補充兵力 · "+(squad.k||"小隊")),1100);
+  if(G.sel===squad.id)panel();
+ }
+}
 function autoGrenades(){if(!G)return;for(const u of G.U){if(u.K.armor||!u.m.some(m=>m.hp>0))continue;const enemies=G.U.filter(e=>e.p!==u.p&&e.lane===u.lane).flatMap(e=>e.m.filter(m=>m.hp>0&&!m.veh).map(m=>({m,u:e,d:Math.abs(m.x-u.x)}))).sort((a,b)=>a.d-b.d);const nearest=enemies[0];if(nearest&&nearest.d<=13&&(u.fragCd||0)<=0){const target=nearest.m,cluster=enemies.filter(e=>Math.abs(e.m.x-target.x)<6).length,friendlyTooClose=G.U.filter(f=>f.p===u.p&&f.lane===u.lane).some(f=>f.m.some(m=>m.hp>0&&Math.abs(m.x-target.x)<5.2));if(!friendlyTooClose&&cluster>=1){G.bombs.push({x:target.x,y:target.y,t:.85,r:3,d:58,p:u.p,grenade:true});u.fragCd=G.P[u.p].up.grenadeTraining?17.6:22;}}}}function step(dt){if(G.camp&&G.deploy){effects(dt);return}if(!G.tutorial?.active)G.t+=dt;voiceTick(dt);window.IRON_LINE_AUDIO?.setView(cam.x,spanW());window.IRON_LINE_AUDIO?.tick(dt,{intensity:Math.min(1,G.U.length/18),armour:G.U.some(u=>u.K.armor),vehicleX:G.U.find(u=>u.K.armor)?.x});
  if(G.smokeZones){G.smokeZones.forEach(z=>z.t-=dt);G.smokeZones=G.smokeZones.filter(z=>z.t>0)}
  G.P.forEach((P,i)=>{let inc=(G.custom?(G.supplyIncomeRate||5):15)*(P.up.supply?1.25:1);if(G.mode==="defend"&&i!==G.me)inc=0;if(G.mode==="skirmish"&&i!==G.me)inc*=.76;if(G.camp)inc=i?0:G.M.inc;const supplyCap=G.camp?2200:1500;P.sup=Math.min(supplyCap,P.sup+inc*dt);for(const k in P.cd)P.cd[k]-=dt});
@@ -105,7 +140,7 @@ function autoGrenades(){if(!G)return;for(const u of G.U){if(u.K.armor||!u.m.some
   u.m.forEach((m,i)=>{if(m.hp<=0)return;m.sayT-=dt;if(m.res)return;const personalityNerve=m.personality==="veteran"?1.2:m.personality==="young"?.82:m.personality==="cynic"?.9:m.personality==="patriot"?1.08:1;const nerve=personalityNerve*(m.memoryNerve||1)*(1+(m.unitNerve||0))*(m.traits?.discipline||1)*(m.traits?.morale||1)*(1+(m.vetStars||0)*.06)*(m.nationNerve||1);m.pin=Math.max(0,(m.pin||0)-dt*(u.cover?22:15)*nerve*(P.up.combinedArmsDrill?1.1:1));m.still=m.moving?0:(m.still||0)+dt;const q=slot(u,m,i),dx=q.x-m.x,dy=q.y-m.y,dist=Math.hypot(dx,dy),sp=(m.veh?(m.limp?1.6:4.8):4.6*(m.moveFactor||1)*(m.limp?.65:1)*(1-.75*m.pin/100)*(m.pin>55?.18:1))*dt;
    m.moving=dist>.12;if(m.moving){const k=Math.min(1,sp/dist);m.x+=dx*k;m.y+=dy*k;m.walk+=dt*8.5;if(m.veh&&R()<dt*.12)window.IRON_LINE_AUDIO?.play("tracks",m.x,.14)}
    m.flash-=dt;m.hit-=dt;if(m.flash<=0)m.face=m.moving&&Math.abs(dx)>.3?Math.sign(dx):P.dir;
-   if(m.x>-3&&m.x<LEN+3&&u.order!=="back"&&u.order!=="retreat")m.w.forEach((w,wi)=>shoot(u,m,wi,w,dt))})}processEngineerRepairs(dt);autoGrenades();
+   if(m.x>-3&&m.x<LEN+3&&u.order!=="back"&&u.order!=="retreat")m.w.forEach((w,wi)=>shoot(u,m,wi,w,dt))})}processEngineerRepairs(dt);processMechanizedReplenishment(dt);autoGrenades();
  for(const s of G.shots){s.t+=dt;if(s.tg&&s.tg.hp>0){s.x1=s.tg.x;s.y1=s.tg.y}
   if((s.k==="missile"||s.k==="rocket")&&s.t>0&&R()<dt*30){const k=s.t/s.dur;smoke(s.x0+(s.x1-s.x0)*k,s.y0+(s.y1-s.y0)*k,arc(s,k),.7,.6,"#cfc8b4",.3)}
   if(s.t>=s.dur&&s.w){explode(s.x1,s.y1,s.w.sp,false);G.currentAttacker=s.attacker||null;splash(s.x1,s.y1,s.w.sp,s.w.s*s.dm,s.w.h*s.dm,s.by);G.currentAttacker=null}}

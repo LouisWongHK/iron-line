@@ -42,7 +42,7 @@
     tavorx95:{...WP.tavorx95,a:.60,cd:1.2},akm:{...WP.akm,a:.51,cd:1.34},rpk:{...WP.rpk,r:49,s:10,a:.41,cd:1.16,n:9,sup:20},
     rshg2:{...WP.thermo,r:34,s:78,h:25,a:.34,cd:9.0},qlg10:{...WP.gl,r:38,s:25,h:8,a:.78,cd:5.4,n:1,sp:3,sup:35},
     gl40:{...WP.gl,r:34,s:22,h:6,a:.76,cd:4.9},
-    lancet:{...WP.fpv,r:104,s:36,h:142,a:.78,cd:8.2},albatross2:{...WP.fpv,r:112,s:28,h:90,a:.72,cd:9.2},ch901:{...WP.fpv,r:96,s:32,h:112,a:.74,cd:8.8},skylark:{...WP.fpv,r:88,s:20,h:40,a:.7,cd:9.8},shahed136:{...WP.heavyDrone,r:118,s:70,h:110,a:.7,cd:12},rq11:{...WP.fpv,r:90,s:18,h:35,a:.76,cd:10},
+    babayaga:{...WP.heavyDrone,r:110,s:64,h:100,a:.72,cd:11.5},lancet:{...WP.fpv,r:104,s:36,h:142,a:.78,cd:8.2},albatross2:{...WP.fpv,r:112,s:28,h:90,a:.72,cd:9.2},ch901:{...WP.fpv,r:96,s:32,h:112,a:.74,cd:8.8},skylark:{...WP.fpv,r:88,s:20,h:40,a:.7,cd:9.8},shahed136:{...WP.heavyDrone,r:118,s:70,h:110,a:.7,cd:12},rq11:{...WP.fpv,r:90,s:18,h:35,a:.76,cd:10},
     g3a3:{...WP.rifle,r:35,s:10,h:.2,a:.52,cd:1.36,n:3,sup:5},mk18:{...WP.m4a1,r:42,s:13,h:.3,a:.68,cd:1.14,n:3,sup:5},
     gp:{...WP.gl,s:20,a:.72,cd:5.2,n:1,sp:2.5,sup:31}
   });

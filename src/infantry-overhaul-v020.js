@@ -113,6 +113,8 @@ const nationalRoster={
  }
 };
 for(const [f,classes] of Object.entries(nationalRoster))for(const [k,[name,items]] of Object.entries(classes))SIDES[f][k]=[name,items];
+const riflePersonnel={ua:10,ru:7,tw:9,cn:9,il:8,ps:6,ir:8,us:9};
+for(const [f,n] of Object.entries(riflePersonnel)){SIDES[f].unitCostScale=SIDES[f].unitCostScale||{};SIDES[f].unitCostScale.rifle=(SIDES[f].unitCostScale.rifle||1)*(.85+(n-6)*.05)}
 delete SIDES.ru.babayaga;
 for(const f of Object.keys(SIDES)){if(SIDES[f].drone)SIDES[f].drone[0]="FPV / Drone Team";if(SIDES[f].babayaga)SIDES[f].babayaga[0]="Baba Yaga heavy bomber team"}
 Object.assign(WP,{hk79:{...WP.gl,r:32,s:20,a:.71,cd:5.2,n:1,sp:2.5,sup:30}});

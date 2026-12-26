@@ -23,7 +23,7 @@ function splash(x,y,r,soft,hard,by,friendly){for(const u of G.U.slice()){if(!fri
 function smokeObscures(x1,y1,x2,y2){if(!G.smokeZones)return false;return G.smokeZones.some(z=>{const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy||1,t=clamp(((z.x-x1)*dx+(z.y-y1)*dy)/l,0,1),px=x1+t*dx,py=y1+t*dy;return Math.hypot(z.x-px,(z.y-py)*1.2)<z.r&&z.t>0})}
 function findTarget(u,m,w){const P=G.P[u.p];let best=null,bu=null,bs=1e9;
  for(const e of G.U){if(e.p===u.p||(G.fowEnabled&&!isUnitSpotted(u.p,e)))continue;if(Math.abs(e.lane-u.lane)>1)continue;
-  for(const t of e.m){if(t.hp<=0||t.x<-3||t.x>LEN+3)continue;if(smokeObscures(m.x,m.y,t.x,t.y))continue;if(t.veh&&!w.h)continue;const dx=Math.abs(t.x-m.x),dy=Math.abs(t.y-m.y);const d=dx+dy*.6;if(d>w.r*(m.nationRange||1)*(m.unitRange||1)*(u.cover?1.08:1)*(u.k==="rifle"&&P.up.rifleOptics?1.15:1))continue;
+  for(const t of e.m){if(t.hp<=0||t.x<-3||t.x>LEN+3)continue;if(t.veh&&!w.h)continue;const dx=Math.abs(t.x-m.x),dy=Math.abs(t.y-m.y);const d=dx+dy*.6;if(d>w.r*(m.nationRange||1)*(m.unitRange||1)*(u.cover?1.08:1)*(u.k==="rifle"&&P.up.rifleOptics?1.15:1))continue;
    let sc=d+R()*7;if(t.veh)sc-=w.h>=20?100:0;if(Math.abs(e.lane-u.lane))sc+=8;if(sc<bs){bs=sc;best=t;bu=e}}}
  return best?{t:best,u:bu}:null}
 function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100;const traits=m.traits||{};m.wcool[wi]-=dt*(1-.5*pin)*clamp(traits.reaction||1,.75,1.25)*(1+Math.min(.12,(traits.experience||0)*.012))*(1+(m.vetStars||0)*.05)*(m.nationRate||1);if(m.wcool[wi]>0||!w.n)return false;

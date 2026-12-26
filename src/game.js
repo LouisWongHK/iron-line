@@ -44,7 +44,7 @@ window.IRON_LINE_CONQUEST_BRIDGE={
  launch(config={}){
   pick.theatre="open";pick.map=config.map||"desert-outpost";pick.player=config.player||"ua";pick.enemy=config.enemy||"ru";pick.mode="skirmish";pick.ai=1;
   pick.assignment=(ASSIGNMENTS[pick.player]||[])[0]?.[0]||"";
-  start();
+  start({skipDeployment:true});
   G.conquestBattle=true;G.conquestSectorId=config.sectorId||"";G.conquestSquadLimit=Math.max(2,config.squadLimit||8);G.conquestSquadsUsed=0;
   G.P[0].sup=Math.max(180,config.supply||420);G.P[1].sup=Math.max(220,config.enemySupply||360);
   panel();toast(uiText("CONQUEST RESERVE · "+G.conquestSquadLimit+" SQUADS AVAILABLE","征服預備隊 · 可部署 "+G.conquestSquadLimit+" 支小隊"),2200);

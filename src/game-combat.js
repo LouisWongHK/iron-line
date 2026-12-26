@@ -120,7 +120,7 @@ function bot(dt){const e=1-G.me,P=G.P[e];
   const local=G.U.filter(u=>u.p===G.me&&u.lane===lane),armour=local.some(u=>u.K.armor);
   const infantry=local.reduce((n,u)=>n+(u.K.armor?0:u.m.length),0),r=R();
   const enemyArmour=G.U.filter(u=>u.p===e&&u.K.armor).length;
-  const armourPool=["apc","ifv","tank2","tank"].filter(k=>hasUnit(P.D,k));
+  const armourPool=["scout","apc","ifv","tank2","tank"].filter(k=>hasUnit(P.D,k));
   if(G.t>88&&hasUnit(P.D,"spg")&&R()<.035+G.aiLevel*.012)return "spg";
   if(G.t>28&&enemyArmour<(G.aiLevel>=2?2:1)&&r<tendency.armour){if(P.key==="ru"&&R()<.18&&hasUnit(P.D,"tos"))return "tos";return armourPool.length?armourPool[Math.floor(R()*armourPool.length)]:"rifle"}
   // Counter the actual lane threat instead of reacting to armour elsewhere.

@@ -201,7 +201,7 @@
   // Unit movement and individual soldier movement use the same class doctrine.
   const originalMoveSquad = moveSquad;
   moveSquad = function(u,dt) {
-    const factor = u && !u.K?.armor ? (u.moveFactor||1) : 1;
+    const factor = u && !u.K?.armor ? infantryCostMoveFactor(u) : 1;
     return originalMoveSquad(u,dt*factor);
   };
 

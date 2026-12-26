@@ -113,7 +113,8 @@ const nationalRoster={
  }
 };
 for(const [f,classes] of Object.entries(nationalRoster))for(const [k,[name,items]] of Object.entries(classes))SIDES[f][k]=[name,items];
-delete SIDES.ru.babayaga;\nfor(const f of Object.keys(SIDES)){if(SIDES[f].drone)SIDES[f].drone[0]="FPV / Drone Team";if(SIDES[f].babayaga)SIDES[f].babayaga[0]="Baba Yaga heavy bomber team"}
+delete SIDES.ru.babayaga;
+for(const f of Object.keys(SIDES)){if(SIDES[f].drone)SIDES[f].drone[0]="FPV / Drone Team";if(SIDES[f].babayaga)SIDES[f].babayaga[0]="Baba Yaga heavy bomber team"}
 Object.assign(WP,{hk79:{...WP.gl,r:32,s:20,a:.71,cd:5.2,n:1,sp:2.5,sup:30}});
 KINDS.rifle.cost=160;KINDS.assault.cost=195;KINDS.recon.cost=190;KINDS.sf.cost=330;KINDS.mg.cost=145;KINDS.eng.cost=180;KINDS.rpg.cost=130;KINDS.atgm.cost=225;KINDS.drone.cost=185;KINDS.babayaga.cost=295;KINDS.sniper.cost=180;
 KINDS.thermo={cost:145,cd:24};if(!KEYS.includes("thermo"))KEYS.push("thermo");

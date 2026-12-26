@@ -5,6 +5,7 @@ function tap(px,py){deployPointer={x:px,y:py};const wx=(px-W/2)/S+cam.x,wy=(py-T
  let p=G.me;if(G.mode==="pvp")p=G.armed[0]&&G.armed[1]?(wx<LEN/2?0:1):G.armed[1]?1:0;
  const k=G.armed[p];
  if(k){if(G.pause&&!G.deploy)return;
+  if(G.custom&&G.deploy&&(k==="facility"||k==="depot")){toast(uiText("BUILDINGS UNLOCK AFTER THE BATTLE STARTS","正式開戰後才能建造設施"),1200);return}
   if(k==="facility"){if(buildNationalStructure(p,wx,wy))G.armed[p]=null;return}
   if(k==="depot"){if(buildSupplyDepot(p,wx,wy))G.armed[p]=null;return}
   if(G.custom&&G.deploy&&k[0]!=="f"){const reason=deploymentFailureReason(k,wx,wy,p);if(reason){toast(reason,1500);return}const lane=LANES.reduce((b,y,i)=>Math.abs(y-wy)<Math.abs(LANES[b]-wy)?i:b,0),dropX=p===0?clamp(wx,8,72):clamp(wx,LEN-72,LEN-8);if(spawn(p,k,lane,false,dropX)){G.armed[p]=null;panel();cbar()}else toast(uiText("DEPLOYMENT REJECTED · CHECK THE ZONE, POINTS AND SUPPLIES","部署失敗 · 請檢查部署區、點數及補給"),1500);return}

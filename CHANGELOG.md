@@ -1,3 +1,10 @@
+## v0.19.1 — Engineer Vehicle Repair
+- Completed the existing engineer repair order with an actual in-battle vehicle repair process.
+- Engineers must reach the damaged friendly vehicle, remain in the same lane and work outside immediate enemy pressure.
+- Repairs restore 3.2 vehicle HP per second (modified by national engineer-work doctrine) and consume 0.38 supply per HP restored.
+- Repairs pause when supplies run out or enemy units threaten the repair site; destroyed vehicles cannot be recovered.
+- The selected engineer panel now reports repair progress and supply shortages.
+
 ## v0.19.0 — Scout Vehicle Role
 - Added a faction-adapted reconnaissance vehicle using each faction's existing APC visual and weapon profile.
 - Scout vehicles move faster, have lighter protection and extend friendly spotting range to 108 world units.

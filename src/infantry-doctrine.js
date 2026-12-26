@@ -178,7 +178,7 @@
     if (!u || u.K?.armor) return u;
     const role = profiles[u.k];
     if (!role) return u;
-    u.moveFactor = role.speed;
+    const mobility = clamp(1.12-(unitSupplyCost(G.P[p],u.k)||u.supplyPaid||40)/700,.78,1.08);\n    u.moveFactor = mobility;
     for (const m of u.m) {
       const base = role.hp;
       m.hp = base;
@@ -201,7 +201,8 @@
   // Unit movement and individual soldier movement use the same class doctrine.
   const originalMoveSquad = moveSquad;
   moveSquad = function(u,dt) {
-    const factor = u && !u.K?.armor ? (u.moveFactor||1) : 1;
+    const cost = u && !u.K?.armor ? (unitSupplyCost(G.P[u.p],u.k)||u.supplyPaid||40) : 0;
+    const factor = u && !u.K?.armor ? clamp(1.12-cost/700,.78,1.08) : 1;
     return originalMoveSquad(u,dt*factor);
   };
 

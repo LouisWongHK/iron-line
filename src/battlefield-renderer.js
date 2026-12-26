@@ -4,7 +4,7 @@
  function paintBattlefieldScene({G,X0,X1,S,SKY,DEPTH,viewH,cam,DPR,mk,rnd,crater,trench,stain,LANES,R,LEN,TAU}){
   const cacheKey=JSON.stringify([G.theatre,X0,X1,S,SKY,DEPTH,viewH(),cam.dock,DPR,G.covers||[],G.scars||[],G.blood||[]]);
   if(cacheKey===cachedKey&&cachedScene)return cachedScene;
-  const t=G.theatre,r=rnd(t==="donbas"?5:9),ww=(X1-X0)*S,MW=X1-X0,hh=SKY+Math.max(DEPTH+2,viewH()+cam.dock/S+2)*S;const BGS=Math.min(DPR*.58,Math.sqrt(11e6/(ww*hh)),16000/ww);const bg=mk(ww*BGS,hh*BGS);const g=bg.getContext("2d");const bgx=g;g.scale(BGS,BGS);g.translate(-X0*S,SKY);
+  const t=G.theatre,r=rnd(t==="donbas"?5:9),ww=(X1-X0)*S,MW=X1-X0,hh=SKY+Math.max(DEPTH+2,viewH()+cam.dock/S+2)*S;const BGS=Math.min(1/3,Math.sqrt(11e6/(ww*hh)),16000/ww);const bg=mk(ww*BGS,hh*BGS);const g=bg.getContext("2d");const bgx=g;g.scale(BGS,BGS);g.translate(-X0*S,SKY);
    const X=x=>x*S,Y=y=>y*S,blot=(x,y,a,b,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(X(x),Y(y),a*S,b*S,(r()-.5)*.6,0,TAU);g.fill()};
    const sky=g.createLinearGradient(0,-SKY,0,0);sky.addColorStop(0,"#7f878a");sky.addColorStop(1,"#cfc9b4");g.fillStyle=sky;g.fillRect(X(X0),-SKY,ww,SKY+2);
    for(let i=0;i<130;i++)blot(X0+r()*MW,-(.2+r()*.8)*SKY/S,3+r()*9,.5+r()*1.4,r()<.5?"#e4ded022":"#4d4f4c22");
@@ -30,6 +30,7 @@
    // grain tile
    const grain=mk(128,128);const n=grain.getContext("2d");for(let i=0;i<2600;i++){n.fillStyle=R()<.5?"#0000001e":"#ffffff14";n.fillRect(R()*128,R()*128,1,1)}
    for(const c of G.scars||[])crater(g,c.x,c.y,c.r,S);for(const b of G.blood||[])stain(g,b,S)
+  window.IRON_LINE_PIXEL?.pixelateMap(bg);
   cachedKey=cacheKey;cachedScene={bg,bgx,BGS,grain};return cachedScene;
  }
  window.IRON_LINE_BATTLEFIELD_RENDERER=Object.freeze({paintBattlefieldScene});

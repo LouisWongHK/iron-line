@@ -156,7 +156,7 @@ spawn=function(p,k,lane,free,at){
  const training={rifle:1,assault:1.12,recon:1.08,sf:1.22,mg:1.03,eng:1.1,rpg:1.02,atgm:1.05,drone:1.04,babayaga:1.05,sniper:1.14,thermo:1.02}[k]||1;
  for(const m of u.m){
   configureMember(m,pkg);
-  m.armourClass=(m.armourClass||0)+armour;
+  m.armourClass=armour;
   m.damageReduction=1-(1-clampN(m.damageReduction||0,0,.7))*(1-addedArmour);
   m.trainingTier=training;
   m.unitAcc=(m.unitAcc||0)+(training-1)*.055;

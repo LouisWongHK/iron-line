@@ -161,8 +161,9 @@ spawn=function(p,k,lane,free,at){
   m.armourClass=armour;
   m.damageReduction=armour;
   m.trainingTier=training;
-  m.unitAcc=(m.unitAcc||0)+(training-1)*.055;
-  m.unitNerve=(m.unitNerve||0)+(training-1)*.16;
+  m.unitAcc=(m.unitAcc||0)+({rifle:0,assault:.12,recon:.09,sf:.16,mg:.02,eng:.08,rpg:.02,atgm:.04,drone:.03,babayaga:.03,sniper:.15,thermo:.02}[k]||0);
+  m.unitRate=(m.unitRate||0)+({rifle:0,assault:.12,recon:.06,sf:.14,mg:.03,eng:.05,rpg:.02,atgm:.03,drone:.02,babayaga:.02,sniper:.05,thermo:.02}[k]||0);
+  m.unitNerve=(m.unitNerve||0)+({rifle:0,assault:.12,recon:.08,sf:.20,mg:.04,eng:.08,rpg:.02,atgm:.04,drone:.04,babayaga:.04,sniper:.12,thermo:.02}[k]||0);
   m._infantry20=true;
  }
  u.doctrinePackage=pkg?.[0]||"National standard";
@@ -187,13 +188,10 @@ findRescuer=function(casualty){
 };
 const oldShoot=shoot;
 shoot=function(u,m,wi,wname,dt){
- const before=m?.pin||0;
- const fired=oldShoot(u,m,wi,wname,dt);
- if(fired&&m&&u?.m){
-  // Assault troops and special operations personnel recover from incoming suppression faster.
-  if(u.k==="assault"||u.k==="sf")m.pin=Math.max(0,(m.pin||0)*(u.k==="sf"?.76:.88));
- }
- return fired;
+ // Hardened training reduces the incoming suppression penalty before accuracy and reload are calculated.
+ if(m&&u?.k==="assault")m.pin=Math.max(0,(m.pin||0)*.72);
+ else if(m&&u?.k==="sf")m.pin=Math.max(0,(m.pin||0)*.55);
+ return oldShoot(u,m,wi,wname,dt);
 };
 // Special forces deploy a short defensive smoke screen on first contact, with a squad-level cooldown.
 const oldHurt=hurt;

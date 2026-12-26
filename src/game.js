@@ -4,9 +4,11 @@ let deployPointer={x:W/2,y:H/2};
 function tap(px,py){deployPointer={x:px,y:py};const wx=(px-W/2)/S+cam.x,wy=(py-TOP)/S+cam.y;$("upg").style.display="none";
  let p=G.me;if(G.mode==="pvp")p=G.armed[0]&&G.armed[1]?(wx<LEN/2?0:1):G.armed[1]?1:0;
  const k=G.armed[p];
- if(k){if(G.pause)return;
+ if(k){if(G.pause&&!G.deploy)return;
   if(k==="facility"){if(buildNationalStructure(p,wx,wy))G.armed[p]=null;return}
   if(k==="depot"){if(buildSupplyDepot(p,wx,wy))G.armed[p]=null;return}
+  if(G.custom&&G.deploy&&k[0]!=="f"){const reason=deploymentFailureReason(k,wx,wy,p);if(reason){toast(reason,1500);return}const lane=LANES.reduce((b,y,i)=>Math.abs(y-wy)<Math.abs(LANES[b]-wy)?i:b,0),dropX=p===0?clamp(wx,8,72):clamp(wx,LEN-72,LEN-8);if(spawn(p,k,lane,false,dropX)){G.armed[p]=null;panel();cbar()}else toast(uiText("DEPLOYMENT REJECTED · CHECK THE ZONE, POINTS AND SUPPLIES","部署失敗 · 請檢查部署區、點數及補給"),1500);return}
+  if(G.custom&&G.deploy&&k[0]==="f"){toast(uiText("FIRE SUPPORT UNLOCKS AFTER THE BATTLE STARTS","正式開戰後才能呼叫炮火支援"),1000);return}
   if(G.camp&&G.deploy&&k[0]!=="f"){const reason=deploymentFailureReason(k,wx,wy,p);if(reason){toast(reason,1500);return}if(deployAt(k,wx,wy)){if(k==="ifv")G.bmd=false;G.armed[p]=null}else toast(uiText("DEPLOYMENT REJECTED · CHECK THE LANE AND SUPPLIES","部署失敗 · 請檢查戰線及補給"),1500);return}
   if(G.camp&&G.deploy){toast(uiText("ARTILLERY IS AVAILABLE AFTER THE BATTLE STARTS","開戰後才能呼叫炮火支援"),800);return}
   if(k[0]==="f"){if(fireSupport(p,+k[4],clamp(wx,0,LEN),clamp(wy,2,DEPTH-1)))G.armed[p]=null;else toast("NOT READY",700)}
@@ -17,7 +19,7 @@ function tap(px,py){deployPointer={x:px,y:py};const wx=(px-W/2)/S+cam.x,wy=(py-T
  if(window.IRON_LINE_TRENCH?.tap?.(hit,wx,wy,p))return;G.sel=hit?hit.id:null;panel();if(hit&&hit.p===0&&G.camp)fieldGuideEvent("select")}
 window.IRON_LINE_INPUT.install({canvas:cv,minimap:mini,getGame:()=>G,getCamera:()=>cam,getScale:()=>S,getZoom:()=>zoom,setZoom,clampCam,clampY,mapLength:()=>LEN,onTap:(x,y)=>tap(x,y),setDeployPointer:(x,y)=>{deployPointer={x,y}},cancelDeployment:()=>{G.armed[G.me]=null;hideUnitTip();toast(uiText("DEPLOYMENT CANCELLED","已取消部署"),850)}});
 $("zIn").onclick=()=>setZoom(zoom*1.2);$("zOut").onclick=()=>setZoom(zoom/1.2);
-$("start").onclick=()=>{$("cbar").style.display="none";start()};$("pause").onclick=()=>{G.pause=!G.pause;$("pause").textContent=G.pause?"Resume":"Pause"};
+$("start").onclick=()=>{$("cbar").style.display="none";start()};$("pause").onclick=()=>{if(G?.deploy)return;G.pause=!G.pause;$("pause").textContent=G.pause?"Resume":"Pause"};
 $("snd").onclick=()=>{mute=!mute;window.IRON_LINE_AUDIO?.setMuted(mute);$("snd").textContent=mute?"Muted":"Sound"};
 $("upBtn").onclick=()=>{$("upg").style.display==="flex"?$("upg").style.display="none":upgrades()};
 $("allBtn").onclick=()=>{for(const u of G.U)if(u.p===G.me&&!(G.mode==="duo"&&u.aiControlled)){if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="adv";cancelWork(u)}panel();voiceSay(G.me,"assault");};

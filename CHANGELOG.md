@@ -1,9 +1,9 @@
 ## v0.19.4 — National Arsenal Authenticity & Overall Review
-- Replaced generic weapon placeholders in faction rosters with identifiable real-world service weapons and systems: AK-74M, AK-12, T91, QBZ-191, Tavor X95, AKM, M4A1, RPK-74, PKM/PKP, Negev, M249, M240B, QJB-201, QJY-201, QBU-191/QBU-202, SVD, M110, Stugna-P, Kornet, Javelin, SPIKE, Kestrel, MATADOR and nation-appropriate grenade launchers.
+- Replaced generic weapon placeholders in the live faction rosters with identifiable service weapons and systems: AK-74M, AK-12, T91, QBZ-191, Tavor X95, AKM, G3A3, M4A1, Mk 18 CQBR, UAR-15, RPK-74, PKM/PKP, Negev, M249, M240B, QJB-201, QJY-201, QBU-191/QBU-202, SVD, SR-25, M110, Stugna-P, Kornet, Javelin, SPIKE, Kestrel, MATADOR, GP-25, M203/M320 and nation-appropriate grenade launchers.
 - Added weapon-specific combat profiles for the newly named weapons while retaining established balance families and squad-role behaviour.
 - Replaced generic armour labels with named national platforms, including faction-specific scout-vehicle designations; deployment cards now display the actual vehicle model rather than only a generic class.
 - Corrected platform/class naming for the PLA ZTZ-99A and Iranian BMP-2 / T-72S entries. Vehicle rendering continues to use the existing supported sprite identifiers.
-- Overall review found stale build metadata and asset cache-busting identifiers; build metadata and local asset cache keys are aligned to v0.19.4.
+- Overall review aligned stale build metadata and asset cache-busting identifiers. It also removed a duplicate movement wrapper that applied infantry cost scaling twice; infantry speed now uses the cost factor once in the core movement integrator.
 - Faction rosters remain representative game abstractions, not claims of universal issue or exact real-world unit establishments.
 
 ## v0.19.3 — Vehicle & Cost-Based Infantry Mobility

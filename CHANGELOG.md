@@ -1,3 +1,9 @@
+## v0.23.0 — Cute Tactical Pixel Art Asset Pipeline
+- Added an asynchronous PNG sprite-sheet loader for faction/role infantry, vehicles and aircraft, with nearest-neighbour rendering and legacy-renderer fallback.
+- Added the 8-faction chibi military art standard, animation row contracts, role silhouette guidance and vehicle/aircraft sheet specifications.
+- Added renderer hooks so completed art sheets take priority automatically without removing the existing procedural fallback.
+- Generated faction artwork is not included in this milestone; the image-generation quota was unavailable during this update. The art pipeline is ready for the approved master sprite and subsequent faction variants.
+
 ## v0.19.4 — National Arsenal Authenticity & Overall Review
 - Replaced generic weapon placeholders in the live faction rosters with identifiable service weapons and systems: AK-74M, AK-12, T91, QBZ-191, Tavor X95, AKM, G3A3, M4A1, Mk 18 CQBR, UAR-15, RPK-74, PKM/PKP, Negev, M249, M240B, QJB-201, QJY-201, QBU-191/QBU-202, SVD, SR-25, M110, Stugna-P, Kornet, Javelin, SPIKE, Kestrel, MATADOR, GP-25, M203/M320 and nation-appropriate grenade launchers.
 - Added weapon-specific combat profiles for the newly named weapons while retaining established balance families and squad-role behaviour.

@@ -16,7 +16,7 @@ const ASSIGNMENTS={
  us:[["airmobile","Air Mobile Task Force","Mobile infantry readiness.",{infantryAccuracy:.04,infantryNerve:.06}],["combined","Combined Arms Brigade","Balanced procurement.",{infantryCost:.96,vehicleCost:.96}],["armour","Armoured Brigade Combat Team","Improved vehicle damage.",{vehicleDamage:.09,vehicleCost:.95}]]
 };
 const persist=()=>{try{localStorage.setItem("ironline",JSON.stringify(save));const s=document.getElementById("saveStatus");if(s){s.textContent="SAVED";s.dataset.state="saved";s.title=uiText("Local campaign data saved","戰役資料已儲存")}}catch(e){const s=document.getElementById("saveStatus");if(s){s.textContent="SAVE FAILED";s.dataset.state="error";s.title=uiText("Could not write local save data","無法寫入本機存檔")}}};
-const pick={theatre:"open",map:"hostomel",player:"ua",enemy:"ru",mode:"skirmish",ai:1,assignment:"rapid-response"};
+const pick={theatre:"open",map:"hostomel",player:"ua",enemy:"ru",mode:"skirmish",ai:1,supplyIncome:"medium",assignment:"rapid-response"};
 let selectedMapFilter="all";
 const blankCombatStats=()=>({squadsDeployed:0,personnelCommitted:0,vehiclesDeployed:0,kia:0,wounded:0,evacuated:0,returned:0,vehiclesLost:0,vehiclesDestroyed:0,artilleryCalls:0,damageDealt:0,damageTaken:0});
 const AI_LEVELS={0:{name:"CADET",desc:"Mostly infantry; rare armour and limited artillery.",cadence:5.2,supply:230,wave:50,armour:.035,artillery:.055},1:{name:"REGULAR",desc:"Occasional armour and measured fire-support calls.",cadence:3.8,supply:300,wave:42,armour:.075,artillery:.10},2:{name:"VETERAN",desc:"More frequent armour and better-timed artillery.",cadence:3.0,supply:390,wave:36,armour:.12,artillery:.15},3:{name:"ELITE",desc:"Higher chance of combined-arms pressure, without extra unit health.",cadence:2.35,supply:480,wave:31,armour:.17,artillery:.20}};
@@ -80,6 +80,7 @@ function menu(){
  factionChips($("mEnemy"),pick.enemy,k=>pick.enemy=k);
  chips($("mMode"),Object.entries(MODES).map(([k,v])=>[k,v[0],v[1]]),pick.mode,k=>pick.mode=k);
  chips($("mAI"),Object.entries(AI_LEVELS).map(([k,v])=>[+k,v.name,v.desc]),pick.ai,k=>pick.ai=k);$("mAI").style.opacity=pick.mode==="pvp"?".35":"1";$("mAI").style.pointerEvents=pick.mode==="pvp"?"none":"auto";
+ chips($("mSupplyIncome"),[["low","LOW · 3/S","Slower reinforcement economy"],["medium","MEDIUM · 5/S","Standard reinforcement economy"],["high","HIGH · 8/S","Faster reinforcement economy"]],pick.supplyIncome,k=>pick.supplyIncome=k);
  const assignments=ASSIGNMENTS[pick.player]||[];if(!assignments.some(a=>a[0]===pick.assignment))pick.assignment=save.assignments[pick.player]||assignments[0]?.[0];const ar=$("mAssignment");if(ar){ar.innerHTML="";assignments.forEach(a=>{const b=document.createElement("button");b.className="assignmentChoice"+(a[0]===pick.assignment?" on":"");b.innerHTML="<b>"+a[1]+"</b><small>"+a[2]+"</small>";b.onclick=()=>{pick.assignment=a[0];save.assignments[pick.player]=a[0];persist();menu()};ar.appendChild(b)})}
  renderLoadoutChoices();$("brief").textContent=THEATRES[pick.theatre].brief+"  ·  "+MAP_PRESETS[pick.map].name+" — "+MAP_PRESETS[pick.map].sub;$("forceNote").textContent=SIDES[pick.player].name+" VS "+SIDES[pick.enemy].name+" · Armory unlocks · Maximum 10 loadout slots";renderSelectedMapPreview();renderBattleSummary()
 }

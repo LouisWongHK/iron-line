@@ -59,7 +59,7 @@ const baseAdvanceForNationalDoctrine=advance;
 advance=function(u){const fromCover=!!u?.cover;baseAdvanceForNationalDoctrine(u);if(fromCover&&G?.P?.[u.p]?.key==="ua")u.counterAttackT=8};
 function placeNationalStructure(p,x,lane){
  G.structures=G.structures||[];const P=G.P[p],d=NATIONAL_DOCTRINE[P.key];if(!d)return false;
- const built=G.structures.filter(st=>st.p===p).length,cap=d.facilityLimit||1;if(built>=cap){toast("NATIONAL FACILITY LIMIT REACHED · "+cap,1300);return false}
+ const built=G.structures.filter(st=>st.p===p&&st.type!=="supplyDepot").length,cap=d.facilityLimit||1;if(built>=cap){toast("NATIONAL FACILITY LIMIT REACHED · "+cap,1300);return false}
  const cost=scaledSupplyCost(P,d.cost,1+built*.42);if(P.sup<cost){toast("INSUFFICIENT SUPPLIES · "+cost,1200);return false}
  P.sup-=cost;const st={id:"ns"+p+"_"+(built+1),p,key:P.key,type:d.structure,name:d.structureName,x:clamp(x,8,LEN-8),lane,hp:100,timer:d.interval||0};G.structures.push(st);
  if(st.type==="coastalBunker"||st.type==="tunnelNetwork"){G.covers=G.covers||[];G.nextCover=G.nextCover||G.covers.length;const type=st.type==="coastalBunker"?"bunker":"building";G.covers.push({type,x:st.x-P.dir*2,lane,id:G.nextCover++,national:true})}
@@ -70,18 +70,34 @@ function buildNationalStructure(p,worldX,worldY){
  if(worldX<rearMin||worldX>rearMax){toast("FACILITIES MUST BE BUILT IN YOUR REAR AREA",1400);return false}
  const lane=LANES.reduce((best,y,i)=>Math.abs(y-worldY)<Math.abs(LANES[best]-worldY)?i:best,0);return placeNationalStructure(p,worldX,lane);
 }
+function buildSupplyDepot(p,worldX,worldY){
+ if(!G||!G.P[p])return false;const P=G.P[p],built=(G.structures||[]).filter(st=>st.p===p&&st.type==="supplyDepot").length;
+ if(built>=5){toast("SUPPLY DEPOT LIMIT REACHED · 5",1300);return false}
+ const rearMin=P.dir>0?8:LEN-36,rearMax=P.dir>0?36:LEN-8;
+ if(worldX<rearMin||worldX>rearMax){toast("SUPPLY DEPOTS MUST BE BUILT IN YOUR REAR AREA",1400);return false}
+ if(P.sup<300){toast("INSUFFICIENT SUPPLIES · 300",1200);return false}
+ const lane=LANES.reduce((best,y,i)=>Math.abs(y-worldY)<Math.abs(LANES[best]-worldY)?i:best,0);
+ P.sup-=300;G.structures=G.structures||[];G.structures.push({id:"sd"+p+"_"+(built+1),p,key:P.key,type:"supplyDepot",name:"Supply Depot",x:clamp(worldX,8,LEN-8),lane,hp:150,timer:0});
+ toast("SUPPLY DEPOT ESTABLISHED · +2 SUPPLY/SEC",1800);if(typeof decks!=="undefined"&&decks[p])deck(p,$(p===0?"cards":"cards2"));panel();return true;
+}
 function updateNationalStructures(dt){
  if(!G||G.deploy)return;
  G.structures=G.structures||[];
  // AI builds from its rear reserve; no engineer unit or front-line construction order is required.
+ // AI invests in rear logistics as the battle develops, rather than relying on passive income alone.
+ if(G.mode!=="pvp"&&G.t>35&&G.t>=(G.aiDepotBuildT||0)){
+  for(let p=0;p<2;p++)if(p!==G.me){const P=G.P[p],count=G.structures.filter(st=>st.p===p&&st.type==="supplyDepot").length;
+   if(count<5&&P.sup>=300){const lane=[0,1,2].sort((a,b)=>G.U.filter(u=>u.p===p&&u.lane===a).length-G.U.filter(u=>u.p===p&&u.lane===b).length)[0];if(buildSupplyDepot(p,P.dir>0?22:LEN-22,LANES[lane])){G.aiDepotBuildT=G.t+65;break}}
+  }
+ }
  if(G.mode!=="pvp"&&G.t>24&&G.t>=(G.nationalAiBuildT||0)){
-  for(let p=0;p<2;p++)if(p!==G.me){const P=G.P[p],d=NATIONAL_DOCTRINE[P.key],built=G.structures.filter(st=>st.p===p).length;
+  for(let p=0;p<2;p++)if(p!==G.me){const P=G.P[p],d=NATIONAL_DOCTRINE[P.key],built=G.structures.filter(st=>st.p===p&&st.type!=="supplyDepot").length;
    if(d&&built<(d.facilityLimit||1)){const lane=[0,1,2].sort((a,b)=>G.U.filter(u=>u.p===p&&u.lane===a).length-G.U.filter(u=>u.p===p&&u.lane===b).length)[0];if(placeNationalStructure(p,P.dir>0?22:LEN-22,lane)){G.nationalAiBuildT=G.t+18;break}}
   }
  }
  for(const st of G.structures){
   const P=G.P[st.p],enemy=1-st.p;
-  if(st.type==="supplyDepot")P.sup=Math.min(1500,P.sup+2.5*dt);
+  if(st.type==="supplyDepot")P.sup=Math.min(1500,P.sup+2*dt);
   if(st.type==="forwardHQ"){P.sup=Math.min(1500,P.sup+1.35*dt);P.morale=Math.min(100,P.morale+.035*dt)}
   if(st.type==="sensorPost"){
    for(const e of G.U)if(e.p===enemy&&Math.abs(e.x-st.x)<112)e.seen=true;

@@ -96,7 +96,7 @@
       ]],
       sf:["Liǎngqīng · Special operations group",[
         member("t91","t91","T91 rifle operator"),member("t91","t91","T91 rifle operator"),
-        member("t93","dmr","T93 sniper rifle marksman"),member("gl","t85","Grenadier"),
+        member("t93","dmr","T93 sniper rifle marksman"),member("t85gl","t85","T85 40 mm grenade launcher operator"),
         member("kestrel","at4","Kestrel 66 mm light anti-armour operator"),medic("t91","t91","Combat medic")
       ]]
     },

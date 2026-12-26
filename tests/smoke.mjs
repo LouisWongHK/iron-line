@@ -17,7 +17,7 @@ const trench = read("../src/trench-command.js");
 const trenchCss = read("../assets/css/trench-command.css");
 const awareness = read("../src/artillery-awareness.js");
 
-const loadOrder = ["src/game-data.js?v=0.19.0", ...moduleNames.map(name => "src/" + name + ".js?v=0.18.3"), "src/input.js?v=0.18.3", "src/game.js?v=0.18.3"];
+const loadOrder = ["src/game-data.js?v=0.19.0", ...moduleNames.map(name => "src/" + name + ".js?v=" + (["game-state","game-render"].includes(name) ? "0.18.9" : "0.18.3")), "src/input.js?v=0.18.3", "src/game.js?v=0.18.3"];
 let previousIndex = -1;
 for (const asset of loadOrder) {
   const currentIndex = html.indexOf(asset);

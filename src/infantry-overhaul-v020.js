@@ -3,7 +3,7 @@
 */
 (()=>{
 "use strict";
-const VERSION="0.20.0";
+const VERSION="0.20.1";
 const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // Rebuild the live national roster before the next battle. Every assistant carries a personal rifle;
@@ -146,6 +146,15 @@ function configureMember(m, pkg){
  m.w=[pkg[1]];m.s=pkg[2];m.weaponPackage=pkg[0];m.cls=/CLS trained/i.test(m.label||"");const labelSwap={qbz191:["QBZ-95","QBZ-191"],ak12:["AK-74M","AK-12"],uar15:["AK-74M","UAR-15"],khaybar:["G3A3","Khaybar"],m27:["M4A1","M27 IAR"]}[pkg[1]];if(labelSwap&&m.label)m.label=m.label.replace(labelSwap[0],labelSwap[1]);
  if(pkg[3]){m.unitAcc=(m.unitAcc||0)+.075;m.unitRange=(m.unitRange||1)*1.06;m.optics=true}
 }
+const ARMOUR_PACKAGES={
+ standard:{label:"Standard field kit",cost:0,dr:0,mobility:1},
+ reinforced:{label:"Reinforced soft armour",cost:10,dr:.025,mobility:.99},
+ plate:{label:"Plate carrier / heavy protection",cost:20,dr:.05,mobility:.96}
+};
+const ARMOUR_CLASSES=["rifle","assault","recon","sf","mg","eng","rpg","atgm","sniper","thermo"];
+const selectedArmour=(f,k)=>{const v=save.infantryArmourPackages?.[f]?.[k]||"standard";return ARMOUR_PACKAGES[v]?v:"standard"};
+window.IRON_LINE_INFANTRY_ARMOUR_COSTS=Object.fromEntries(ARMOUR_CLASSES.map(k=>[k,{standard:0,reinforced:10,plate:20}]));
+window.IRON_LINE_INFANTRY_SELECTED_ARMOUR=save.infantryArmourPackages||{};
 const caps={rifle:4,assault:3,recon:3,sf:2,mg:3,eng:3,rpg:3,atgm:3,drone:3,babayaga:2,sniper:2,thermo:2};
 const oldSpawn=spawn;
 spawn=function(p,k,lane,free,at){
@@ -160,7 +169,8 @@ spawn=function(p,k,lane,free,at){
  if(k==="assault")for(const m of u.m){m.hp=50;m.max=50}
  const nation=G.P[p].key;
  const pkg=selectedPackage(nation,k);
- const armour={rifle:.035,assault:.18,recon:.06,sf:.22,mg:.05,eng:.10,rpg:.04,atgm:.04,drone:.025,babayaga:.025,sniper:.06,thermo:.04}[k]||.035;
+ const baseArmour={rifle:.035,assault:.18,recon:.06,sf:.22,mg:.05,eng:.10,rpg:.04,atgm:.04,drone:.025,babayaga:.025,sniper:.06,thermo:.04}[k]||.035;
+  const armourKit=selectedArmour(nation,k),armour= Math.min(.28,baseArmour+ARMOUR_PACKAGES[armourKit].dr);
  const training={rifle:1,assault:1.20,recon:1.08,sf:1.28,mg:1.03,eng:1.1,rpg:1.02,atgm:1.05,drone:1.04,babayaga:1.05,sniper:1.14,thermo:1.02}[k]||1;
  for(const m of u.m){
   configureMember(m,pkg);
@@ -173,7 +183,7 @@ spawn=function(p,k,lane,free,at){
   m._infantry20=true;
  }
  u.doctrinePackage=pkg?.[0]||"National standard";
- u.armourProfile=armour;
+ u.armourProfile=armour;u.armourKit=ARMOUR_PACKAGES[armourKit].label;u.armourMobility=ARMOUR_PACKAGES[armourKit].mobility;
  return u;
 };
 // A direct hard cap applies equally to the player and all AI commanders because all deploy through spawn().
@@ -228,7 +238,7 @@ panel=function(){const r=oldPanel();try{
  const node=document.querySelector(".unitPanel,.unitDetail,.selectedUnit,.panelUnit");
  if(node&&!node.querySelector(".infantry20Summary")){
   const b=document.createElement("div");b.className="infantry20Summary";
-  b.textContent="ARMOUR "+Math.round((u.armourProfile||0)*100)+"%  ·  "+(u.doctrinePackage||"National standard")+"  ·  "+u.m.length+" PERSONNEL";
+  b.textContent="ARMOUR "+Math.round((u.armourProfile||0)*100)+"%  ·  "+(u.armourKit||"Standard field kit")+"  ·  "+(u.doctrinePackage||"National standard")+"  ·  "+u.m.length+" PERSONNEL";
   node.appendChild(b);
  }
  }catch(e){}return r};
@@ -252,11 +262,19 @@ function renderPackageSelector(){
   });
   section.append(row);
  }
+ const armourTitle=document.createElement("h2");armourTitle.textContent="INFANTRY PROTECTION KITS";
+ section.append(armourTitle);
+ const armourSub=document.createElement("p");armourSub.textContent="Choose protection per infantry class. Better protection adds a small supply surcharge and slightly reduces mobility.";section.append(armourSub);
+ const armourStyle=document.createElement("style");armourStyle.textContent=".infantryArmourChoice{margin:4px;padding:8px 10px;border:1px solid #59634c;background:#20271f;color:#e5e8dc;border-radius:4px;cursor:pointer}.infantryArmourChoice.active{border-color:#c4ad69;background:#3a3a29}.infantryArmourRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0}.infantryArmourRow b{min-width:76px}";section.append(armourStyle);
+ for(const k of ARMOUR_CLASSES){if(!SIDES[f][k])continue;const row=document.createElement("div");row.className="infantryArmourRow";const label=document.createElement("b");label.textContent=k.toUpperCase();row.append(label);
+  for(const id of Object.keys(ARMOUR_PACKAGES)){const opt=ARMOUR_PACKAGES[id],b=document.createElement("button");b.type="button";b.className="infantryArmourChoice"+(selectedArmour(f,k)===id?" active":"");b.textContent=opt.label+(opt.cost?" · +"+opt.cost+" SUP":"");b.onclick=()=>{save.infantryArmourPackages=save.infantryArmourPackages||{};save.infantryArmourPackages[f]=save.infantryArmourPackages[f]||{};save.infantryArmourPackages[f][k]=id;window.IRON_LINE_INFANTRY_SELECTED_ARMOUR=save.infantryArmourPackages;persist();renderArmory()};row.append(b)}
+  section.append(row);
+ }
  const note=document.createElement("small");note.textContent="Unit hard caps apply to both player and AI. Rifle squads are capped at 4; assault 3; recon 3; special forces 2 per commander.";
  section.append(note);root.append(section);
 }
 const oldRender=renderArmory;
 renderArmory=function(){const v=oldRender();renderPackageSelector();return v};
-window.IRON_LINE_INFANTRY_V020=Object.freeze({version:VERSION,caps,packages:basePackages,armour:{rifle:.035,assault:.095,recon:.055,sf:.13},weaponDamageSource:"individual WP profile"});
+window.IRON_LINE_INFANTRY_V020=Object.freeze({version:VERSION,caps,packages:basePackages,armourPackages:ARMOUR_PACKAGES,armour:{rifle:.035,assault:.18,recon:.06,sf:.22},weaponDamageSource:"individual WP profile"});
 window.dispatchEvent(new CustomEvent("ironline:infantry-ready",{detail:{version:VERSION}}));
 })();

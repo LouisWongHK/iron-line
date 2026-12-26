@@ -51,6 +51,7 @@ function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100;
  if(R()<acc){G.currentAttacker=m;hurt(tg.u,t,(t.veh?w.h:w.s)*dm,u.p);G.currentAttacker=null;window.IRON_LINE_VFX?.burst("impact",t.x,t.y,t.veh?1.8:1)}else{smoke(t.x+(R()-.5)*3,t.y,.1,.6,.4,"#b3a27a",1);window.IRON_LINE_AUDIO?.play("whizz",m.x,.16);window.IRON_LINE_VFX?.burst("impact",t.x,t.y,.65)}
  return true}
 function infantryCostMoveFactor(u){const cost=unitSupplyCost(G.P[u.p],u.k);return clamp(.86+(cost-75)*.0018,.86,1.25)}
+const baseInfantryCostMoveFactor=infantryCostMoveFactor;infantryCostMoveFactor=function(u){return baseInfantryCostMoveFactor(u)*(u.armourMobility||1)};
 function moveSquad(u,dt){const P=G.P[u.p],armor=u.K.armor,retreating=u.order==="retreat",d=retreating?Math.sign((u.retreatX??u.x)-u.x):P.dir*(u.order==="back"?-1:1);if(u.repairTarget){const target=G.U.find(o=>o.id===u.repairTarget&&o.p===u.p&&o.K.armor),vehicle=target?.m.find(m=>m.veh&&m.hp>0);if(!vehicle){u.repairTarget=null;if(u.order==="repair")u.order="hold";if(G.sel===u.id)panel()}else{const desired=clamp(vehicle.x-P.dir*5,4,LEN-4),delta=desired-u.x;if(Math.abs(delta)>3)u.x+=Math.sign(delta)*Math.min(Math.abs(delta),3.7*dt);else u.x=desired;return}}if(u.cover||u.order==="hold")return;
  const costMove=armor?1:infantryCostMoveFactor(u);let speed=(armor?Math.max(7.0,(u.k==="tank"?6.5:u.k==="tank2"?6.1:u.k==="spg"?5.9:u.k==="scout"?8.0:u.k==="apc"?6.8:u.k==="ifv"?7.1:u.k==="tos"?6.0:6.3)*(u.vehicleProfile?.speed||1)):3.7*costMove)*(G.weather?.move||1);
  if(armor&&u.m[0].limp)speed*=.35;

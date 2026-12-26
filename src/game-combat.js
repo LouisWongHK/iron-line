@@ -64,6 +64,37 @@ function moveSquad(u,dt){const P=G.P[u.p],armor=u.K.armor,retreating=u.order==="
  if(retreating&&((d<0&&u.x<=u.retreatX)||(d>0&&u.x>=u.retreatX)||Math.abs(u.x-u.retreatX)<.25)){u.x=u.retreatX;u.order="hold";const c=u.retreatCover;u.retreatCover=null;u.retreatX=null;if(c&&!armor)dig(u,c);if(G.sel===u.id)panel()}
  if(u.order==="adv"&&!(G.camp&&u.p===0)&&(P.dir>0?u.x>=LEN:u.x<=0)){const E=G.P[1-u.p];E.morale-=armor?25:4*u.m.length;u.m.forEach(m=>m.hp=0);toast(P.D.short+" BREAKS THROUGH")}}
 function autoAssignEngineerRepairs(){if(!G||G.deploy)return;for(const u of G.U){if(u.K.armor||u.k!=="eng"||u.repairTarget||u.order==="retreat"||u.charge||u.dig||u.lay||u.m.some(m=>(m.pin||0)>55))continue;const immediateThreat=G.U.some(e=>e.p!==u.p&&e.lane===u.lane&&Math.abs(e.x-u.x)<22&&e.m.some(m=>m.hp>0));if(immediateThreat)continue;const targets=G.U.filter(v=>v.p===u.p&&v.K.armor&&v.lane===u.lane&&v.m.some(m=>m.veh&&m.hp>0&&m.hp<m.max*.999)&&Math.abs(v.x-u.x)<=65&&!G.U.some(other=>other!==u&&other.p===u.p&&other.repairTarget===v.id)&&!G.U.some(e=>e.p!==u.p&&e.lane===v.lane&&Math.abs(e.x-v.x)<19&&e.m.some(m=>m.hp>0)));targets.sort((a,b)=>{const score=v=>{const m=v.m.find(x=>x.veh&&x.hp>0);return (1-m.hp/m.max)*48+(v.k==="tank"?5:0)-Math.abs(v.x-u.x)*.65};return score(b)-score(a)});const target=targets[0];if(target){u.repairTarget=target.id;u.order="repair";u.cover=null;target.order="hold";target.retreatX=null;target.retreatCover=null;if(G.sel===u.id)panel()}}}
+function processEngineerRepairs(dt){
+ if(!G||G.deploy)return;
+ for(const engineer of G.U){
+  if(engineer.k!=="eng"||!engineer.repairTarget||!engineer.m.some(m=>m.hp>0))continue;
+  const target=G.U.find(u=>u.id===engineer.repairTarget&&u.p===engineer.p&&u.K.armor);
+  const vehicle=target?.m.find(m=>m.veh&&m.hp>0);
+  if(!target||!vehicle||vehicle.hp>=vehicle.max-.01){
+   engineer.repairTarget=null;engineer.repairNoSupply=false;
+   if(engineer.order==="repair")engineer.order="hold";
+   if(G.sel===engineer.id)panel();
+   continue;
+  }
+  if(engineer.lane!==target.lane||Math.abs(engineer.x-target.x)>8)continue;
+  const threatened=G.U.some(enemy=>enemy.p!==engineer.p&&enemy.lane===target.lane&&Math.abs(enemy.x-target.x)<16&&enemy.m.some(m=>m.hp>0));
+  if(threatened)continue;
+  const doctrine=NATIONAL_DOCTRINE?.[G.P[engineer.p].key],rate=3.2*(doctrine?.engineerWork||1);
+  const available=(G.P[engineer.p].sup||0),supplyPerHp=.38;
+  const restored=Math.min(vehicle.max-vehicle.hp,rate*dt,available/supplyPerHp);
+  if(restored<=0){engineer.repairNoSupply=true;continue}
+  G.P[engineer.p].sup=Math.max(0,available-restored*supplyPerHp);
+  vehicle.hp=Math.min(vehicle.max,vehicle.hp+restored);
+  engineer.repairNoSupply=false;
+  engineer.repairHudT=(engineer.repairHudT||0)-dt;
+  if(engineer.repairHudT<=0){engineer.repairHudT=.45;if(G.sel===engineer.id)panel()}
+  if(vehicle.hp>=vehicle.max-.01){
+   vehicle.hp=vehicle.max;engineer.repairTarget=null;engineer.order="hold";
+   toast(uiText("VEHICLE REPAIRED · "+(target.k||"VEHICLE").toUpperCase(),"裝甲載具維修完成"),1400);
+   if(G.sel===engineer.id||G.sel===target.id)panel();
+  }
+ }
+}
 function autoGrenades(){if(!G)return;for(const u of G.U){if(u.K.armor||!u.m.some(m=>m.hp>0))continue;const enemies=G.U.filter(e=>e.p!==u.p&&e.lane===u.lane).flatMap(e=>e.m.filter(m=>m.hp>0&&!m.veh).map(m=>({m,u:e,d:Math.abs(m.x-u.x)}))).sort((a,b)=>a.d-b.d);const nearest=enemies[0];if(nearest&&nearest.d<=13&&(u.fragCd||0)<=0){const target=nearest.m,cluster=enemies.filter(e=>Math.abs(e.m.x-target.x)<6).length,friendlyTooClose=G.U.filter(f=>f.p===u.p&&f.lane===u.lane).some(f=>f.m.some(m=>m.hp>0&&Math.abs(m.x-target.x)<5.2));if(!friendlyTooClose&&cluster>=1){G.bombs.push({x:target.x,y:target.y,t:.85,r:3,d:58,p:u.p,grenade:true});u.fragCd=G.P[u.p].up.grenadeTraining?17.6:22;}}}}function step(dt){if(G.camp&&G.deploy){effects(dt);return}if(!G.tutorial?.active)G.t+=dt;voiceTick(dt);window.IRON_LINE_AUDIO?.setView(cam.x,spanW());window.IRON_LINE_AUDIO?.tick(dt,{intensity:Math.min(1,G.U.length/18),armour:G.U.some(u=>u.K.armor),vehicleX:G.U.find(u=>u.K.armor)?.x});
  if(G.smokeZones){G.smokeZones.forEach(z=>z.t-=dt);G.smokeZones=G.smokeZones.filter(z=>z.t>0)}
  G.P.forEach((P,i)=>{let inc=(G.custom?(G.supplyIncomeRate||5):15)*(P.up.supply?1.25:1);if(G.mode==="defend"&&i!==G.me)inc=0;if(G.mode==="skirmish"&&i!==G.me)inc*=.76;if(G.camp)inc=i?0:G.M.inc;const supplyCap=G.camp?2200:1500;P.sup=Math.min(supplyCap,P.sup+inc*dt);for(const k in P.cd)P.cd[k]-=dt});
@@ -72,7 +103,7 @@ function autoGrenades(){if(!G)return;for(const u of G.U){if(u.K.armor||!u.m.some
   u.m.forEach((m,i)=>{if(m.hp<=0)return;m.sayT-=dt;if(m.res)return;const personalityNerve=m.personality==="veteran"?1.2:m.personality==="young"?.82:m.personality==="cynic"?.9:m.personality==="patriot"?1.08:1;const nerve=personalityNerve*(m.memoryNerve||1)*(1+(m.unitNerve||0))*(m.traits?.discipline||1)*(m.traits?.morale||1)*(1+(m.vetStars||0)*.06)*(m.nationNerve||1);m.pin=Math.max(0,(m.pin||0)-dt*(u.cover?22:15)*nerve*(P.up.combinedArmsDrill?1.1:1));m.still=m.moving?0:(m.still||0)+dt;const q=slot(u,m,i),dx=q.x-m.x,dy=q.y-m.y,dist=Math.hypot(dx,dy),sp=(m.veh?(m.limp?1.6:4.8):4.6*(m.moveFactor||1)*(m.limp?.65:1)*(1-.75*m.pin/100)*(m.pin>55?.18:1))*dt;
    m.moving=dist>.12;if(m.moving){const k=Math.min(1,sp/dist);m.x+=dx*k;m.y+=dy*k;m.walk+=dt*8.5;if(m.veh&&R()<dt*.12)window.IRON_LINE_AUDIO?.play("tracks",m.x,.14)}
    m.flash-=dt;m.hit-=dt;if(m.flash<=0)m.face=m.moving&&Math.abs(dx)>.3?Math.sign(dx):P.dir;
-   if(m.x>-3&&m.x<LEN+3&&u.order!=="back"&&u.order!=="retreat")m.w.forEach((w,wi)=>shoot(u,m,wi,w,dt))})}autoGrenades();
+   if(m.x>-3&&m.x<LEN+3&&u.order!=="back"&&u.order!=="retreat")m.w.forEach((w,wi)=>shoot(u,m,wi,w,dt))})}processEngineerRepairs(dt);autoGrenades();
  for(const s of G.shots){s.t+=dt;if(s.tg&&s.tg.hp>0){s.x1=s.tg.x;s.y1=s.tg.y}
   if((s.k==="missile"||s.k==="rocket")&&s.t>0&&R()<dt*30){const k=s.t/s.dur;smoke(s.x0+(s.x1-s.x0)*k,s.y0+(s.y1-s.y0)*k,arc(s,k),.7,.6,"#cfc8b4",.3)}
   if(s.t>=s.dur&&s.w){explode(s.x1,s.y1,s.w.sp,false);G.currentAttacker=s.attacker||null;splash(s.x1,s.y1,s.w.sp,s.w.s*s.dm,s.w.h*s.dm,s.by);G.currentAttacker=null}}

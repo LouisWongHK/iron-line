@@ -2,7 +2,7 @@
 - Increased the movement speed of every vehicle class so vehicles consistently outpace infantry, including tracked artillery and damaged vehicles.
 - Differentiated vehicle mobility: scouts and IFVs/APCs are fastest, tanks retain strong cross-country speed, and heavy support vehicles remain the slowest vehicles without falling below infantry pace.
 - Infantry movement now scales with actual faction-adjusted deployment supply cost: cheaper formations move more slowly, while premium and specialist formations move faster.
-- Applied the same cost-based movement modifier to squad advance/retreat and individual soldier formation movement, while retaining role-based speed differences, suppression, limp penalties, wire and weather effects.
+- Applied the same cost-based movement modifier to squad advance/retreat and individual soldier formation movement; suppression, limp penalties, wire and weather effects remain active.
 
 ## v0.19.2 — Mechanised Squad Replenishment
 - APCs can replenish up to four lost infantry squad members; IFVs can replenish up to three.

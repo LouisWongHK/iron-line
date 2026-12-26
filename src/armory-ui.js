@@ -6,7 +6,7 @@ const CATS=[
  ["all","ALL","全部",null],
  ["inf","INF","步兵",["rifle","assault","sf","mg","eng"]],
  ["rec","REC","偵察",["recon","sniper","hkvol"]],
- ["at","AT","反裝甲",["rpg","atgm"]],
+ ["at","AT","反裝甲",["rpg","atgm","thermo"]],
  ["uav","UAV","無人機",["drone","babayaga"]],
  ["veh","VHC","戰車支援",["apc","ifv"]],
  ["tnk","TNK","坦克",["tank2","tank"]],

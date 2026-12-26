@@ -175,7 +175,7 @@ function deploymentFailureReason(k,wx,wy,p){
  const P=G.P[p],cost=k?.[0]==="f"?fireSupportCost(P,+k[4]):unitSupplyCost(P,k);
  if(G.conquestBattle&&p===0&&(G.conquestSquadsUsed||0)>=(G.conquestSquadLimit||8))return uiText("RESERVE LIMIT REACHED · REBUILD AT HQ","預備隊已滿 · 請返回總部重建");
  if((P.sup||0)<cost)return uiText("INSUFFICIENT SUPPLIES · NEED "+cost,"補給不足 · 需要 "+cost);
- if(!(G.camp&&G.deploy)&&(P.cd?.[k]||0)>0)return uiText("UNIT REFORMING · "+Math.ceil(P.cd[k])+"s","部隊整補中 · "+Math.ceil(P.cd[k])+" 秒");
+ if(!(G.camp&&G.deploy)&&!(G.custom&&G.deploy)&&(P.cd?.[k]||0)>0)return uiText("UNIT REFORMING · "+Math.ceil(P.cd[k])+"s","部隊整補中 · "+Math.ceil(P.cd[k])+" 秒");
  if(G.camp&&G.deploy&&k[0]!=="f"&&wx>G.M.deploy+1)return uiText("OUTSIDE THE DEPLOYMENT AREA","超出部署區域");
  if(G.custom&&G.deploy&&k[0]!=="f"){const budget=G.deploymentBudget?.[p]??260,spent=G.deploymentSpent?.[p]||0;if(spent+cost>budget)return uiText("DEPLOYMENT POINTS EXHAUSTED · "+Math.max(0,budget-spent)+" REMAIN","部署點數不足 · 剩餘 "+Math.max(0,budget-spent));if(p===0&&wx>74)return uiText("OUTSIDE BLUE DEPLOYMENT ZONE","超出藍隊部署區");if(p===1&&wx<LEN-74)return uiText("OUTSIDE RED DEPLOYMENT ZONE","超出紅隊部署區");}
  return "";

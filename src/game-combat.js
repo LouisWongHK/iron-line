@@ -102,8 +102,8 @@ function processMechanizedReplenishment(dt){
  const COST=24,SECONDS=7,MAX_DISTANCE=9,THREAT_DISTANCE=20;
  for(const squad of G.U){
   if(squad.K.armor||!squad.m.some(m=>m.hp>0)||squad.order==="retreat"||squad.order==="back")continue;
-  const original=squad.initialPersonnel||squad.m.length;
-  if(squad.m.length>=original){squad.reinforceVehicle=null;squad.reinforceProgress=0;squad.reinforceState=null;continue}
+  const original=squad.initialPersonnel||squad.m.length,alive=squad.m.filter(m=>!m.veh&&m.hp>0).length;
+  if(alive>=original){squad.reinforceVehicle=null;squad.reinforceProgress=0;squad.reinforceState=null;continue}
   let vehicleUnit=G.U.find(v=>v.id===squad.reinforceVehicle&&v.p===squad.p&&v.K.armor&&["apc","ifv"].includes(v.k)&&v.m.some(m=>m.veh&&m.hp>0));
   if(!vehicleUnit){
    const candidates=G.U.filter(v=>v.p===squad.p&&v.K.armor&&["apc","ifv"].includes(v.k)&&v.lane===squad.lane&&v.m.some(m=>m.veh&&m.hp>0&&m.hp/m.max>.25)&&Math.abs(v.x-squad.x)<=MAX_DISTANCE&&(v.m[0].reinforceUsed||0)<(v.k==="apc"?4:3));
@@ -112,6 +112,7 @@ function processMechanizedReplenishment(dt){
    squad.reinforceVehicle=vehicleUnit.id;squad.reinforceProgress=squad.reinforceProgress||0;
   }
   const vehicle=vehicleUnit.m.find(m=>m.veh&&m.hp>0);
+  if((vehicle.reinforceUsed||0)>=(vehicleUnit.k==="apc"?4:3)){squad.reinforceVehicle=null;squad.reinforceProgress=0;squad.reinforceState=null;continue}
   if(vehicleUnit.lane!==squad.lane||Math.abs(vehicleUnit.x-squad.x)>MAX_DISTANCE){squad.reinforceState="RANGE";continue}
   if(vehicle.hp/vehicle.max<=.25){squad.reinforceState="VEHICLE";continue}
   const threatened=G.U.some(enemy=>enemy.p!==squad.p&&enemy.lane===squad.lane&&Math.abs(enemy.x-squad.x)<THREAT_DISTANCE&&enemy.m.some(m=>m.hp>0));

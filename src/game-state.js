@@ -3,7 +3,7 @@
 const DEFAULT_LOADOUT=["rifle","assault","recon","sf","mg","eng","rpg","fire0"];
 const loadoutFor=f=>Array.isArray(save.loadouts[f])?save.loadouts[f].slice(0,10):DEFAULT_LOADOUT.slice();
 const setLoadoutFor=(f,a)=>{save.loadouts[f]=a.slice(0,10);persist()};
-const UNIT_UNLOCK_PRICE={rifle:0,assault:0,recon:0,sf:0,mg:0,eng:0,rpg:0,atgm:0,drone:0,sniper:0,babayaga:560,apc:450,tank2:700,spg:800,ifv:650,tank:850,tos:950,hkvol:250};
+const UNIT_UNLOCK_PRICE={rifle:0,assault:0,recon:0,sf:0,mg:0,eng:0,rpg:0,atgm:0,drone:0,sniper:0,babayaga:560,scout:480,apc:450,tank2:700,spg:800,ifv:650,tank:850,tos:950,hkvol:250};
 const unitUnlockPrice=(faction,k)=>Math.round((UNIT_UNLOCK_PRICE[k]??Math.max(180,KINDS[k].cost*1.8))*(SIDES[faction]?.unitPriceScale||1)*(SIDES[faction]?.unitUnlockScale?.[k]||1));
 const ASSIGNMENTS={
  ua:[["rapid-response","4th Rapid Response Brigade","Cheaper infantry deployment.",{infantryCost:.88}],["93-mech","93rd Mechanized Brigade","Improved infantry accuracy and resilience.",{infantryAccuracy:.06,infantryNerve:.08}],["47-mech","47th Mechanized Brigade","Improved IFV and tank performance.",{vehicleDamage:.08,vehicleCost:.92}]],
@@ -27,7 +27,7 @@ function icon(fac,k,w,h){const c=mk(w*2,h*2),g=c.getContext("2d");g.scale(2,2);c
  else{const list=S[k][1],s=h/82;const two=k==="rifle"?[list[2],list[0]]:[list[1],list[0]];two.forEach((m,i)=>g.drawImage(soldierSprite(fac,m.s,i?"k":"s",false,1,0,k),w*(i?.56:.3)-60*s,h+(i?3:8)-112*s,150*s,124*s))}
  return c}
 function chips(el,list,cur,set){if(!el)return;el.innerHTML="";for(const [k,t,s] of list){const b=document.createElement("button");b.innerHTML="<b>"+t+"</b><small>"+s+"</small>";b.className=k===cur?"on":"";b.onclick=()=>{set(k);menu()};el.appendChild(b)}}
-function factionRosterSummary(key){const side=SIDES[key];if(!side)return "";const keys=["rifle","mg","eng","rpg","atgm","drone","sniper","apc","ifv","tank2","tank","spg"];return keys.filter(k=>hasUnit(side,k)).map(k=>unitDisplayName(side,k)+" ("+(KINDS[k].armor?1+" vehicle":side[k][1].length+" personnel")+")").join(" · ")||uiText("No deployable units","沒有可部署部隊")}
+function factionRosterSummary(key){const side=SIDES[key];if(!side)return "";const keys=["rifle","mg","eng","rpg","atgm","drone","sniper","scout","apc","ifv","tank2","tank","spg"];return keys.filter(k=>hasUnit(side,k)).map(k=>unitDisplayName(side,k)+" ("+(KINDS[k].armor?1+" vehicle":side[k][1].length+" personnel")+")").join(" · ")||uiText("No deployable units","沒有可部署部隊")}
 const FACTION_EMOJI={ua:"🇺🇦",ru:"🇷🇺",tw:"🇹🇼",cn:"🇨🇳",il:"🇮🇱",ps:"🇵🇸",ir:"🇮🇷",us:"🇺🇸"};
 function factionChips(el,cur,set){
  if(!el)return;el.innerHTML="";

@@ -181,7 +181,7 @@ function deploymentFailureReason(k,wx,wy,p){
  return "";
 }
 function drawDeploymentGuides(){
- if(!G||G.over||G.pause)return;
+ if(!G||G.over||(G.pause&&!G.deploy))return;
  const p=G.mode==="pvp"?(G.armed[0]&&G.armed[1]?(deployPointer.x<W/2?0:1):G.armed[1]?1:0):G.me,k=G.armed?.[p];
  if(!k||k==="facility"||k==="depot"||k[0]==="f")return;
  const left=G.camp&&G.deploy?sx(6):G.custom&&G.deploy?(p===0?sx(6):sx(LEN-74)):sx(0),right=G.camp&&G.deploy?sx(G.M.deploy):G.custom&&G.deploy?(p===0?sx(74):sx(LEN-6)):sx(LEN);

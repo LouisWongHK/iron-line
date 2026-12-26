@@ -154,13 +154,11 @@ spawn=function(p,k,lane,free,at){
  const nation=G.P[p].key;
  const pkg=selectedPackage(nation,k);
  const armour={rifle:.035,assault:.12,recon:.06,sf:.20,mg:.05,eng:.10,rpg:.04,atgm:.04,drone:.025,babayaga:.025,sniper:.06,thermo:.04}[k]||.035;
- const inheritedArmour={rifle:0,assault:.08,recon:.025,sf:.18}[k]||0;
- const addedArmour=Math.max(0,(armour-inheritedArmour)/(1-inheritedArmour));
  const training={rifle:1,assault:1.12,recon:1.08,sf:1.22,mg:1.03,eng:1.1,rpg:1.02,atgm:1.05,drone:1.04,babayaga:1.05,sniper:1.14,thermo:1.02}[k]||1;
  for(const m of u.m){
   configureMember(m,pkg);
   m.armourClass=armour;
-  m.damageReduction=1-(1-clampN(m.damageReduction||0,0,.7))*(1-addedArmour);
+  m.damageReduction=armour;
   m.trainingTier=training;
   m.unitAcc=(m.unitAcc||0)+(training-1)*.055;
   m.unitNerve=(m.unitNerve||0)+(training-1)*.16;

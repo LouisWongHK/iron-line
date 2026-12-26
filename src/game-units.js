@@ -1,4 +1,4 @@
-/* IRON LINE v0.18.3 — unit picker and squad creation. Classic script; shares the ordered game runtime scope. */
+/* IRON LINE v0.19.4 — unit picker and squad creation. Classic script; shares the ordered game runtime scope. */
 "use strict";
 /* Warfare-inspired unit picker: portraits, role marks and concise tactical notes. */
 const UNIT_CARD_META={
@@ -44,7 +44,7 @@ function deck(p,el){el.innerHTML="";hideUnitTip();const P=G.P[p],list=[];
  for(const c of list){const d=unitCardMeta(c.k,c.name),b=document.createElement("button");b.type="button";b.className="card"+(c.k[0]==="f"?" support":"")+(c.k==="facility"||c.k==="depot"?" facilityCard":"");b.title=c.name+(c.size?" · "+c.size:"");b.setAttribute("aria-label",c.name+", "+c.cost+" supplies");b.setAttribute("aria-describedby","unitTip");
   b.appendChild(unitCardPortrait(G.camp&&c.k==="ifv"?"ru":P.key,c.k));
   const badge=document.createElement("i"),svg=document.createElementNS("http://www.w3.org/2000/svg","svg"),path=document.createElementNS("http://www.w3.org/2000/svg","path");svg.setAttribute("viewBox","0 0 24 24");path.setAttribute("d",d[6]);svg.appendChild(path);badge.appendChild(svg);
-  const label=document.createElement("span");label.textContent=uiText(d[0],d[1]);const price=document.createElement("em");price.textContent=(c.k==="facility"||c.k==="depot")?(c.built>=c.cap?"LIMIT":c.cost):String(c.cost);const shade=document.createElement("u");shade.dataset.s="";b.append(badge,label,price,shade);
+  const label=document.createElement("span");label.textContent=KINDS[c.k]?.armor?c.name:uiText(d[0],d[1]);const price=document.createElement("em");price.textContent=(c.k==="facility"||c.k==="depot")?(c.built>=c.cap?"LIMIT":c.cost):String(c.cost);const shade=document.createElement("u");shade.dataset.s="";b.append(badge,label,price,shade);
   if((c.k==="facility"||c.k==="depot")&&c.built>=c.cap)b.disabled=true;
   b.onclick=()=>{G.armed[p]=G.armed[p]===c.k?null:c.k;if(G.armed[p]){toast((c.k==="facility"||c.k==="depot")?uiText("CLICK A REAR-AREA POSITION TO BUILD","點擊後方區域以建造"):uiText("SELECT A HIGHLIGHTED LANE · ESC TO CANCEL","選擇發光戰線部署 · 按 ESC 取消"),1600);showUnitTip(c,b,2200)}else hideUnitTip()};
   b.onpointerenter=e=>{if(e.pointerType==="mouse")showUnitTip(c,b)};b.onpointerleave=e=>{if(e.pointerType==="mouse")hideUnitTip()};b.onfocus=()=>{if(b.matches(":focus-visible"))showUnitTip(c,b)};b.onblur=hideUnitTip;

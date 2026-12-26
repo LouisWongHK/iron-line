@@ -43,6 +43,10 @@ assert.match(gameSource, /scout:108/,
   "Scout vehicles must extend friendly spotting range");
 assert.match(awareness, /"hkvol","scout"/,
   "Scout vehicles must provide artillery spotting and accuracy support");
+assert.match(gameSource, /const armourPool=\["scout","apc"/,
+  "AI commanders must consider scout vehicles when choosing an armoured reserve");
+assert.match(gameSource, /scout:480/,
+  "Scout vehicles must have a distinct armory unlock price");
 assert.match(gameData, /window\.IRON_LINE_DATA=Object\.freeze\(/,
   "The data module must expose a stable shared namespace");
 assert.doesNotMatch(gameSource, /const WP=\{|const SIDES=\{|const MAP_PRESETS=\{/,

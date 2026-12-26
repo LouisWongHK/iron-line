@@ -121,14 +121,14 @@ KINDS.thermo={cost:145,cd:24};if(!KEYS.includes("thermo"))KEYS.push("thermo");
 for(const f of ["ru","ua"]){if(!SIDES[f].thermo)SIDES[f].thermo=[f==="ru"?"RShG-2 thermobaric rocket team":"Thermobaric rocket team",[member("rshg2","rpg","RShG-2 thermobaric operator"),member(f==="ru"?"ak74m":"ak74m","ak",f==="ru"?"AK-74M assistant":"AK-74M assistant")]]}
 
 const basePackages={
-  us:{rifle:[["M4A1 standard", "m4a1","m4",0],["M4A1 + combat optics","m4a1","m4",1],["M27 IAR rifle package","m27","m4",1]],assault:[["M4A1","m4a1","m4",0],["M27 IAR","m27","m4",1]],sf:[["Mk 18 CQBR","mk18","m4",1]]},
-  cn:{rifle:[["QBZ-95 standard","qbz95","qbz",0],["QBZ-191 modernisation","qbz191","qbz",1]],assault:[["QBZ-95 assault","qbz95","qbz",0],["QBZ-191 assault","qbz191","qbz",1]],sf:[["QBZ-191 special operations","qbz191","qbz",1]]},
-  ru:{rifle:[["AK-74M standard","ak74m","ak",0],["AK-12 modernisation","ak12","ak",1]],assault:[["AK-74M assault","ak74m","ak",0],["AK-12 assault","ak12","ak",1]],sf:[["AK-12 special operations","ak12","ak",1]]},
-  ua:{rifle:[["AK-74M standard","ak74m","ak",0],["UAR-15 modernisation","uar15","m4",1]],assault:[["AK-74M assault","ak74m","ak",0],["UAR-15 assault","uar15","m4",1]],sf:[["HK416 / UAR-15 package","hk416","m4",1]]},
-  tw:{rifle:[["T91 standard","t91","t91",0],["T91 + optic","t91","t91",1]],assault:[["T91 assault","t91","t91",0],["T91 optic assault","t91","t91",1]],sf:[["T91 special operations","t91","t91",1]]},
-  il:{rifle:[["Tavor X95 standard","tavorx95","tavor",0],["Tavor X95 + optic","tavorx95","tavor",1]],assault:[["Tavor X95 assault","tavorx95","tavor",0],["Tavor X95 optic assault","tavorx95","tavor",1]],sf:[["Tavor X95 special operations","tavorx95","tavor",1]]},
-  ir:{rifle:[["G3A3 standard","g3a3","ak",0],["Khaybar modernisation","khaybar","ak",1]],assault:[["G3A3 assault","g3a3","ak",0],["Khaybar assault","khaybar","ak",1]],sf:[["Khaybar special operations","khaybar","ak",1]]},
-  ps:{rifle:[["AKM standard","akm","ak",0],["AK-pattern + optic","akm","ak",1]],assault:[["AKM assault","akm","ak",0],["AK-pattern optic assault","akm","ak",1]],sf:[["AKM special operations","akm","ak",1]]}
+  us:{rifle:[["M4A1 standard","m4a1","m4",0,0],["M4A1 + combat optics","m4a1","m4",1,12],["M27 IAR rifle package","m27","m4",1,20]],assault:[["M27 IAR assault","m27","m4",0,0],["M27 IAR + optics","m27","m4",1,12]],sf:[["Mk 18 CQBR","mk18","m4",1,0]]},
+  cn:{rifle:[["QBZ-95 standard","qbz95","qbz",0,0],["QBZ-191 modernisation","qbz191","qbz",1,15]],assault:[["QBZ-191 assault","qbz191","qbz",0,0],["QBZ-191 + optics","qbz191","qbz",1,12]],sf:[["QBZ-191 special operations","qbz191","qbz",1,0]]},
+  ru:{rifle:[["AK-74M standard","ak74m","ak",0,0],["AK-12 modernisation","ak12","ak",1,15]],assault:[["AK-12 assault","ak12","ak",0,0],["AK-12 + optics","ak12","ak",1,12]],sf:[["AK-12 special operations","ak12","ak",1,0]]},
+  ua:{rifle:[["AK-74M standard","ak74m","ak",0,0],["UAR-15 modernisation","uar15","m4",1,18]],assault:[["UAR-15 assault","uar15","m4",0,0],["UAR-15 + optics","uar15","m4",1,12]],sf:[["HK416 / UAR-15 package","hk416","m4",1,0]]},
+  tw:{rifle:[["T91 standard","t91","t91",0,0],["T91 + optic","t91","t91",1,10]],assault:[["T91 assault","t91","t91",0,0],["T91 optic assault","t91","t91",1,10]],sf:[["T91 special operations","t91","t91",1,0]]},
+  il:{rifle:[["Tavor X95 standard","tavorx95","tavor",0,0],["Tavor X95 + optic","tavorx95","tavor",1,10]],assault:[["Tavor X95 assault","tavorx95","tavor",0,0],["Tavor X95 optic assault","tavorx95","tavor",1,10]],sf:[["Tavor X95 special operations","tavorx95","tavor",1,0]]},
+  ir:{rifle:[["G3A3 standard","g3a3","ak",0,0],["Khaybar modernisation","khaybar","ak",1,18]],assault:[["Khaybar assault","khaybar","ak",0,0],["Khaybar + optics","khaybar","ak",1,12]],sf:[["Khaybar special operations","khaybar","ak",1,0]]},
+  ps:{rifle:[["AKM standard","akm","ak",0,0],["AK-pattern + optic","akm","ak",1,10]],assault:[["AKM assault","akm","ak",0,0],["AK-pattern optic assault","akm","ak",1,10]],sf:[["AKM special operations","akm","ak",1,0]]}
 };
 Object.assign(WP,{qbz95:{...WP.rifle,r:32,s:9.5,a:.49,cd:1.38,n:3,sup:4}});
 Object.assign(WP,{pf89:{...WP.pf89,r:34,s:24,h:90,a:.38,cd:9.2,sp:2.1,sup:36},rshg2:{...WP.rshg2,r:34,s:30,h:24,a:.38,cd:10,sp:2.2,sup:40}});
@@ -136,9 +136,11 @@ const isRifleRole=m=>/rifleman|rifle operator|team leader|assistant|security|spo
 function pkgFor(f,k){return basePackages[f]?.[k]||null}
 function currentPackage(f,k){const opts=pkgFor(f,k);if(!opts)return 0;const id=save.infantryPackages?.[f]?.[k]||0;return clampN(Number(id)||0,0,opts.length-1)}
 function selectedPackage(f,k){const opts=pkgFor(f,k);return opts?.[currentPackage(f,k)]||null}
+window.IRON_LINE_INFANTRY_PACKAGE_COSTS=Object.fromEntries(Object.entries(basePackages).map(([f,classes])=>[f,Object.fromEntries(Object.entries(classes).map(([k,opts])=>[k,opts.map(p=>p[4]||0)]))]));
+window.IRON_LINE_INFANTRY_SELECTED_PACKAGES=save.infantryPackages||{};
 function configureMember(m, pkg){
  if(!pkg||!isRifleRole(m))return;
- m.w=[pkg[1]];m.s=pkg[2];m.weaponPackage=pkg[0];m.cls=/CLS trained/i.test(m.label||"");
+ m.w=[pkg[1]];m.s=pkg[2];m.weaponPackage=pkg[0];m.cls=/CLS trained/i.test(m.label||"");const labelSwap={qbz191:["QBZ-95","QBZ-191"],ak12:["AK-74M","AK-12"],uar15:["AK-74M","UAR-15"],khaybar:["G3A3","Khaybar"],m27:["M4A1","M27 IAR"]}[pkg[1]];if(labelSwap&&m.label)m.label=m.label.replace(labelSwap[0],labelSwap[1]);
  if(pkg[3]){m.unitAcc=(m.unitAcc||0)+.075;m.unitRange=(m.unitRange||1)*1.06;m.optics=true}
 }
 const caps={rifle:4,assault:3,recon:3,sf:2,mg:3,eng:3,rpg:3,atgm:3,drone:3,babayaga:2,sniper:2,thermo:2};
@@ -242,7 +244,7 @@ function renderPackageSelector(){
   const label=document.createElement("b");label.textContent=k.toUpperCase();row.append(label);
   opts.forEach((opt,i)=>{
    const b=document.createElement("button");b.type="button";b.className="infantryPackageChoice"+(currentPackage(f,k)===i?" active":"");
-   b.textContent=opt[0]+(opt[3]?" · OPTICS":"");
+   b.textContent=opt[0]+(opt[3]?" · OPTICS":"")+(opt[4]?" · +"+opt[4]+" SUP":"");
    b.onclick=()=>{save.infantryPackages=save.infantryPackages||{};save.infantryPackages[f]=save.infantryPackages[f]||{};save.infantryPackages[f][k]=i;persist();renderArmory()};
    row.append(b);
   });

@@ -169,7 +169,8 @@ spawn=function(p,k,lane,free,at){
  if(k==="assault")for(const m of u.m){m.hp=50;m.max=50}
  const nation=G.P[p].key;
  const pkg=selectedPackage(nation,k);
- const baseArmour={rifle:.035,assault:.18,recon:.06,sf:.22,mg:.05,eng:.10,rpg:.04,atgm:.04,drone:.025,babayaga:.025,sniper:.06,thermo:.04}[k]||.035;\n  const armourKit=selectedArmour(nation,k),armour= Math.min(.28,baseArmour+ARMOUR_PACKAGES[armourKit].dr);
+ const baseArmour={rifle:.035,assault:.18,recon:.06,sf:.22,mg:.05,eng:.10,rpg:.04,atgm:.04,drone:.025,babayaga:.025,sniper:.06,thermo:.04}[k]||.035;
+  const armourKit=selectedArmour(nation,k),armour= Math.min(.28,baseArmour+ARMOUR_PACKAGES[armourKit].dr);
  const training={rifle:1,assault:1.20,recon:1.08,sf:1.28,mg:1.03,eng:1.1,rpg:1.02,atgm:1.05,drone:1.04,babayaga:1.05,sniper:1.14,thermo:1.02}[k]||1;
  for(const m of u.m){
   configureMember(m,pkg);

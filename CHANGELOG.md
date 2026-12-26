@@ -1,3 +1,9 @@
+## v0.19.0 — Scout Vehicle Role
+- Added a faction-adapted reconnaissance vehicle using each faction's existing APC visual and weapon profile.
+- Scout vehicles move faster, have lighter protection and extend friendly spotting range to 108 world units.
+- Scout vehicles count as reconnaissance spotters for incoming-artillery warnings and improved fire-support accuracy.
+- Added scout vehicles to the armory with a 480 Demo Coin unlock cost.
+
 ## v0.16.2 — Conquest Reliability & AI Team Economy
 - Guardian AI now spends from a separate reserve that replenishes independently; it cannot drain the player's supply pool.
 - Squad health bars use each member's actual maximum HP, and Guardian squads use a distinct blue health bar.

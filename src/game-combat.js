@@ -51,7 +51,7 @@ function shoot(u,m,wi,wname,dt){const w=WP[wname],P=G.P[u.p],pin=(m.pin||0)/100;
  if(R()<acc){G.currentAttacker=m;hurt(tg.u,t,(t.veh?w.h:w.s)*dm,u.p);G.currentAttacker=null;window.IRON_LINE_VFX?.burst("impact",t.x,t.y,t.veh?1.8:1)}else{smoke(t.x+(R()-.5)*3,t.y,.1,.6,.4,"#b3a27a",1);window.IRON_LINE_AUDIO?.play("whizz",m.x,.16);window.IRON_LINE_VFX?.burst("impact",t.x,t.y,.65)}
  return true}
 function moveSquad(u,dt){const P=G.P[u.p],armor=u.K.armor,retreating=u.order==="retreat",d=retreating?Math.sign((u.retreatX??u.x)-u.x):P.dir*(u.order==="back"?-1:1);if(u.repairTarget){const target=G.U.find(o=>o.id===u.repairTarget&&o.p===u.p&&o.K.armor),vehicle=target?.m.find(m=>m.veh&&m.hp>0);if(!vehicle){u.repairTarget=null;if(u.order==="repair")u.order="hold";if(G.sel===u.id)panel()}else{const desired=clamp(vehicle.x-P.dir*5,4,LEN-4),delta=desired-u.x;if(Math.abs(delta)>3)u.x+=Math.sign(delta)*Math.min(Math.abs(delta),3.7*dt);else u.x=desired;return}}if(u.cover||u.order==="hold")return;
- let speed=(armor?(u.k==="tank"||u.k==="tank2"?3.6:u.k==="spg"?3:u.k==="apc"?4.6:4.4)*(u.vehicleProfile?.speed||1):3.7)*(G.weather?.move||1);
+ let speed=(armor?(u.k==="tank"||u.k==="tank2"?3.6:u.k==="spg"?3:u.k==="scout"?5.8:u.k==="apc"?4.6:4.4)*(u.vehicleProfile?.speed||1):3.7)*(G.weather?.move||1);
  if(armor&&u.m[0].limp)speed*=.35;
  if(!armor&&G.wire.some(w=>w.lane===u.lane&&Math.abs(w.x-u.x)<1.4))speed*=.4;
  if(!armor&&u.order==="adv"){const pin=squadPin(u);speed*=pin>55?.16:1-.6*pin/100}
@@ -120,7 +120,7 @@ function bot(dt){const e=1-G.me,P=G.P[e];
   const local=G.U.filter(u=>u.p===G.me&&u.lane===lane),armour=local.some(u=>u.K.armor);
   const infantry=local.reduce((n,u)=>n+(u.K.armor?0:u.m.length),0),r=R();
   const enemyArmour=G.U.filter(u=>u.p===e&&u.K.armor).length;
-  const armourPool=["apc","ifv","tank2","tank"].filter(k=>hasUnit(P.D,k));
+  const armourPool=["scout","apc","ifv","tank2","tank"].filter(k=>hasUnit(P.D,k));
   if(G.t>88&&hasUnit(P.D,"spg")&&R()<.035+G.aiLevel*.012)return "spg";
   if(G.t>28&&enemyArmour<(G.aiLevel>=2?2:1)&&r<tendency.armour){if(P.key==="ru"&&R()<.18&&hasUnit(P.D,"tos"))return "tos";return armourPool.length?armourPool[Math.floor(R()*armourPool.length)]:"rifle"}
   // Counter the actual lane threat instead of reacting to armour elsewhere.

@@ -99,9 +99,9 @@ panel=function(){const r=oldPanel();try{
  }
  }catch(e){}return r};
 function renderPackageSelector(){
- const root=document.getElementById("armoryStore");if(!root||!window.armoryFaction)return;
+ const root=document.getElementById("armoryStore");if(!root||typeof armoryFaction==="undefined")return;
  root.querySelector(".infantryPackagePanel")?.remove();
- const f=window.armoryFaction;
+ const f=armoryFaction;
  const section=document.createElement("section");section.className="infantryPackagePanel";
  const title=document.createElement("h2");title.textContent="INFANTRY WEAPON PACKAGES";
  const sub=document.createElement("p");sub.textContent="Select national weapon modernisation packages. Changes affect the actual soldiers deployed in battle; optics improve accuracy and effective range, not weapon damage.";

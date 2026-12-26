@@ -168,6 +168,21 @@ spawn=function(p,k,lane,free,at){
  return u;
 };
 // A direct hard cap applies equally to the player and all AI commanders because all deploy through spawn().
+const oldFindRescuer=findRescuer;
+findRescuer=function(casualty){
+ const ordinary=oldFindRescuer(casualty);
+ const side=casualty.p,lane=casualty.lane??0;
+ let best=null,score=Infinity;
+ for(const u of G.U||[]){if(u.p!==side||u.K?.armor||u.lane!==lane)continue;
+  for(const m of u.m||[]){if(!m.cls||m.hp<=0||m.res||(m.pin||0)>78)continue;
+   const d=Math.hypot(m.x-casualty.x,m.y-casualty.y);if(d<46&&d<score){best=m;score=d}
+  }
+ }
+ if(!best)return ordinary;
+ if(!ordinary)return best;
+ const normal=Math.hypot(ordinary.x-casualty.x,ordinary.y-casualty.y);
+ return score<=normal+10?best:ordinary;
+};
 const oldShoot=shoot;
 shoot=function(u,m,wi,wname,dt){
  const before=m?.pin||0;

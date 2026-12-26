@@ -209,12 +209,7 @@
     return u;
   };
 
-  // Unit movement and individual soldier movement use the same class doctrine.
-  const originalMoveSquad = moveSquad;
-  moveSquad = function(u,dt) {
-    const factor = u && !u.K?.armor ? infantryCostMoveFactor(u) : 1;
-    return originalMoveSquad(u,dt*factor);
-  };
+  // Cost-based infantry speed is applied once in the core movement integrator.
 
   // A medic is preferentially selected for casualty care; lane restrictions remain unchanged.
   const originalFindRescuer = findRescuer;

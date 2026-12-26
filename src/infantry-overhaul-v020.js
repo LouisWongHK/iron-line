@@ -152,7 +152,9 @@ spawn=function(p,k,lane,free,at){
  if(!u||u.K?.armor)return u;
  const nation=G.P[p].key;
  const pkg=selectedPackage(nation,k);
- const armour={rifle:.035,assault:.12,recon:.06,sf:.20,mg:.05,eng:.10,rpg:.04,atgm:.04,drone:.025,babayaga:.025,sniper:.06,thermo:.04}[k]||.035;\n const inheritedArmour={rifle:0,assault:.08,recon:.025,sf:.18}[k]||0;\n const addedArmour=Math.max(0,(armour-inheritedArmour)/(1-inheritedArmour));
+ const armour={rifle:.035,assault:.12,recon:.06,sf:.20,mg:.05,eng:.10,rpg:.04,atgm:.04,drone:.025,babayaga:.025,sniper:.06,thermo:.04}[k]||.035;
+ const inheritedArmour={rifle:0,assault:.08,recon:.025,sf:.18}[k]||0;
+ const addedArmour=Math.max(0,(armour-inheritedArmour)/(1-inheritedArmour));
  const training={rifle:1,assault:1.12,recon:1.08,sf:1.22,mg:1.03,eng:1.1,rpg:1.02,atgm:1.05,drone:1.04,babayaga:1.05,sniper:1.14,thermo:1.02}[k]||1;
  for(const m of u.m){
   configureMember(m,pkg);

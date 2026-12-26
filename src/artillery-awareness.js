@@ -1,7 +1,7 @@
 /* IRON LINE v0.18.9 — incoming-fire awareness and reconnaissance spotting. */
 "use strict";
 (()=>{
- const now=()=>Date.now(),reconKeys=new Set(["recon","sniper","hkvol"]);
+ const now=()=>Date.now(),reconKeys=new Set(["recon","sniper","hkvol","scout"]);
  const hasRecon=u=>reconKeys.has(u.k)||((u.composition?.recon||0)>0);
  const nearestLane=y=>LANES.reduce((best,value,index)=>Math.abs(value-y)<Math.abs(LANES[best]-y)?index:best,0);
  const reconNear=(side,x,lane,range=140)=>G.U.some(u=>u.p===side&&u.lane===lane&&hasRecon(u)&&Math.abs(u.x-x)<=range);

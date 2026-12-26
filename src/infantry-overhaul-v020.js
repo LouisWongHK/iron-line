@@ -154,19 +154,19 @@ spawn=function(p,k,lane,free,at){
  }
  const u=oldSpawn(p,k,lane,free,at);
  if(!u||u.K?.armor)return u;
- if(k==="assault")for(const m of u.m){m.hp=48;m.max=48}
+ if(k==="assault")for(const m of u.m){m.hp=50;m.max=50}
  const nation=G.P[p].key;
  const pkg=selectedPackage(nation,k);
- const armour={rifle:.035,assault:.16,recon:.06,sf:.20,mg:.05,eng:.10,rpg:.04,atgm:.04,drone:.025,babayaga:.025,sniper:.06,thermo:.04}[k]||.035;
- const training={rifle:1,assault:1.18,recon:1.08,sf:1.22,mg:1.03,eng:1.1,rpg:1.02,atgm:1.05,drone:1.04,babayaga:1.05,sniper:1.14,thermo:1.02}[k]||1;
+ const armour={rifle:.035,assault:.18,recon:.06,sf:.20,mg:.05,eng:.10,rpg:.04,atgm:.04,drone:.025,babayaga:.025,sniper:.06,thermo:.04}[k]||.035;
+ const training={rifle:1,assault:1.20,recon:1.08,sf:1.25,mg:1.03,eng:1.1,rpg:1.02,atgm:1.05,drone:1.04,babayaga:1.05,sniper:1.14,thermo:1.02}[k]||1;
  for(const m of u.m){
   configureMember(m,pkg);
   m.armourClass=armour;
   m.damageReduction=armour;
   m.trainingTier=training;
-  m.unitAcc=(m.unitAcc||0)+({rifle:0,assault:.18,recon:.09,sf:.16,mg:.02,eng:.08,rpg:.02,atgm:.04,drone:.03,babayaga:.03,sniper:.15,thermo:.02}[k]||0);
-  m.unitRate=(m.unitRate||0)+({rifle:0,assault:.18,recon:.06,sf:.14,mg:.03,eng:.05,rpg:.02,atgm:.03,drone:.02,babayaga:.02,sniper:.05,thermo:.02}[k]||0);
-  m.unitNerve=(m.unitNerve||0)+({rifle:0,assault:.20,recon:.08,sf:.20,mg:.04,eng:.08,rpg:.02,atgm:.04,drone:.04,babayaga:.04,sniper:.12,thermo:.02}[k]||0);
+  m.unitAcc=(m.unitAcc||0)+({rifle:0,assault:.18,recon:.09,sf:.20,mg:.02,eng:.08,rpg:.02,atgm:.04,drone:.03,babayaga:.03,sniper:.15,thermo:.02}[k]||0);
+  m.unitRate=(m.unitRate||0)+({rifle:0,assault:.18,recon:.06,sf:.18,mg:.03,eng:.05,rpg:.02,atgm:.03,drone:.02,babayaga:.02,sniper:.05,thermo:.02}[k]||0);
+  m.unitNerve=(m.unitNerve||0)+({rifle:0,assault:.20,recon:.08,sf:.24,mg:.04,eng:.08,rpg:.02,atgm:.04,drone:.04,babayaga:.04,sniper:.12,thermo:.02}[k]||0);
   m._infantry20=true;
  }
  u.doctrinePackage=pkg?.[0]||"National standard";
@@ -193,7 +193,7 @@ const oldShoot=shoot;
 shoot=function(u,m,wi,wname,dt){
  // Hardened training reduces the incoming suppression penalty before accuracy and reload are calculated.
  if(m&&u?.k==="assault")m.pin=Math.max(0,(m.pin||0)*.60);
- else if(m&&u?.k==="sf")m.pin=Math.max(0,(m.pin||0)*.55);
+ else if(m&&u?.k==="sf")m.pin=Math.max(0,(m.pin||0)*.50);
  return oldShoot(u,m,wi,wname,dt);
 };
 // Special forces deploy a short defensive smoke screen on first contact, with a squad-level cooldown.
@@ -216,7 +216,6 @@ hurt=function(u,m,d,by,kind){
 const oldStep=step;
 step=function(dt){
  if(G?.U)for(const u of G.U){u.autoSmokeT=Math.max(0,(u.autoSmokeT||0)-dt);if(u.moraleShieldT>0){u.moraleShieldT=Math.max(0,u.moraleShieldT-dt);for(const m of u.m||[])if(m.hp>0)m.unitNerve=Math.max(m.unitNerve||0,(m._baseNerve||0)+.12)}}
- if(G?.smokeZones)G.smokeZones=G.smokeZones.filter(z=>{z.t-=dt;return z.t>0});
  return oldStep(dt);
 };
 // Make armour and equipment visible in the selected squad's detail panel without hiding individual weapons.

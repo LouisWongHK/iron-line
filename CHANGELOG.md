@@ -1,3 +1,11 @@
+## v0.19.2 — Mechanised Squad Replenishment
+- APCs can replenish up to four lost infantry squad members; IFVs can replenish up to three.
+- Replenishment takes seven seconds per replacement and costs 24 supply per soldier.
+- Replacements are drawn from the squad's faction-specific roster and retain its unit role and weapon family.
+- Replenishment requires a living squad, a nearby same-lane APC/IFV with more than 25% vehicle health, and a safe local area.
+- Enemy presence pauses the process; insufficient supply prevents completion. Vehicle seat capacity is shared among nearby squads.
+- The selected squad panel reports replenishment progress and pause conditions.
+
 ## v0.19.1 — Engineer Vehicle Repair
 - Completed the existing engineer repair order with an actual in-battle vehicle repair process.
 - Engineers must reach the damaged friendly vehicle, remain in the same lane and work outside immediate enemy pressure.

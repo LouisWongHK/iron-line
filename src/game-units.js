@@ -14,11 +14,11 @@ const UNIT_CARD_META={
  babayaga:["Bomber","重型無人機","Heavy strikes on dug-in troops","重型投彈打擊掩體步兵","Close-range threats","近距離威脅","M12 3v5M5 8h14M9 12h6l-3 9z"],
  hkvol:["Volunteer","志願兵","Additional infantry presence","增加步兵兵力","Armoured threats","裝甲威脅","M12 3l3 6 6 1-5 4 2 7-6-4-6 4 2-7-5-4 6-1z"],
  sniper:["Sniper","狙擊手","Long-range anti-infantry fire","遠距離反步兵","Armour and close assaults","裝甲與近距離突擊","M12 4a8 8 0 100 16 8 8 0 000-16M12 1v8M12 15v8M1 12h8M15 12h8"],
- apc:["APC","運兵車","Fast infantry transport and light fire support","快速輸送步兵及輕型火力支援","Less protection and firepower than an IFV","防護及火力均低於步兵戰車","M3 8h18v8H3zM6 18h.1M12 18h.1M18 18h.1"],
+ apc:["APC","運兵車","Transports infantry and replenishes up to four casualties nearby","輸送步兵，並可在附近補充最多四名傷亡人員","Less protection than an IFV","防護力低於步兵戰車","M3 8h18v8H3zM6 18h.1M12 18h.1M18 18h.1"],
  scout:["Scout","偵察車","Fast reconnaissance vehicle with extended spotting range","高速偵察車，具備較遠觀測距離","Light protection and limited staying power","裝甲防護較弱，不適合長時間正面交戰","M3 8h18v8H3zM6 18h.1M12 18h.1M18 18h.1"],
  tank2:["Legacy Tank","次級戰車","Lower-cost armoured gun platform","成本較低的裝甲直射火力","Less protection than a modern MBT","防護低於現代主戰車","M4 13h16v5H4zM8 9h7v4H8zM15 11h7"],
  spg:["SPG","自走砲","Long-range indirect fire from a protected platform","以裝甲平台提供遠程間接火力","Slow, fragile and vulnerable when spotted","機動較慢、裝甲較薄，暴露後容易受攻擊","M2 21h20M5 17l10-11 8 8"],
- ifv:["IFV","步戰車","Protected infantry transport","具防護力的步兵支援","Dedicated anti-tank teams","專職反坦克小組","M3 9h18v6H3zM7 18h.1M12 18h.1M17 18h.1"],
+ ifv:["IFV","步戰車","Protected infantry transport with three casualty-replenishment seats","具防護力的步兵運輸車，可補充三名傷亡人員","Dedicated anti-tank teams","專職反坦克小組","M3 9h18v6H3zM7 18h.1M12 18h.1M17 18h.1"],
  tank:["Tank","戰車","Armour and frontline pressure","裝甲與正面壓力","ATGMs and drones","反坦克導彈與無人機","M4 13h16v5H4zM8 9h7v4H8zM15 11h7"],
  tos:["TOS","溫壓火箭","Area effect against dug-in troops","大範圍攻擊掩體步兵","Long cooldown and anti-tank threats","冷卻時間長且懼怕反坦克火力","M4 16h16M6 12l12-7M8 15l12-7"],
  fire0:["Artillery","炮火","Area suppression and damage","範圍壓制與傷害","Moving targets","移動目標","M6 4v7M12 9v11M18 4v7"],
@@ -61,7 +61,7 @@ function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)r
  const doctrine=P.assignment||{};for(const m of u.m){if(!m.veh){m.unitAcc=(m.unitAcc||0)+(doctrine.infantryAccuracy||0);m.unitDamage=(m.unitDamage||0)+(doctrine.infantryDamage||0);m.unitNerve=(m.unitNerve||0)+(doctrine.infantryNerve||0)}else m.unitDamage=(m.unitDamage||0)+(doctrine.vehicleDamage||0)}
  const st=G.stats?.[p];if(st){st.squadsDeployed++;if(K.armor)st.vehiclesDeployed++;else{st.personnelCommitted+=u.m.length}}
  for(const m of u.m)if(!m.veh){m.squadKind=k;m.combatOwner=p;m.combatSide=P.D.name;m.combatStats=m.combatStats||{kills:0,vehicleKills:0,damage:0};m.combatName=m.rid?m.label:(m.label+" · "+unitDisplayName(P.D,k)+" "+u.id);G.personnel?.push(m)}
- G.U.push(u);if(G.conquestBattle&&p===0&&!free)G.conquestSquadsUsed=(G.conquestSquadsUsed||0)+1;if(G.camp&&p===0&&G.M.id===0&&G.deploy)fieldGuideEvent("deploy");return u}
+ u.initialPersonnel=u.m.length;G.U.push(u);if(G.conquestBattle&&p===0&&!free)G.conquestSquadsUsed=(G.conquestSquadsUsed||0)+1;if(G.camp&&p===0&&G.M.id===0&&G.deploy)fieldGuideEvent("deploy");return u}
 function dig(u,c){
  const dir=G.P[u.p].dir;let occupied=G.U.filter(o=>o!==u&&o.p===u.p&&o.cover===c);
  if(occupied.length>=2){const alt=G.covers.filter(v=>v!==c&&v.lane===u.lane&&!u.skip.has(v.id)&&G.U.filter(o=>o!==u&&o.p===u.p&&o.cover===v).length<2).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];if(!alt)return false;c=alt;occupied=G.U.filter(o=>o!==u&&o.p===u.p&&o.cover===c)}

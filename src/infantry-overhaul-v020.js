@@ -37,7 +37,7 @@ const nationalRoster={
  },
  ru:{
   rifle:["Motostrelki · AK-74M (7 personnel)",[...team("ak74m","ak","AK-74M rifleman",3),member("rpk74","rpk","RPK-74M automatic rifleman"),member("gp25","gp","GP-25 grenadier"),member("rpg7v","rpg","RPG-7V anti-armour rifleman"),member("ak74m","ak","AK-74M rifleman · CLS trained",{cls:true})]],
-  assault:["Shturmoviki · AK-12",[...team("ak12","ak","AK-12 assault rifleman",3),member("pkp","pkm","PKP support gunner"),member("gp25","gp","GP-25 grenadier"),member("rshg2","rpg","RShG-2 thermobaric assault rifleman"),member("ak12","ak","AK-12 CLS-trained rifleman",{cls:true})]],
+  assault:["Shturmoviki · AK-12",[...team("ak12","ak","AK-12 assault rifleman",3),member("pkp","pkm","PKP support gunner"),member("gp25","gp","GP-25 grenadier"),member("rpg7v","rpg","RPG-7V assault anti-armour rifleman"),member("ak12","ak","AK-12 CLS-trained rifleman",{cls:true})]],
   recon:["Razvedka patrol",[...team("ak74m","ak","AK-74M scout",2),member("svd","dmr","SVD marksman"),member("ak74m","ak","AK-74M observer")]],
   sf:["Spetsnaz assault group",[...team("ak12","ak","AK-12 operator",2),member("pkp","pkm","PKP support gunner"),member("svd","dmr","SVD marksman"),member("rpg7v","rpg","RPG-7V specialist"),member("ak12","ak","AK-12 CLS-trained operator",{cls:true})]],
   mg:["PKP machine-gun team",[member("pkp","pkm","PKP gunner"),member("ak74m","ak","AK-74M assistant"),member("ak74m","ak","AK-74M security")]],
@@ -131,6 +131,7 @@ const basePackages={
   ps:{rifle:[["AKM standard","akm","ak",0],["AK-pattern + optic","akm","ak",1]],assault:[["AKM assault","akm","ak",0],["AK-pattern optic assault","akm","ak",1]],sf:[["AKM special operations","akm","ak",1]]}
 };
 Object.assign(WP,{qbz95:{...WP.rifle,r:32,s:9.5,a:.49,cd:1.38,n:3,sup:4}});
+Object.assign(WP,{pf89:{...WP.pf89,r:34,s:24,h:90,a:.38,cd:9.2,sp:2.1,sup:36},rshg2:{...WP.rshg2,r:34,s:30,h:24,a:.38,cd:10,sp:2.2,sup:40}});
 const isRifleRole=m=>/rifleman|rifle operator|team leader|assistant|security|spotter|observer|combat lifesaver|cls|sapper|engineer/i.test(m.label||"");
 function pkgFor(f,k){return basePackages[f]?.[k]||null}
 function currentPackage(f,k){const opts=pkgFor(f,k);if(!opts)return 0;const id=save.infantryPackages?.[f]?.[k]||0;return clampN(Number(id)||0,0,opts.length-1)}

@@ -670,3 +670,26 @@ button{min-height:38px}
 @media(max-width:900px){.lobbyMainGrid{grid-template-columns:1fr}.lobbyMatchPanel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.lobbyMatchPanel>.lobbySectionTitle{grid-column:1/-1}.lobbyRules{grid-column:1/-1}}
 @media(max-width:620px){.lobbyPage{padding:9px!important}.lobbyHeader{align-items:flex-start}.lobbyHeaderTag{display:none}.lobbyMapLayout{grid-template-columns:1fr}.lobbyMapBrowser .mapChoiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:250px}.lobbyMapBrowser .mapChoice{grid-template-columns:1fr;grid-template-rows:auto auto auto}.lobbyMapBrowser .mapChoice .mapPreview{grid-row:auto;width:100%;height:auto;aspect-ratio:10/3}.lobbyMatchPanel{display:flex}.lobbyLaunchPanel{align-items:stretch;flex-direction:column}.lobbyLaunchPanel .go{width:100%;min-width:0}.lobbyForcePanel .loadoutGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lobbySectionTitle h2{font-size:13px}}
 @media(max-width:380px){.lobbyMapBrowser .mapChoiceGrid{grid-template-columns:1fr}.lobbyForcePanel .loadoutGrid{grid-template-columns:1fr}}
+
+
+/* v0.18.8 · Wider map cards and compact deployment readiness */
+.lobbyMapLayout{grid-template-columns:minmax(0,1.28fr) minmax(250px,.82fr);gap:14px}
+.lobbyMapBrowser .mapChoiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:440px;overflow-y:auto;padding:2px 4px 2px 0}
+.lobbyMapBrowser .mapChoice{grid-template-columns:88px minmax(0,1fr);grid-template-rows:1fr;min-height:66px;gap:9px;padding:8px;align-items:center}
+.lobbyMapBrowser .mapChoice .mapPreview{grid-row:1;width:88px;height:48px;aspect-ratio:auto}
+.lobbyMapBrowser .mapChoice b{font-size:12px;line-height:1.25;letter-spacing:.35px}
+.lobbyMapBrowser .mapChoice.on{box-shadow:inset 3px 0 #d0ae5b,0 0 0 1px #d0ae5b55}
+.lobbyLaunchPanel{gap:12px;padding:10px 13px}
+.lobbyLaunchCopy{display:flex;align-items:center;gap:14px;flex:1;flex-wrap:wrap}
+.lobbyLaunchCopy>b{flex:none;white-space:nowrap}
+.lobbyLaunchCopy p{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0;min-width:0}
+.summaryForces{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.summaryForces b{font-size:11px;color:#e8dfc5}
+.summaryForces span{font-size:9px;font-weight:900;color:#c5a85a}
+.summaryMeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.summaryMeta>span{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;background:#171d18;border:1px solid #4f5848;border-radius:2px}
+.summaryMeta small{font-size:7px;letter-spacing:.8px;color:#bda45e}
+.summaryMeta b{font-size:9px;color:#e5dfcc}
+@media(max-width:900px){.lobbyMapLayout{grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr)}}
+@media(max-width:620px){.lobbyMapLayout{grid-template-columns:1fr}.lobbyMapBrowser .mapChoiceGrid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:310px}.lobbyMapBrowser .mapChoice{grid-template-columns:1fr;grid-template-rows:auto auto;align-items:start}.lobbyMapBrowser .mapChoice .mapPreview{grid-row:1;width:100%;height:auto;aspect-ratio:10/3}.lobbyLaunchCopy{align-items:flex-start;flex-direction:column;gap:7px}.summaryForces{flex-wrap:wrap}.summaryMeta{gap:4px}}
+@media(max-width:390px){.lobbyMapBrowser .mapChoiceGrid{grid-template-columns:1fr}}

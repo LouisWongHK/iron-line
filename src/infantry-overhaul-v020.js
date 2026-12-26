@@ -13,7 +13,7 @@ const team=(w,s,n,count,extra={})=>Array.from({length:count},(_,i)=>member(w,s,c
 const nationalRoster={
  us:{
   rifle:["US rifle squad · M4A1 / two fire teams",[...team("m4a1","m4","M4A1 rifleman",3),member("m249","lmg","M249 automatic rifleman · Alpha"),member("m249","lmg","M249 automatic rifleman · Bravo"),member("m320","gp","M320 grenadier · Alpha"),member("m320","gp","M320 grenadier · Bravo"),member("at4","at4","AT4 light anti-armour rifleman"),member("m4a1","m4","M4A1 rifleman · CLS trained",{cls:true})]],
-  assault:["US assault squad · M27 IAR",[...team("m27","m4","M27 IAR rifleman",3),member("m240b","m2","M240B support gunner"),member("m4a1","m4","M4A1 machine-gun assistant"),member("m320","gp","M320 grenadier"),member("at4","at4","AT4 assault anti-armour rifleman")]],
+  assault:["US assault squad · M27 IAR",[...team("m27","m4","M27 IAR rifleman",3),member("m240b","m2","M240B support gunner"),member("m27","m4","M27 IAR machine-gun assistant"),member("m320","gp","M320 grenadier"),member("at4","at4","AT4 assault anti-armour rifleman")]],
   recon:["US reconnaissance patrol",[...team("m4a1","m4","M4A1 scout",2),member("m110","dmr","M110 marksman"),member("m4a1","m4","M4A1 observer")]],
   sf:["US special operations team",[...team("mk18","m4","Mk 18 CQBR operator",2),member("m110","dmr","M110 precision marksman"),member("m249","lmg","Mk 46 support gunner"),member("m320","gp","M320 grenadier"),member("mk18","m4","Mk 18 CLS-trained operator",{cls:true})]],
   mg:["US M240B machine-gun team",[member("m240b","m2","M240B gunner"),member("m4a1","m4","M4A1 assistant gunner"),member("m4a1","m4","M4A1 security")]],
@@ -152,12 +152,12 @@ spawn=function(p,k,lane,free,at){
  if(!u||u.K?.armor)return u;
  const nation=G.P[p].key;
  const pkg=selectedPackage(nation,k);
- const armour={rifle:.035,assault:.095,recon:.055,sf:.13,mg:.045,eng:.09,rpg:.04,atgm:.04,drone:.025,babayaga:.025,sniper:.055,thermo:.04}[k]||.035;
+ const armour={rifle:.035,assault:.12,recon:.06,sf:.20,mg:.05,eng:.10,rpg:.04,atgm:.04,drone:.025,babayaga:.025,sniper:.06,thermo:.04}[k]||.035;\n const inheritedArmour={rifle:0,assault:.08,recon:.025,sf:.18}[k]||0;\n const addedArmour=Math.max(0,(armour-inheritedArmour)/(1-inheritedArmour));
  const training={rifle:1,assault:1.12,recon:1.08,sf:1.22,mg:1.03,eng:1.1,rpg:1.02,atgm:1.05,drone:1.04,babayaga:1.05,sniper:1.14,thermo:1.02}[k]||1;
  for(const m of u.m){
   configureMember(m,pkg);
   m.armourClass=(m.armourClass||0)+armour;
-  m.damageReduction=1-(1-clampN(m.damageReduction||0,0,.7))*(1-armour);
+  m.damageReduction=1-(1-clampN(m.damageReduction||0,0,.7))*(1-addedArmour);
   m.trainingTier=training;
   m.unitAcc=(m.unitAcc||0)+(training-1)*.055;
   m.unitNerve=(m.unitNerve||0)+(training-1)*.16;

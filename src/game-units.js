@@ -61,7 +61,7 @@ function spawn(p,k,lane,free,at){const P=G.P[p];k=resolveUnitKey(P?.D,k);if(!k)r
  const doctrine=P.assignment||{};for(const m of u.m){if(!m.veh){m.unitAcc=(m.unitAcc||0)+(doctrine.infantryAccuracy||0);m.unitDamage=(m.unitDamage||0)+(doctrine.infantryDamage||0);m.unitNerve=(m.unitNerve||0)+(doctrine.infantryNerve||0)}else m.unitDamage=(m.unitDamage||0)+(doctrine.vehicleDamage||0)}
  const st=G.stats?.[p];if(st){st.squadsDeployed++;if(K.armor)st.vehiclesDeployed++;else{st.personnelCommitted+=u.m.length}}
  for(const m of u.m)if(!m.veh){m.squadKind=k;m.combatOwner=p;m.combatSide=P.D.name;m.combatStats=m.combatStats||{kills:0,vehicleKills:0,damage:0};m.combatName=m.rid?m.label:(m.label+" · "+unitDisplayName(P.D,k)+" "+u.id);G.personnel?.push(m)}
- G.U.push(u);if(G.conquestBattle&&p===0&&!free)G.conquestSquadsUsed=(G.conquestSquadsUsed||0)+1;if(G.camp&&p===0&&G.M.id===0&&G.deploy)fieldGuideEvent("deploy");return u}
+ u.initialPersonnel=u.m.length;G.U.push(u);if(G.conquestBattle&&p===0&&!free)G.conquestSquadsUsed=(G.conquestSquadsUsed||0)+1;if(G.camp&&p===0&&G.M.id===0&&G.deploy)fieldGuideEvent("deploy");return u}
 function dig(u,c){
  const dir=G.P[u.p].dir;let occupied=G.U.filter(o=>o!==u&&o.p===u.p&&o.cover===c);
  if(occupied.length>=2){const alt=G.covers.filter(v=>v!==c&&v.lane===u.lane&&!u.skip.has(v.id)&&G.U.filter(o=>o!==u&&o.p===u.p&&o.cover===v).length<2).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];if(!alt)return false;c=alt;occupied=G.U.filter(o=>o!==u&&o.p===u.p&&o.cover===c)}

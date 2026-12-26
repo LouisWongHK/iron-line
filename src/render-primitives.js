@@ -4,6 +4,7 @@
 */
 (()=>{
  "use strict";
+ const pixelArt=(source,scale=.34)=>{const w=source.width,h=source.height;if(!w||!h)return source;const low=mk(Math.max(1,Math.ceil(w*scale)),Math.max(1,Math.ceil(h*scale))),lg=low.getContext("2d");lg.imageSmoothingEnabled=false;lg.drawImage(source,0,0,low.width,low.height);const out=mk(w,h),og=out.getContext("2d");og.imageSmoothingEnabled=false;og.drawImage(low,0,0,low.width,low.height,0,0,w,h);return out;};
  const mk=(w,h)=>{
   const c=document.createElement("canvas");
   c.width=Math.max(1,w|0);
@@ -78,7 +79,7 @@ function proneSprite(fac,mode,weapon,flash,px){const key="pr"+fac+mode+weapon+(f
  else if(mode==="dead"){limb(g,[5,-14,17,-4,31,-3],8,U.a)}
  else{limb(g,[6,-15,-1,-25+k,-8,-13],8,U.a);limb(g,[8,-11,22,-3,33-k,-4],8,U.a)}
  if(hurtP){disc(g,-10,-10,5,"#6e120ccc");disc(g,-32,-6,3.5,"#6e120ccc");disc(g,-6,-13,2.5,"#8c1a10")}
- return spriteCache[key]=c}
+ return spriteCache[key]=pixelArt(c,.30)}
 
 /* ---- faction identity and specialist-role kit ---- */
 function gearBar(g,points,width,colour){
@@ -170,7 +171,7 @@ disc(g,hx,hy+2,8.2,"#c49470");g.fillStyle="#2a2118";g.fillRect(hx+4,hy,3,2);
  g.globalCompositeOperation="source-atop";const r=rnd(weapon.length*977+fac.charCodeAt(0));for(let i=0;i<150;i++){g.fillStyle=[U.b,U.c,U.a][i%3]+"66";g.fillRect(-20+r()*44,-88+dy+r()*76,2+r()*4,1.5+r()*3)}
  const gr=g.createLinearGradient(0,-90,0,4);gr.addColorStop(0,"#fff4cc30");gr.addColorStop(.6,"#0000");gr.addColorStop(1,"#1a120866");g.fillStyle=gr;g.fillRect(-60,-112,150,124);
  g.globalCompositeOperation="source-over";paintShoulderFlag(g,fac,lean,shY);
- return spriteCache[key]=c}
+ return spriteCache[key]=pixelArt(c,.30)}
 /* Russian Mi-8 transport helicopter. Original canvas sprite; not an armoured vehicle. */
 function helicopterSprite(frame=0,crashed=false,ppm=1){
  const key="mi8:"+frame+":"+(crashed?1:0)+":"+ppm;if(spriteCache[key])return spriteCache[key];
@@ -200,7 +201,7 @@ function helicopterSprite(frame=0,crashed=false,ppm=1){
   g.fillStyle="#e65d20";g.beginPath();g.moveTo(-8,-13);g.quadraticCurveTo(-20,-30,-10,-39);g.quadraticCurveTo(-3,-30,1,-37);g.quadraticCurveTo(13,-20,4,-11);g.fill();
   g.fillStyle="#ffbd4a";g.beginPath();g.moveTo(-4,-12);g.quadraticCurveTo(-8,-24,0,-30);g.quadraticCurveTo(8,-21,2,-12);g.fill();
  }
- g.restore();return spriteCache[key]=c;
+ g.restore();return spriteCache[key]=pixelArt(c,.34);
 }
 /* vehicles, drawn in metres at true proportions. origin: ground centre, facing right */
 const VEH={btr4:{col:"#5f6b45",hull:7.0,muzzle:[3.6,2.62],top:3.1},t64:{col:"#59643f",hull:6.86,muzzle:[6.15,1.85],top:2.95},bohdana:{col:"#66704a",hull:7.6,muzzle:[5.6,3.2],top:3.4},btr82:{col:"#57603f",hull:7.0,muzzle:[3.6,2.62],top:3.1},t72:{col:"#56603c",hull:6.86,muzzle:[6.15,1.85],top:2.95},msta:{col:"#58613f",hull:6.8,muzzle:[5.6,3.0],top:3.3},cm32:{col:"#576b42",hull:7.0,muzzle:[3.6,2.62],top:3.1},cm11:{col:"#566040",hull:7.9,muzzle:[5.85,2.05],top:2.95},m109tw:{col:"#596442",hull:6.8,muzzle:[5.6,3.0],top:3.3},zbl08:{col:"#5d7064",hull:7.0,muzzle:[3.6,2.62],top:3.1},t99:{col:"#5b6e62",hull:6.86,muzzle:[6.15,1.85],top:2.95},plz05:{col:"#5d7064",hull:6.8,muzzle:[5.6,3.0],top:3.3},eitan:{col:"#6d7651",hull:7.0,muzzle:[3.6,2.62],top:3.1},merk3:{col:"#66704a",hull:7.85,muzzle:[6,2.1],top:3.1},m109il:{col:"#77755a",hull:6.8,muzzle:[5.6,3.0],top:3.3},btr60:{col:"#6b6b48",hull:7.0,muzzle:[3.6,2.62],top:3.1},chief:{col:"#7a6f4c",hull:7.9,muzzle:[5.85,2.05],top:2.95},raad:{col:"#6d7350",hull:6.8,muzzle:[5.6,3.0],top:3.3},stryker:{col:"#6b7250",hull:7.0,muzzle:[3.6,2.62],top:3.1},paladin:{col:"#66704a",hull:6.8,muzzle:[5.6,3.0],top:3.3},technical:{col:"#b9b09a",hull:5.0,muzzle:[2.2,2.3],top:2.6},leo:{col:"#66704a",hull:7.7,muzzle:[7.1,2.15],top:3.0},t90:{col:"#56603c",hull:6.86,muzzle:[6.15,1.85],top:2.95},
@@ -322,7 +323,7 @@ function vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage=0,kitTier=0){const 
   g.restore();
  }
  if(flash){g.globalCompositeOperation="lighter";const[fx,fy]=V.muzzle,big=V.muzzle[0]>4.8?1.2:.55,f=g.createRadialGradient(fx+.3,-fy,.05,fx+.3,-fy,big);f.addColorStop(0,"#fff6c8");f.addColorStop(.4,"#ff9d2ecc");f.addColorStop(1,"#ff550000");g.fillStyle=f;g.beginPath();g.arc(fx+.3,-fy,big,0,(Math.PI*2));g.fill()}
- return spriteCache[key]=c}
+ return spriteCache[key]=pixelArt(c,.34)}
 function crater(g,x,y,rad,S){const X=x*S,Y=y*S,R0=rad*S;g.save();g.translate(X,Y);g.scale(1,.48);
  let gr=g.createRadialGradient(0,0,R0*.5,0,0,R0*1.5);gr.addColorStop(0,"#00000000");gr.addColorStop(.3,"#a1916a88");gr.addColorStop(1,"#a1916a00");g.fillStyle=gr;g.beginPath();g.arc(0,0,R0*1.5,0,(Math.PI*2));g.fill();
  gr=g.createRadialGradient(0,-R0*.3,R0*.1,0,0,R0);gr.addColorStop(0,"#120e08ee");gr.addColorStop(.75,"#2c2416cc");gr.addColorStop(1,"#4a3d2600");g.fillStyle=gr;g.beginPath();g.arc(0,0,R0,0,(Math.PI*2));g.fill();g.restore()}

@@ -1,3 +1,10 @@
+## v0.24.0 — Campaign and interface revision
+- Removed formation specialisations, national doctrine bonuses and facilities, and infantry weapon package selection.
+- Kept supply depots, unit loadouts and infantry protection. Protection controls now follow the selected unit.
+- Unified campaign objective rules and scoring. Fixed later-stage encounters, control scenarios and captured-vehicle deployment reset.
+- Separated alternate-faction campaign progress and retained existing default-faction saves.
+- Removed duplicate Armory markup and refreshed smoke checks for the current script order and campaign rules.
+
 ## v0.23.0 — Cute Tactical Pixel Art Asset Pipeline
 - Added an asynchronous PNG sprite-sheet loader for faction/role infantry, vehicles and aircraft, with nearest-neighbour rendering and legacy-renderer fallback.
 - Added the 8-faction chibi military art standard, animation row contracts, role silhouette guidance and vehicle/aircraft sheet specifications.

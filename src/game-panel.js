@@ -24,7 +24,7 @@ const UPGRADE_ZH={
  rifleAccuracy:["戰鬥射擊訓練","步槍兵準確度 +12%"],rifleOptics:["步槍瞄具","步槍兵有效射程 +15%"],rifleSmoke:["煙霧彈","解鎖步槍班煙霧彈命令"],mgBarrel:["持續火力套件","機槍組射速 +12%"],armor:["裝甲防護套件","新部署載具生命值 +30%"],optics:["強化瞄具","全軍傷害 +18%"],combinedArmsDrill:["協同作戰訓練","全軍準確度 +8%，壓制恢復速度 +10%"],grenadeTraining:["步兵手榴彈訓練","全軍步兵及專業小隊手榴彈冷卻縮短 20%"],smokeTraining:["煙幕運用訓練","全軍步兵及專業小隊煙霧範圍增加 17%"]
 };
 function upgradeRows(kind){
- const loaded=window.IRON_LINE_DATA?.upgrades?.[kind];
+ const loaded=window.IRON_LINE_CATALOG?.upgrades?.[kind];
  if(Array.isArray(loaded)&&loaded.length)return loaded.filter(o=>o&&typeof o.id==="string"&&Number.isFinite(Number(o.cost)));
  const fallback=kind==="field"?FIELD_UPGRADES:UNIT_UPGRADES;
  return Object.entries(fallback).map(([id,o])=>({id,name:o.name,description:o.desc,cost:o.cost,...(kind==="unit"?{unit:o.unit}:{})}));

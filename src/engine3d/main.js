@@ -14,7 +14,7 @@ if (!primitives?.soldierSprite || !primitives?.vehicleSprite) {
   throw new Error("Current IRON LINE sprite renderer did not load.");
 }
 
-const pipeline = createPixelRenderer(canvas, { width: 480, height: 270 });
+const pipeline = createPixelRenderer(canvas, { width: 480, height: 270, paletteStrength: 0.42, edgeStrength: 0.20, glowStrength: 0.22, ditherStrength: 0.34 });
 const scene = new THREE.Scene();
 const aspect = 16 / 9;
 const viewHeight = 24.75;
@@ -30,12 +30,12 @@ const cameraHome = new THREE.Vector3(0, 4.35, 32);
 camera.position.copy(cameraHome);
 camera.lookAt(0, 4.35, 0);
 
-const ambient = new THREE.AmbientLight("#a8b2a0", 0.66);
+const ambient = new THREE.AmbientLight("#c6c2a6", 1.05);
 scene.add(ambient);
-const skyFill = new THREE.HemisphereLight("#d8e0d4", "#493b2c", 0.48);
+const skyFill = new THREE.HemisphereLight("#e6e1c9", "#6b563e", 0.74);
 scene.add(skyFill);
 
-const sun = new THREE.DirectionalLight("#f8e0b2", 1.55);
+const sun = new THREE.DirectionalLight("#fff0c9", 2.0);
 sun.position.set(-9, 13, 14);
 sun.target.position.set(0, 1.0, 0);
 sun.castShadow = true;
@@ -50,6 +50,11 @@ sun.shadow.bias = -0.00045;
 sun.shadow.normalBias = 0.03;
 sun.shadow.radius = 1;
 scene.add(sun, sun.target);
+const fillLight = new THREE.DirectionalLight("#c9d6c7", 0.62);
+fillLight.position.set(12, 5, 12);
+fillLight.target.position.set(0, 0.8, 0);
+fillLight.castShadow = false;
+scene.add(fillLight, fillLight.target);
 
 const { materials } = createBattlefield(THREE, scene);
 const legacy = createLegacyCombatSprites(THREE, scene, primitives);
@@ -108,16 +113,16 @@ function triggerImpact(kind) {
 function setLighting(isNight) {
   nightMode = isNight;
   if (nightMode) {
-    ambient.intensity = 0.24;
-    skyFill.intensity = 0.20;
-    sun.intensity = 0.34;
+    ambient.intensity = 0.22;
+    skyFill.intensity = 0.24;
+    sun.intensity = 0.20;
     sun.color.set("#95a9bc");
     scene.fog.color.set("#26313a");
     scene.background.set("#26313a");
   } else {
-    ambient.intensity = 0.66;
-    skyFill.intensity = 0.48;
-    sun.intensity = 1.55;
+    ambient.intensity = 1.05;
+    skyFill.intensity = 0.74;
+    sun.intensity = 2.0;
     sun.color.set("#f8e0b2");
     scene.fog.color.set("#737e79");
     scene.background.set("#737e79");

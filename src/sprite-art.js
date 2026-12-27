@@ -17,7 +17,7 @@
   ps:{cloth:"#62684b",cloth2:"#898667",cloth3:"#b5a987",vest:"#4f5740",vest2:"#73775a",helmet:"#555d43",helmet2:"#858568",gear:"#3e4735",skin:"#c98d69",skin2:"#efbd95",mark:"#d0c2a1"}
  };
  const INK="#1d211d",INK2="#30362d",METAL="#353d3b",METAL2="#707a73",METAL3="#aab2a4",FLASH="#f6d66e";
- const ROLE={assault:"assault",rifle:"rifle",recon:"recon",scout:"recon",sf:"specialist",specialist:"specialist",mg:"machine-gunner",machinegunner:"machine-gunner",machine_gunner:"machine-gunner",eng:"engineer",engineer:"engineer",rpg:"anti-tank",atgm:"anti-tank",at:"anti-tank","anti-tank":"anti-tank",sniper:"sniper",drone:"drone",medic:"medic",hkvol:"volunteer",volunteer:"volunteer",ifv:"crew",tank:"crew",crew:"crew"};
+ const ROLE={assault:"assault",rifle:"rifle",recon:"recon",scout:"recon",sf:"specialist",specialist:"specialist",mg:"machine-gunner",machinegunner:"machine-gunner",machine_gunner:"machine-gunner",eng:"engineer",engineer:"engineer",rpg:"anti-tank",atgm:"anti-tank",at:"anti-tank","anti-tank":"anti-tank",sniper:"sniper",drone:"drone",babayaga:"heavy-drone",heavy_drone:"heavy-drone",heavydrone:"heavy-drone",medic:"medic",hkvol:"volunteer",volunteer:"volunteer",ifv:"crew",tank:"crew",crew:"crew"};
  const hash=s=>{let h=2166136261;for(let i=0;i<String(s).length;i++)h=Math.imul(h^String(s).charCodeAt(i),16777619);return h>>>0};
  const facKey=f=>PALETTES[String(f||"us").toLowerCase()]?String(f).toLowerCase():"us";
  const roleKey=(r,w)=>ROLE[String(r||"").toLowerCase()]||(/javelin|spike|kornet|at4|rpg|hj/i.test(w||"")?"anti-tank":/pkm|lmg|rpk|m2|m249/i.test(w||"")?"machine-gunner":"rifle");
@@ -43,6 +43,7 @@
   const recoil=state==="fire"?(frame%3===0?2:1):0,lift=state==="reload"?-4:0,x=38-recoil,y=31+lift;
   const length=role==="sniper"?26:role==="machine-gunner"?24:role==="anti-tank"?24:role==="recon"?23:role==="assault"?19:role==="crew"?14:21;
   if(role==="anti-tank"){block(g,x-2,y-7,24,7,p.gear);rect(g,x,y-6,20,3,METAL2);rect(g,x+17,y-8,5,9,p.gear);rect(g,x+1,y-5,17,1,p.cloth3);rect(g,x+4,y+1,4,5,p.gear);rect(g,x+20,y-4,3,3,INK2);rect(g,x-4,y-4,4,3,p.vest2);return}
+  if(role==="heavy-drone"){block(g,x-5,y-8,15,11,p.gear);rect(g,x-3,y-6,11,6,"#243c3b");rect(g,x-2,y-5,9,4,"#7aa6a0");rect(g,x+1,y-11,1,4,METAL3);rect(g,x+5,y-11,1,4,METAL3);dot(g,x+5,y-4,"#d8e9b4");line(g,x-3,y+3,x-1,y+7,p.gear,2);return}
   rect(g,x-7,y+2,8,3,INK);rect(g,x-6,y+3,6,2,p.gear);rect(g,x,y,length,4,INK);rect(g,x+1,y+1,length-3,2,METAL);
   rect(g,x+3,y+1,Math.max(7,length-10),2,p.gear);rect(g,x+length-4,y,5,2,METAL2);rect(g,x+length,y+1,3,1,METAL3);rect(g,x+6,y-2,7,2,INK2);
   if(role==="sniper"||role==="recon"){rect(g,x+10,y-4,8,2,INK);rect(g,x+12,y-3,4,1,METAL3)}
@@ -59,7 +60,7 @@
   const step=walking?Math.round(Math.sin(phase)*(state==="run"?4:2)):0,bob=walking?Math.round(Math.abs(Math.sin(phase*2))*(state==="run"?2:1)):state==="idle"?Math.round(Math.sin(frame/8*Math.PI*2)):0;
   const crouch=state==="crouch"?7:0,hit=state==="hit"?2:0;
   rect(g,14,60,39,2,"#252b24");rect(g,18,61,31,1,"#41483b");
-  if(["machine-gunner","anti-tank","sniper","engineer","medic","drone"].includes(role)){block(g,12,27-crouch,12,18,p.gear);rect(g,14,29-crouch,8,12,p.vest);rect(g,15,31-crouch,2,4,p.cloth3);if(role==="anti-tank"){rect(g,11,26-crouch,8,5,p.vest2);rect(g,12,31-crouch,2,8,p.gear)}}else{block(g,15,29-crouch,8,15,p.gear);rect(g,17,31-crouch,5,10,p.cloth2)}
+  if(["machine-gunner","anti-tank","sniper","engineer","medic","drone","heavy-drone"].includes(role)){block(g,12,27-crouch,12,18,p.gear);rect(g,14,29-crouch,8,12,p.vest);rect(g,15,31-crouch,2,4,p.cloth3);if(role==="anti-tank"){rect(g,11,26-crouch,8,5,p.vest2);rect(g,12,31-crouch,2,8,p.gear)}}else{block(g,15,29-crouch,8,15,p.gear);rect(g,17,31-crouch,5,10,p.cloth2)}
   const legY=43-crouch+bob,backX=25+step,frontX=35-step;
   block(g,backX,legY,9,14,p.cloth);rect(g,backX+1,legY+3,6,6,p.cloth2);rect(g,backX-3,56-crouch+bob,14,6,p.gear);rect(g,backX-2,57-crouch+bob,12,3,INK2);
   block(g,frontX,legY,9,14,p.cloth);rect(g,frontX+2,legY+3,5,6,p.cloth2);rect(g,frontX-1,56-crouch+bob,14,6,p.gear);rect(g,frontX,57-crouch+bob,12,3,INK2);
@@ -70,6 +71,7 @@
   if(role==="medic"){rect(g,25,27-crouch+bob,5,5,"#e2dfc8");rect(g,27,28-crouch+bob,1,3,"#b64b40");rect(g,26,29-crouch+bob,3,1,"#b64b40")}
   if(role==="engineer"){rect(g,15,42-crouch,7,5,METAL);rect(g,17,43-crouch,3,2,METAL3)}
   if(role==="drone"){rect(g,13,40-crouch,9,7,INK);rect(g,14,41-crouch,7,4,METAL2);rect(g,16,42-crouch,3,2,"#8ec4c1")}
+  if(role==="heavy-drone"){block(g,8,23-crouch,15,23,p.gear);rect(g,10,26-crouch,11,8,p.vest2);rect(g,11,28-crouch,8,3,p.cloth3);rect(g,10,36-crouch,11,5,p.gear);rect(g,12,37-crouch,7,2,"#aa8e55");line(g,11,22-crouch,7,14-crouch,METAL3,1);line(g,20,22-crouch,24,14-crouch,METAL3,1);dot(g,7,13-crouch,"#d2ba75");dot(g,24,13-crouch,"#d2ba75")}
   if(role==="volunteer"){rect(g,24,29-crouch,19,4,p.mark);rect(g,26,30-crouch,15,2,"#d1c6ad")}
   block(g,31,27-crouch+bob,8,13,p.cloth);rect(g,34,29-crouch+bob,5,8,p.cloth2);drawWeapon(g,role,p,state,frame);
   block(g,37,28-crouch+bob,8,9,p.cloth);rect(g,39,30-crouch+bob,7,5,p.cloth2);rect(g,44,31-crouch+bob,4,3,skin);

@@ -14,7 +14,7 @@ if (!primitives?.soldierSprite || !primitives?.vehicleSprite) {
   throw new Error("Current IRON LINE sprite renderer did not load.");
 }
 
-const pipeline = createPixelRenderer(canvas, { width: 480, height: 270, paletteStrength: 0.42, edgeStrength: 0.20, glowStrength: 0.22, ditherStrength: 0.34 });
+const pipeline = createPixelRenderer(canvas, { width: 480, height: 270, paletteStrength: 0.38, edgeStrength: 0.14, glowStrength: 0.20, ditherStrength: 0.08 });
 const scene = new THREE.Scene();
 const aspect = 16 / 9;
 const viewHeight = 24.75;
@@ -30,12 +30,12 @@ const cameraHome = new THREE.Vector3(0, 4.35, 32);
 camera.position.copy(cameraHome);
 camera.lookAt(0, 4.35, 0);
 
-const ambient = new THREE.AmbientLight("#c6c2a6", 1.05);
+const ambient = new THREE.AmbientLight("#d3ceb3", 1.24);
 scene.add(ambient);
-const skyFill = new THREE.HemisphereLight("#e6e1c9", "#6b563e", 0.74);
+const skyFill = new THREE.HemisphereLight("#eee5c9", "#796347", 0.82);
 scene.add(skyFill);
 
-const sun = new THREE.DirectionalLight("#fff0c9", 2.0);
+const sun = new THREE.DirectionalLight("#fff1d1", 2.25);
 sun.position.set(-9, 13, 14);
 sun.target.position.set(0, 1.0, 0);
 sun.castShadow = true;
@@ -50,7 +50,7 @@ sun.shadow.bias = -0.00045;
 sun.shadow.normalBias = 0.03;
 sun.shadow.radius = 1;
 scene.add(sun, sun.target);
-const fillLight = new THREE.DirectionalLight("#c9d6c7", 0.62);
+const fillLight = new THREE.DirectionalLight("#d7dcc7", 0.78);
 fillLight.position.set(12, 5, 12);
 fillLight.target.position.set(0, 0.8, 0);
 fillLight.castShadow = false;
@@ -120,9 +120,9 @@ function setLighting(isNight) {
     scene.fog.color.set("#26313a");
     scene.background.set("#26313a");
   } else {
-    ambient.intensity = 1.05;
-    skyFill.intensity = 0.74;
-    sun.intensity = 2.0;
+    ambient.intensity = 1.24;
+    skyFill.intensity = 0.82;
+    sun.intensity = 2.25;
     sun.color.set("#f8e0b2");
     scene.fog.color.set("#737e79");
     scene.background.set("#737e79");

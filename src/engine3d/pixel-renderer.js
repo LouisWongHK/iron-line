@@ -59,7 +59,7 @@ export function createPixelRenderer(canvas, options = {}) {
     "  vUv = uv;",
     "  gl_Position = vec4(position.xy, 0.0, 1.0);",
     "}"
-  ].join("\\n");
+  ].join("\n");
 
   const fragmentShader = [
     "precision highp float;",
@@ -105,7 +105,7 @@ export function createPixelRenderer(canvas, options = {}) {
     "  result *= (1.0 - ink);",
     "  gl_FragColor = vec4(clamp(result, 0.0, 1.0), 1.0);",
     "}"
-  ].join("\\n");
+  ].join("\n");
 
   const postMaterial = new THREE.ShaderMaterial({
     uniforms,

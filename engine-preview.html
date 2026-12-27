@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IRON LINE · Pixelcore WebGL2 Engine Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#121713;--panel:#20271f;--panel2:#283126;--line:#46513e;--brass:#d3bd7a;--ink:#e7e6d8;--muted:#a7b09e;--red:#b7684d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#303b2c,#121713 64%);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+header{padding:23px clamp(16px,3.5vw,48px) 18px;border-bottom:1px solid var(--line);background:#111711e8}
+.eyebrow{color:var(--brass);font-size:11px;font-weight:800;letter-spacing:.18em}
+h1{font-size:clamp(25px,3.5vw,39px);line-height:1.08;letter-spacing:.045em;margin:7px 0 5px}
+header p{max-width:1000px;color:var(--muted);margin:8px 0 0}
+main{width:min(1420px,96vw);margin:auto;padding:20px 0 36px}
+.stage{position:relative;border:1px solid #59634b;background:#20271f;border-radius:10px;overflow:hidden;box-shadow:0 12px 42px #0008}
+canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;background:#59645e}
+.hud{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;flex-wrap:wrap}
+.hud span{background:#111711d9;border:1px solid #5b674e;border-radius:5px;padding:6px 9px;color:#e8dfc0;font:700 11px/1.2 ui-monospace,monospace;letter-spacing:.08em}
+.status{padding:9px 12px;background:#151c15;border-top:1px solid var(--line);color:#d8c88e;font:700 11px/1.3 ui-monospace,monospace;letter-spacing:.06em}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:13px;margin:14px 0;background:#20271f;border:1px solid var(--line);border-radius:9px}
+button,select{font:700 12px/1.25 system-ui,sans-serif;color:var(--ink);background:#303a2e;border:1px solid #667450;border-radius:6px;padding:9px 12px;cursor:pointer}
+button:hover{background:#47533d;border-color:var(--brass)}
+button.primary{background:linear-gradient(#e5c875,#a98836);color:#211c0e;border-color:#e5c875}
+button.danger{background:#59392e;border-color:#8e5744}
+label{font-size:12px;color:var(--muted);margin-left:4px}
+select{min-width:130px}
+.stats{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px;background:#151c15;border:1px solid var(--line);border-radius:8px;color:#bdc4b1;font:11px/1.4 ui-monospace,monospace}
+.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.card{background:#20271f;border:1px solid var(--line);border-radius:8px;padding:12px}
+.card strong{display:block;color:var(--brass);margin-bottom:5px;letter-spacing:.06em}
+.card p{margin:0;color:var(--muted);font-size:12px}
+footer{border-top:1px solid var(--line);margin-top:20px;padding-top:15px;color:var(--muted);font-size:12px}
+a{color:#e6d18d;text-decoration:none}a:hover{text-decoration:underline}
+@media(max-width:760px){.details{grid-template-columns:1fr}.toolbar{gap:7px}button{padding:8px 10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">IRON LINE · EXPERIMENTAL RENDERER / v0.24.0</div>
+  <h1>PIXELCORE WEBGL2 ENGINE LAB</h1>
+  <p>Three.js scene graph · Pixelcore-inspired layered materials and computed lighting · Rapier2D destructible fortifications. Existing IRON LINE infantry and vehicle artwork is retained.</p>
+</header>
+<main>
+  <section class="stage">
+    <canvas id="battlefield" aria-label="Experimental pixel-art battlefield"></canvas>
+    <div class="hud"><span>SECTOR 07 · EASTERN APPROACH</span><span>LIVE SCENE · FIXED 60 HZ</span></div>
+    <div class="status" id="engineStatus">LOADING WEBGL2 + RAPIER2D…</div>
+  </section>
+  <div class="toolbar">
+    <button class="primary" id="rifleImpact">RIFLE VOLLEY · COVER DAMAGE</button>
+    <button class="danger" id="heImpact">HIGH-EXPLOSIVE IMPACT</button>
+    <button id="repairField">REBUILD COVER</button>
+    <button id="lightToggle">NIGHT LIGHTING</button>
+    <label for="resolutionSelect">INTERNAL PIXEL RESOLUTION</label>
+    <select id="resolutionSelect">
+      <option value="320x180">320 × 180 · coarse</option>
+      <option value="480x270" selected>480 × 270 · standard</option>
+      <option value="640x360">640 × 360 · fine</option>
+    </select>
+    <span id="resolutionLabel" class="stats">480 × 270 internal</span>
+  </div>
+  <div class="stats" id="engineStats">WAITING FOR ENGINE INITIALISATION…</div>
+  <section class="details">
+    <article class="card"><strong>PIXELCORE FRAME MODEL</strong><p>Depth planes, material albedo, form normals, computed lights and shadow, a shared 60 Hz motion clock, then whole-pixel palette stepping.</p></article>
+    <article class="card"><strong>EXISTING ARTSTYLE PRESERVED</strong><p>The current soldier, vehicle and helicopter sprite generators are reused as crisp nearest-filtered billboards. No 64×64 sprite redesign is applied.</p></article>
+    <article class="card"><strong>RAPIER DESTRUCTION</strong><p>Cover sections begin as fixed colliders. Damage changes broken sections into dynamic rigid bodies; gravity, collisions, friction and impulse settle the rubble.</p></article>
+  </section>
+  <footer>
+    This is an opt-in renderer prototype, not yet the default game renderer. The original Canvas battle remains available at
+    <a href="index.html">IRON LINE main game</a>. Engine direction: <a href="https://github.com/xikhar/pixelcore" target="_blank" rel="noreferrer">Pixelcore</a>.
+  </footer>
+</main>
+<script src="src/render-primitives.js?v=0.23.0"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+    "@dimforge/rapier2d-compat": "https://cdn.jsdelivr.net/npm/@dimforge/rapier2d-compat@0.21.0/dist/rapier.mjs"
+  }
+}
+</script>
+<script type="module" src="src/engine3d/main.js"></script>
+</body>
+</html>

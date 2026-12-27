@@ -15,7 +15,7 @@ The project uses the Pixelcore skill as the art-construction reference: a body p
 - Construction order: ground contact shadow → backpack → legs/boots → torso/vest → rear arm → weapon → near arm/hand → head/face → helmet and faction fittings → small insignia.
 - Pixel technique: integer-aligned rectangles and stepped lines; no antialiasing; 3–4 value steps per material; highlights only on exposed edges.
 - Facial detail: one clear eye, small mouth and a restrained face plane; expressions remain subtle.
-- Role silhouettes: rifle/carbine; long optic rifle; bulky machine gun and ammunition; anti-tank tube; engineer tools; medic pouch; drone controller; tanker headset.
+- Role silhouettes: rifle/carbine; long optic rifle; bulky machine gun and ammunition; anti-tank tube; engineer tools; medic pouch; standard drone controller; Baba Yaga heavy-UAV controller with enlarged battery / radio pack; tanker headset.
 
 ## Faction palettes
 

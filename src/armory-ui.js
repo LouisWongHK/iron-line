@@ -25,9 +25,9 @@ const allKeys=f=>KEYS.filter(k=>hasUnit(SIDES[f],k)).concat(SIDES[f].fire.map((_
 const nameOf=(f,k)=>isFire(k)?SIDES[f].fire[+k.slice(4)]:unitDisplayName(SIDES[f],k);
 const isOwned=k=>isFire(k)||save.own.includes(k);
 const deckOf=f=>loadoutFor(f).filter(k=>allKeys(f).includes(k)&&isOwned(k));
-const assignmentOf=f=>{const list=ASSIGNMENTS[f]||[];return list.find(a=>a[0]===save.assignments[f])||list[0]};
-const supplyOf=(f,k)=>{if(isFire(k))return FIRE_SUPPORT_PROFILES[SIDES[f].fireProfiles[+k.slice(4)]]?.cost;const a=assignmentOf(f);return unitSupplyCost({key:f,D:SIDES[f],supplyScale:SIDES[f].supplyScale,assignment:a?a[3]:{}},k)};
+const supplyOf=(f,k)=>{const P={key:f,D:SIDES[f],supplyScale:SIDES[f].supplyScale};return isFire(k)?fireSupportCost(P,+k.slice(4)):unitSupplyCost(P,k)};
 const development=k=>window.IRON_LINE_UNIT_DEVELOPMENT?.[k];
+const rosterOf=(f,k)=>window.IRON_LINE_SQUAD_AI?.buildRoster({key:f,D:SIDES[f]},k,SIDES[f][k])||SIDES[f][k][1];
 const recordOf=k=>development(k)?unitRecord(campSave(),k):null;
 
 /* ---------- art ---------- */
@@ -51,7 +51,7 @@ function preview(f,k){
   const spr=SIDES[f].veh[k][0],V=VEH[spr],ppm=60,mid=(V.muzzle[0]-V.hull/2)/2,r=recordOf(k),kit=r?unitBonus(campSave(),k).kit:0;
   g.drawImage(vehicleSprite(VEH,spr,0,false,ppm,false,0,kit),W/2-(7+mid)*ppm,foot-4.8*ppm,16*ppm,5*ppm);
  }else{
-  const list=SIDES[f][k][1].slice(0,6),r=recordOf(k),kit=r?unitBonus(campSave(),k).kit:0,s=list.length>4?1.75:2.2,gap=Math.min(150,(W-130)/Math.max(1,list.length-1));
+  const list=rosterOf(f,k).slice(0,6),r=recordOf(k),kit=r?unitBonus(campSave(),k).kit:0,s=list.length>4?1.75:2.2,gap=Math.min(150,(W-130)/Math.max(1,list.length-1));
   list.forEach((m,i)=>{const x=W/2+(i-(list.length-1)/2)*gap;g.drawImage(soldierSprite(f,m.s,i%2?"k":"s",false,3,kit,k),x-60*s,foot-112*s,150*s,124*s)});
  }
  return c;
@@ -63,14 +63,15 @@ function weaponsOf(f,k){
  const side=SIDES[f],found=new Map();
  const add=(w,label)=>{if(!WP[w]||!WP[w].n)return;const e=found.get(w);if(e)e.count++;else found.set(w,{id:w,label,count:1,...WP[w]})};
  if(KINDS[k].armor){add(side.veh[k][2],WEAPON_NAMES[side.veh[k][2]]);add("coax",WEAPON_NAMES.coax)}
- else side[k][1].forEach(m=>add(m.w,WEAPON_NAMES[m.w]||m.n));
+ else rosterOf(f,k).forEach(m=>add(m.w,WEAPON_NAMES[m.w]||m.n));
  return [...found.values()].sort((a,b)=>(b.s+b.h+b.sup)-(a.s+a.h+a.sup)).slice(0,3);
 }
 function summaryOf(f,k){
  if(isFire(k)){const p=FIRE_SUPPORT_PROFILES[SIDES[f].fireProfiles[+k.slice(4)]]||{};return [["SUPPLY","補給",p.cost],["COOLDOWN","冷卻",p.cooldown,"s",true],["ROUNDS","彈數",p.count],["DAMAGE","傷害",p.damage],["BLAST RADIUS","爆炸半徑",p.radius,"m"],["DELAY","到達時間",p.delay,"s",true]]}
  const K=KINDS[k],side=SIDES[f],rows=[["SUPPLY","補給",supplyOf(f,k),"",true],["COOLDOWN","冷卻",K.cd,"s",true]];
  if(K.armor){const p=side.veh[k][3]||{};rows.push(["ARMOUR HP","裝甲耐久",Math.round(K.hp*(p.hp||1))],["MOBILITY","機動",Math.round((p.speed||1)*100),"%"])}
- else rows.push(["PERSONNEL","人數",side[k][1].length],["SQUAD HP","總耐久",side[k][1].reduce((n,m)=>n+(m.hp||42),0)],["PROTECTION","防護",Math.round(({rifle:.035,assault:.18,recon:.06,sf:.22,mg:.05,eng:.10,rpg:.04,atgm:.04,sniper:.06,thermo:.04}[k]||.035)*100)+"%"]);
+ else {const roster=rosterOf(f,k),profile=window.IRON_LINE_INFANTRY_DOCTRINE?.profiles?.[k],hp=k==="assault"?50:profile?.hp||42;
+ rows.push(["PERSONNEL","人數",roster.length],["SQUAD HP","總耐久",roster.length*hp],["PROTECTION","防護",Math.round(({rifle:.035,assault:.18,recon:.06,sf:.22,mg:.05,eng:.10,rpg:.04,atgm:.04,sniper:.06,thermo:.04}[k]||.035)*100)+"%"]);}
  return rows;
 }
 const WEAPON_ROWS=[["RANGE","射程","r",135,w=>w.r+" m"],["ACCURACY","準確","a",1,w=>Math.round(w.a*100)+"%"],["HE / SOFT","對步兵","s",125,w=>w.s],["AP POWER","穿甲","h",245,w=>w.h],["SUPPRESSION","壓制","sup",100,w=>w.sup||0],["RATE","射速","rpm",600,w=>Math.round(w.rpm)+" /min"]];
@@ -170,21 +171,13 @@ function render(){
  else actions.append(btn("arMain"+(deck.includes(k)?" remove":""),deck.includes(k)?t("REMOVE FROM DECK","從配置移除"):t("ADD TO DECK","加入配置"),()=>toggleDeck(f,k)));
  const pinned=state.pin&&state.pin.f===f&&state.pin.k===k;
  actions.append(btn("arPin"+(pinned?" on":""),pinned?t("UNPIN","取消比較"):t("PIN TO COMPARE","釘選比較"),()=>{state.pin=pinned?null:{f,k};render()}));
- stage.append(actions,upgradeBar(f,k));
+ stage.append(actions);
+ const protection=window.IRON_LINE_PROTECTION_UI?.(f,k);if(protection)stage.append(protection);
+ stage.append(upgradeBar(f,k));
 
  const main=el("div","arMainRow");main.append(grid,stage,statPanel(f,k));
 
- const formations=el("section","arFormations");formations.append(el("h2","",t("FORMATION SPECIALISATION","編制專長")));
- const list=el("div","assignmentGrid"),active=assignmentOf(f);
- for(const a of ASSIGNMENTS[f]||[]){const b=btn("assignmentChoice"+(active&&active[0]===a[0]?" on":""),undefined,()=>{save.assignments[f]=a[0];persist();render()});b.append(el("b","",a[1]),el("small","",a[2]));list.append(b)}
- formations.append(list);
- const doc=window.IRON_LINE_DATA?.nationalDoctrine?.factions?.[f];
- if(doc){const det=el("details","arDoctrine");det.append(el("summary","",(doc.name||SIDES[f].name)+" · "+t("NATIONAL DOCTRINE","國家準則")));
-  for(const line of [doc.playstyle,doc.featureUnit&&"Feature unit: "+doc.featureUnit,doc.support&&"Support: "+doc.support,doc.structure&&"Structure: "+doc.structure.name+" · "+doc.structure.effect])if(line)det.append(el("p","",line));
-  formations.append(det)}
- formations.append(el("p","setupHint",t("Unit stats and formation bonuses are gameplay abstractions, not real-world performance claims.","兵種數值及編制加成屬遊戲平衡設定，並非真實性能。")));
-
- root.append(nations,cats,bar,main,formations);
+ root.append(nations,cats,bar,main);
  screen.scrollTop=scroll;grid.scrollTop=gridScroll;
 }
 renderArmory=render;

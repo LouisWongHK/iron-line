@@ -5,15 +5,14 @@ function tap(px,py){deployPointer={x:px,y:py};const wx=(px-W/2)/S+cam.x,wy=(py-T
  let p=G.me;if(G.mode==="pvp")p=G.armed[0]&&G.armed[1]?(wx<LEN/2?0:1):G.armed[1]?1:0;
  const k=G.armed[p];
  if(k){if(G.pause&&!G.deploy)return;
-  if(G.custom&&G.deploy&&(k==="facility"||k==="depot")){toast(uiText("BUILDINGS UNLOCK AFTER THE BATTLE STARTS","正式開戰後才能建造設施"),1200);return}
-  if(k==="facility"){if(buildNationalStructure(p,wx,wy))G.armed[p]=null;return}
+  if(G.custom&&G.deploy&&k==="depot"){toast(uiText("BUILDINGS UNLOCK AFTER THE BATTLE STARTS","正式開戰後才能建造設施"),1200);return}
   if(k==="depot"){if(buildSupplyDepot(p,wx,wy))G.armed[p]=null;return}
   if(G.custom&&G.deploy&&k[0]!=="f"){const reason=deploymentFailureReason(k,wx,wy,p);if(reason){toast(reason,1500);return}const lane=LANES.reduce((b,y,i)=>Math.abs(y-wy)<Math.abs(LANES[b]-wy)?i:b,0),dropX=p===0?clamp(wx,8,72):clamp(wx,LEN-72,LEN-8);if(spawn(p,k,lane,false,dropX)){G.armed[p]=null;panel();cbar()}else toast(uiText("DEPLOYMENT REJECTED · CHECK THE ZONE, POINTS AND SUPPLIES","部署失敗 · 請檢查部署區、點數及補給"),1500);return}
   if(G.custom&&G.deploy&&k[0]==="f"){toast(uiText("FIRE SUPPORT UNLOCKS AFTER THE BATTLE STARTS","正式開戰後才能呼叫炮火支援"),1000);return}
-  if(G.camp&&G.deploy&&k[0]!=="f"){const reason=deploymentFailureReason(k,wx,wy,p);if(reason){toast(reason,1500);return}if(deployAt(k,wx,wy)){if(k==="ifv")G.bmd=false;G.armed[p]=null}else toast(uiText("DEPLOYMENT REJECTED · CHECK THE LANE AND SUPPLIES","部署失敗 · 請檢查戰線及補給"),1500);return}
+  if(G.camp&&G.deploy&&k[0]!=="f"){const reason=deploymentFailureReason(k,wx,wy,p);if(reason){toast(reason,1500);return}if(deployAt(k,wx,wy)){if(k==="ifv"&&G.bmd){const u=G.U.find(u=>u.id===G.sel);if(u)u.capturedVehicle=true;G.bmd=false;deck(0,$("cards"))}G.armed[p]=null}else toast(uiText("DEPLOYMENT REJECTED · CHECK THE LANE AND SUPPLIES","部署失敗 · 請檢查戰線及補給"),1500);return}
   if(G.camp&&G.deploy){toast(uiText("ARTILLERY IS AVAILABLE AFTER THE BATTLE STARTS","開戰後才能呼叫炮火支援"),800);return}
   if(k[0]==="f"){if(fireSupport(p,+k[4],clamp(wx,0,LEN),clamp(wy,2,DEPTH-1)))G.armed[p]=null;else toast("NOT READY",700)}
-  else{const reason=deploymentFailureReason(k,wx,wy,p);if(reason){toast(reason,1500);return}const lane=LANES.reduce((b,y,i)=>Math.abs(y-wy)<Math.abs(LANES[b]-wy)?i:b,0);if(spawn(p,k,lane,false)){if(G.camp&&k==="ifv")G.bmd=false;G.armed[p]=null}else toast(uiText("DEPLOYMENT REJECTED · CHECK THE LANE AND SUPPLIES","部署失敗 · 請檢查戰線及補給"),1500)}
+  else{const reason=deploymentFailureReason(k,wx,wy,p);if(reason){toast(reason,1500);return}const lane=LANES.reduce((b,y,i)=>Math.abs(y-wy)<Math.abs(LANES[b]-wy)?i:b,0);if(spawn(p,k,lane,false)){if(G.camp&&k==="ifv"&&G.bmd){G.bmd=false;deck(0,$("cards"))}G.armed[p]=null}else toast(uiText("DEPLOYMENT REJECTED · CHECK THE LANE AND SUPPLIES","部署失敗 · 請檢查戰線及補給"),1500)}
   return}
  const chev=(G.hot||[]).find(h=>Math.hypot(h.x-px,h.y-py)<18&&!(G.mode==="duo"&&h.u?.aiControlled));if(chev){if(!G.pause)advance(chev.u);return}
  let hit=null,bd=30;for(const u of G.U){if(u.p!==G.me&&G.mode!=="pvp")continue;if(G.mode==="duo"&&u.aiControlled)continue;for(const m of u.m){const d=m.veh?Math.hypot(Math.max(0,Math.abs(sx(m.x)-px)-VEH[m.veh].hull*.5*PPM*S),sy(m.y)-1.4*PPM*S-py):Math.hypot(sx(m.x)-px,sy(m.y)-U*2-py);if(d<bd){bd=d;hit=u}}}
@@ -44,7 +43,6 @@ window.IRON_LINE_CONQUEST_BRIDGE={
  awardCoins(amount){save.coins+=Math.max(0,Math.floor(amount||0));persist();},
  launch(config={}){
   pick.theatre="open";pick.map=config.map||"desert-outpost";pick.player=config.player||"ua";pick.enemy=config.enemy||"ru";pick.mode="skirmish";pick.ai=1;
-  pick.assignment=(ASSIGNMENTS[pick.player]||[])[0]?.[0]||"";
   start({skipDeployment:true});
   G.conquestBattle=true;G.conquestSectorId=config.sectorId||"";G.conquestSquadLimit=Math.max(2,config.squadLimit||8);G.conquestSquadsUsed=0;
   G.P[0].sup=Math.max(180,config.supply||420);G.P[1].sup=Math.max(220,config.enemySupply||360);

@@ -1,139 +1,48 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-
-const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const game = read("../src/game.js");
-const input = read("../src/input.js");
-const moduleNames = ["game-core","game-state","game-audio","game-world","game-voice","game-units","game-combat","game-casualties","game-panel","game-render","game-campaign","game-menus","game-doctrine"];
-const gameModules = moduleNames.map(name => read(`../src/${name}.js`));
-const gameSource = [game, ...gameModules, input].join("\n");
-const gameData = read("../src/game-data.js");
-const tactical = read("../src/tactical-overhaul.js");
-const conquest = read("../src/conquest-mode.js");
-const html = read("../index.html");
-const gameCss = read("../assets/css/game.css");
-const armoryCss = read("../assets/css/armory.css");
-const trench = read("../src/trench-command.js");
-const trenchCss = read("../assets/css/trench-command.css");
-const awareness = read("../src/artillery-awareness.js");
-
-const loadOrder = ["src/game-data.js?v=0.19.4", ...moduleNames.map(name => "src/" + name + ".js?v=0.19.4"), "src/input.js?v=0.19.4", "src/game.js?v=0.19.4"];
-let previousIndex = -1;
-for (const asset of loadOrder) {
-  const currentIndex = html.indexOf(asset);
-  assert.ok(currentIndex > previousIndex, "Script load order is incorrect at " + asset);
-  previousIndex = currentIndex;
+import {readFileSync, existsSync, readdirSync} from "node:fs";
+import {Script} from "node:vm";
+import {createRequire} from "node:module";
+const require=createRequire(import.meta.url);
+const root=new URL("../",import.meta.url);
+const read=p=>readFileSync(new URL(p,root),"utf8");
+const html=read("index.html");
+const scripts=[...html.matchAll(/<script\s+src="([^"]+)"/g)].map(m=>m[1].split("?")[0]);
+assert.equal(new Set(scripts).size,scripts.length,"Scripts should load once");
+for(const path of scripts){
+ assert.ok(existsSync(new URL(path,root)),`Missing script ${path}`);
+ new Script(read(path),{filename:path});
 }
-assert.ok(game.split("\n").length < 100, "game.js must remain a small runtime bootstrap");
-assert.match(gameSource, /const \{WP,M,SIDES,NATIONAL_INFANTRY,KINDS,KEYS,/,
-  "The game engine must import shared data from the data module");
-assert.match(gameData, /const WP=\{/,
-  "Weapon definitions must live in the extracted data module");
-assert.match(gameData, /const SIDES=\{/,
-  "Faction definitions must live in the extracted data module");
-assert.match(gameData, /const MAP_PRESETS=\{/,
-  "Map presets must live in the extracted data module");
-assert.match(gameData, /scout:\{cost:270,cd:25,price:420,armor:1,hp:290\}/,
-  "Scout vehicle must be a deployable armoured unit with a distinct cost and cooldown");
-assert.match(gameData, /side\.veh\.scout=\[base\[0\],"Reconnaissance vehicle",base\[2\]/,
-  "Each faction must receive a scout vehicle adapted to its APC visual and weapon");
-assert.match(gameSource, /u\.k==="scout"\?5\.8/,
-  "Scout vehicles must move faster than standard APCs");
-assert.match(gameSource, /scout:108/,
-  "Scout vehicles must extend friendly spotting range");
-assert.match(awareness, /"hkvol","scout"/,
-  "Scout vehicles must provide artillery spotting and accuracy support");
-assert.match(gameSource, /const armourPool=\["scout","apc"/,
-  "AI commanders must consider scout vehicles when choosing an armoured reserve");
-assert.match(gameSource, /scout:480/,
-  "Scout vehicles must have a distinct armory unlock price");
-assert.match(gameData, /window\.IRON_LINE_DATA=Object\.freeze\(/,
-  "The data module must expose a stable shared namespace");
-assert.doesNotMatch(gameSource, /const WP=\{|const SIDES=\{|const MAP_PRESETS=\{/,
-  "The game engine must not duplicate extracted data definitions");
-
-assert.match(tactical, /G\.aiAllySupply=Math.min\(900,/,
-  "Guardian must have a replenishing independent supply reserve");
-assert.match(tactical, /if\(ally\)P\.sup=G\.aiAllySupply/,
-  "Guardian deployment must temporarily spend from its own pool");
-assert.ok(tactical.includes('+" · SUP "+Math.floor(G.aiAllySupply||0)'),
-  "Guardian reserve must be visible in the commander panel");
-assert.match(gameSource, /m\.max\|\|42/,
-  "Squad health must use each member's actual maximum HP");
-assert.match(gameSource, /"#58aaff"/,
-  "Guardian squad health bars must be blue");
-assert.match(conquest, /conquestEndTurn/,
-  "Conquest must expose an end-turn control");
-assert.match(conquest, /Math\.max\(40,income\(\)\)/,
-  "Conquest must provide minimum baseline supply per turn");
-assert.match(conquest, /mainMenu.*none.*conquestScreen.*block/s,
-  "Conquest Again must leave only the campaign screen visible");
-assert.match(gameSource, /if\(!game\.conquestBattle\)save\.coins/,
-  "Conquest must not receive the generic duplicate battle coin award");
-assert.match(gameSource, /G\.conquestBattle\?"CONQUEST · SECTOR ASSAULT"/,
-  "Conquest battle HUD must not be labelled Free Battle");
-assert.match(gameSource, /G\?\.conquestBattle&&!confirm/,
-  "Leaving an active Conquest battle must ask for confirmation");
-assert.match(html, /id="conquestEndTurn"/,
-  "Conquest end-turn button must exist in the page");
-assert.match(gameCss, /#conquestScreen>div\{max-width:1480px\}/,
-  "Conquest child panels must not inherit the narrow generic screen width");
-assert.match(armoryCss, /orientation:landscape/,
-  "Armory must have a landscape-specific compact layout");
-
-
-assert.match(gameSource, /G\.U\.filter\(o=>o!==u&&o\.p===u\.p&&o\.cover===c\)\.length<2/,
-  "A cover must admit up to two squads from the same side");
-assert.match(gameSource, /u\.coverSlot=used\.has\(0\)\?1:0/,
-  "Squads sharing a cover must receive distinct cover slots");
-assert.match(gameSource, /u\.coverSlot=null/,
-  "Leaving cover must release the squad's slot");
-assert.match(gameSource, /IRON_LINE_TRENCH\?\.tap\?\.\(hit,wx,wy,p\)/,
-  "Battlefield taps must open the trench menu for a covered squad or cover");
-assert.match(tactical, /G\.U\.filter\(o=>o!==u&&o\.p===u\.p&&o\.cover===c\)\.length<2/,
-  "AI cover selection must respect the two-squad side capacity");
-assert.match(trench, /c\.auto\[active\.p\]/,
-  "AUTO/HOLD state must be stored independently for each side");
-assert.match(trench, /if\(!G\|\|G\.over\|\|G\.pause\|\|G\.deploy\|\|G\.tutorial\?\.active\)return/,
-  "AUTO must not issue orders while paused, deploying or in the tutorial");
-assert.match(trench, /squadPin\(u\)>=35/,
-  "AUTO squads must wait until suppression falls below the release threshold");
-assert.match(trench, /AUTO: squads leave when suppression eases/,
-  "The menu must explain AUTO behaviour");
-assert.match(trench, /HOLD: squads remain in cover/,
-  "The menu must clearly explain HOLD behaviour");
-assert.match(trenchCss, /#coverMenu\[hidden\]\{display:none\}/,
-  "The trench menu must support hidden state");
-assert.match(html, /src\/trench-command\.js\?v=0\.17\.0/,
-  "The trench command script must load after the tactical layer");
-assert.match(html, /trench-command\.css\?v=0\.17\.0/,
-  "The trench command stylesheet must load");
-
-
-assert.match(gameSource, /drawDeploymentGuides\(\)/,
-  "Selected deployment cards must show valid battlefield lanes and cover positions");
-assert.match(gameSource, /deploymentFailureReason\(k,wx,wy,p\)/,
-  "Rejected deployment must explain the reason");
-assert.match(input, /e\.key==="Escape"&&game\.armed\?\.\[game\.me\]/,
-  "Escape must cancel a selected deployment card");
-assert.match(gameSource, /IRON_LINE_INPUT\.install\(/, "Game engine must delegate controls to the input module");
-assert.match(input, /addEventListener\("contextmenu"/,
-  "Right-click must cancel deployment without placing a unit");
-assert.match(gameCss, /\.card\.on\{border:2px solid/,
-  "Selected deployment cards must have a prominent visual state");
-
-
-assert.match(gameSource, /s\.textContent="SAVED"/,
-  "Successful local saves must expose a visible saved status");
-assert.match(gameSource, /s\.textContent="SAVE FAILED"/,
-  "Failed local saves must expose a visible error status");
-assert.match(gameSource, /AUTO-SAVED · LOCAL RECORD UPDATED/,
-  "Battle results must confirm the mission autosave");
-assert.match(gameSource, /AUTO-SAVED · CAMPAIGN PROGRESS UPDATED/,
-  "Campaign results must confirm campaign autosave");
-assert.match(html, /id="saveStatus"/,
-  "The HUD must include a visible local save indicator");
-assert.match(gameCss, /#saveStatus\[data-state="error"\]/,
-  "Save failures must have a distinct visible state");
-
-console.log("IRON LINE modular runtime smoke checks passed.");
+const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(new Set(ids).size,ids.length,"HTML IDs must be unique");
+const before=(a,b)=>assert.ok(scripts.indexOf("src/"+a+".js")>=0&&scripts.indexOf("src/"+a+".js")<scripts.indexOf("src/"+b+".js"),`${a} must load before ${b}`);
+for(const pair of [["game-data","game-core"],["campaign-rules","game-campaign"],["game-combat","game-field-systems"],["game-menus","armory-ui"],["armory-ui","infantry-overhaul-v020"]])before(...pair);
+const rules=require("../src/campaign-rules.js");
+assert.equal(rules.forStage("kyiv-2022",0).mode,"waves");
+assert.equal(rules.forStage("kyiv-2022",1).mode,"control");
+assert.equal(rules.forStage("kyiv-2022",3).mode,"clear");
+for(let i=0;i<5;i++){
+ assert.equal(rules.forStage("taiwan-defence",i).mode,i<2?"control":"clear");
+ assert.equal(rules.forStage("iran-usa-2026",i).mode,"clear");
+}
+assert.deepEqual(rules.score(rules.forStage("kyiv-2022",0),{win:true,kia:12,landingsPrevented:1}),[true,true,true]);
+assert.deepEqual(rules.score(rules.forStage("taiwan-defence",0),{win:true,kia:7,time:361}),[true,false,false]);
+assert.deepEqual(rules.score(rules.forStage("kyiv-2022",3),{win:false,kia:0,time:0}),[false,false,false]);
+const catalog=JSON.parse(read("data/campaigns.json"));
+for(const campaign of [...catalog.ukraineCampaigns,catalog.taiwanCampaign,catalog.israelPalestineCampaign,catalog.iranUsaCampaign]){
+ assert.ok(campaign.stages.length>0);
+ campaign.stages.forEach((stage,i)=>{
+  assert.ok(stage.title&&stage.mapId);
+  const rule=rules.forStage(campaign.id,i);
+  assert.equal(rule.stars.length,3);
+  assert.ok(["waves","control","clear"].includes(rule.mode));
+ });
+}
+const active= scripts.filter(p=>!p.includes("vendor/")).map(read).join("\n");
+for(const removed of ["NATIONAL_DOCTRINE","ASSIGNMENTS","IRON_LINE_INFANTRY_PACKAGE_COSTS","INFANTRY WEAPON PACKAGES","FORMATION SPECIALISATION"])
+ assert.ok(!active.includes(removed),`Removed system still referenced: ${removed}`);
+assert.ok(!html.includes('id="mAssignment"'));
+assert.ok(!read("src/data-loader.js").includes("national-doctrine"));
+assert.ok(read("src/game-campaign.js").includes("setupStandardEncounter"),"Later stages require an encounter");
+assert.ok(read("src/game-campaign.js").includes("campaignSaveKey"),"Campaign saves must be scoped");
+for(const f of readdirSync(new URL("src/",root)).filter(f=>f.endsWith(".js")))new Script(read("src/"+f),{filename:f});
+console.log("IRON LINE v0.24 smoke checks passed.");

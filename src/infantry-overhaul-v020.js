@@ -1,4 +1,4 @@
-/* IRON LINE v0.20.0 — national infantry packages, armour, optics and force caps.
+/* IRON LINE v0.20.0 — fixed infantry rosters, protection and force caps.
    Loaded after all game modules so this layer changes the live battle roster.
 */
 (()=>{
@@ -122,30 +122,7 @@ KINDS.rifle.cost=160;KINDS.assault.cost=210;KINDS.recon.cost=190;KINDS.sf.cost=3
 KINDS.thermo={cost:145,cd:24};if(!KEYS.includes("thermo"))KEYS.push("thermo");
 for(const f of ["ru","ua"]){if(!SIDES[f].thermo)SIDES[f].thermo=[f==="ru"?"RShG-2 thermobaric rocket team":"Thermobaric rocket team",[member("rshg2","rpg","RShG-2 thermobaric operator"),member(f==="ru"?"ak74m":"ak74m","ak",f==="ru"?"AK-74M assistant":"AK-74M assistant")]]}
 
-const basePackages={
-  us:{rifle:[["M4A1 standard","m4a1","m4",0,0],["M4A1 + combat optics","m4a1","m4",1,12],["M27 IAR rifle package","m27","m4",1,20]],assault:[["M27 IAR assault","m27","m4",0,0],["M27 IAR + optics","m27","m4",1,12]],sf:[["Mk 18 CQBR","mk18","m4",1,0]]},
-  cn:{rifle:[["QBZ-95 standard","qbz95","qbz",0,0],["QBZ-191 modernisation","qbz191","qbz",1,15]],assault:[["QBZ-191 assault","qbz191","qbz",0,0],["QBZ-191 + optics","qbz191","qbz",1,12]],sf:[["QBZ-191 special operations","qbz191","qbz",1,0]]},
-  ru:{rifle:[["AK-74M standard","ak74m","ak",0,0],["AK-12 modernisation","ak12","ak",1,15]],assault:[["AK-12 assault","ak12","ak",0,0],["AK-12 + optics","ak12","ak",1,12]],sf:[["AK-12 special operations","ak12","ak",1,0]]},
-  ua:{rifle:[["AK-74M standard","ak74m","ak",0,0],["UAR-15 modernisation","uar15","m4",1,18]],assault:[["UAR-15 assault","uar15","m4",0,0],["UAR-15 + optics","uar15","m4",1,12]],sf:[["HK416 / UAR-15 package","hk416","m4",1,0]]},
-  tw:{rifle:[["T91 standard","t91","t91",0,0],["T91 + optic","t91","t91",1,10]],assault:[["T91 assault","t91","t91",0,0],["T91 optic assault","t91","t91",1,10]],sf:[["T91 special operations","t91","t91",1,0]]},
-  il:{rifle:[["Tavor X95 standard","tavorx95","tavor",0,0],["Tavor X95 + optic","tavorx95","tavor",1,10]],assault:[["Tavor X95 assault","tavorx95","tavor",0,0],["Tavor X95 optic assault","tavorx95","tavor",1,10]],sf:[["Tavor X95 special operations","tavorx95","tavor",1,0]]},
-  ir:{rifle:[["G3A3 standard","g3a3","ak",0,0],["Khaybar modernisation","khaybar","ak",1,18]],assault:[["Khaybar assault","khaybar","ak",0,0],["Khaybar + optics","khaybar","ak",1,12]],sf:[["Khaybar special operations","khaybar","ak",1,0]]},
-  ps:{rifle:[["AKM standard","akm","ak",0,0],["AK-pattern + optic","akm","ak",1,10]],assault:[["AKM assault","akm","ak",0,0],["AK-pattern optic assault","akm","ak",1,10]],sf:[["AKM special operations","akm","ak",1,0]]}
-};
-Object.assign(WP,{qbz95:{...WP.rifle,r:32,s:9.5,a:.49,cd:1.38,n:3,sup:4}});
-Object.assign(WP,{pf89:{...WP.pf89,r:34,s:24,h:90,a:.38,cd:9.2,sp:2.1,sup:36},rshg2:{...WP.rshg2,r:34,s:30,h:24,a:.38,cd:10,sp:2.2,sup:40}});
-Object.assign(WP,{ak74m:{...WP.ak74m,r:39},qbz95:{...WP.qbz95,r:37},t91:{...WP.t91,r:40},g3a3:{...WP.g3a3,r:38},akm:{...WP.akm,r:35},m4a1:{...WP.m4a1,r:42},tavorx95:{...WP.tavorx95,r:40},ak12:{...WP.ak12,r:40},qbz191:{...WP.qbz191,r:42},uar15:{...WP.uar15,r:43},hk416:{...WP.hk416,r:44},m27:{...WP.m27,r:44}});
-const isRifleRole=m=>/rifleman|rifle operator|team leader|assistant|security|spotter|observer|combat lifesaver|cls|sapper|engineer/i.test(m.label||"");
-function pkgFor(f,k){return basePackages[f]?.[k]||null}
-function currentPackage(f,k){const opts=pkgFor(f,k);if(!opts)return 0;const id=save.infantryPackages?.[f]?.[k]||0;return clampN(Number(id)||0,0,opts.length-1)}
-function selectedPackage(f,k){const opts=pkgFor(f,k);return opts?.[currentPackage(f,k)]||null}
-window.IRON_LINE_INFANTRY_PACKAGE_COSTS=Object.fromEntries(Object.entries(basePackages).map(([f,classes])=>[f,Object.fromEntries(Object.entries(classes).map(([k,opts])=>[k,opts.map(p=>p[4]||0)]))]));
-window.IRON_LINE_INFANTRY_SELECTED_PACKAGES=save.infantryPackages||{};
-function configureMember(m, pkg){
- if(!pkg||!isRifleRole(m))return;
- m.w=[pkg[1]];m.s=pkg[2];m.weaponPackage=pkg[0];m.cls=/CLS trained/i.test(m.label||"");const labelSwap={qbz191:["QBZ-95","QBZ-191"],ak12:["AK-74M","AK-12"],uar15:["AK-74M","UAR-15"],khaybar:["G3A3","Khaybar"],m27:["M4A1","M27 IAR"]}[pkg[1]];if(labelSwap&&m.label)m.label=m.label.replace(labelSwap[0],labelSwap[1]);
- if(pkg[3]){m.unitAcc=(m.unitAcc||0)+.075;m.unitRange=(m.unitRange||1)*1.06;m.optics=true}
-}
+// Keep the fixed roster supplied above. Protection kits remain configurable.
 const ARMOUR_PACKAGES={
  standard:{label:"Standard field kit",cost:0,dr:0,mobility:1},
  reinforced:{label:"Reinforced soft armour",cost:10,dr:.025,mobility:.99},
@@ -168,12 +145,10 @@ spawn=function(p,k,lane,free,at){
  if(!u||u.K?.armor)return u;
  if(k==="assault")for(const m of u.m){m.hp=50;m.max=50}
  const nation=G.P[p].key;
- const pkg=selectedPackage(nation,k);
  const baseArmour={rifle:.035,assault:.18,recon:.06,sf:.22,mg:.05,eng:.10,rpg:.04,atgm:.04,drone:.025,babayaga:.025,sniper:.06,thermo:.04}[k]||.035;
   const armourKit=selectedArmour(nation,k),armour= Math.min(.28,baseArmour+ARMOUR_PACKAGES[armourKit].dr);
  const training={rifle:1,assault:1.20,recon:1.08,sf:1.28,mg:1.03,eng:1.1,rpg:1.02,atgm:1.05,drone:1.04,babayaga:1.05,sniper:1.14,thermo:1.02}[k]||1;
  for(const m of u.m){
-  configureMember(m,pkg);
   m.armourClass=armour;
   m.damageReduction=armour;
   m.trainingTier=training;
@@ -182,7 +157,6 @@ spawn=function(p,k,lane,free,at){
   m.unitNerve=(m.unitNerve||0)+({rifle:0,assault:.20,recon:.08,sf:.26,mg:.04,eng:.08,rpg:.02,atgm:.04,drone:.04,babayaga:.04,sniper:.12,thermo:.02}[k]||0);
   m._infantry20=true;
  }
- u.doctrinePackage=pkg?.[0]||"National standard";
  u.armourProfile=armour;u.armourKit=ARMOUR_PACKAGES[armourKit].label;u.armourMobility=ARMOUR_PACKAGES[armourKit].mobility;
  return u;
 };
@@ -238,43 +212,25 @@ panel=function(){const r=oldPanel();try{
  const node=document.querySelector(".unitPanel,.unitDetail,.selectedUnit,.panelUnit");
  if(node&&!node.querySelector(".infantry20Summary")){
   const b=document.createElement("div");b.className="infantry20Summary";
-  b.textContent="ARMOUR "+Math.round((u.armourProfile||0)*100)+"%  ·  "+(u.armourKit||"Standard field kit")+"  ·  "+(u.doctrinePackage||"National standard")+"  ·  "+u.m.length+" PERSONNEL";
+  b.textContent="ARMOUR "+Math.round((u.armourProfile||0)*100)+"%  ·  "+(u.armourKit||"Standard field kit")+"  ·  "+u.m.length+" PERSONNEL";
   node.appendChild(b);
  }
  }catch(e){}return r};
-function renderPackageSelector(){
- const root=document.getElementById("armoryStore");if(!root||typeof armoryFaction==="undefined")return;
- root.querySelector(".infantryPackagePanel")?.remove();
- const f=armoryFaction;
- const section=document.createElement("section");section.className="infantryPackagePanel";
- const title=document.createElement("h2");title.textContent="INFANTRY WEAPON PACKAGES";
- const sub=document.createElement("p");sub.textContent="Select national weapon modernisation packages. Changes affect the actual soldiers deployed in battle; optics improve accuracy and effective range, not weapon damage.";
- section.append(title,sub);
- for(const k of ["rifle","assault","sf"]){
-  const opts=pkgFor(f,k);if(!opts)continue;
-  const row=document.createElement("div");row.className="infantryPackageRow";
-  const label=document.createElement("b");label.textContent=k.toUpperCase();row.append(label);
-  opts.forEach((opt,i)=>{
-   const b=document.createElement("button");b.type="button";b.className="infantryPackageChoice"+(currentPackage(f,k)===i?" active":"");
-   b.textContent=opt[0]+(opt[3]?" · OPTICS":"")+(opt[4]?" · +"+opt[4]+" SUP":"");
-   b.onclick=()=>{save.infantryPackages=save.infantryPackages||{};save.infantryPackages[f]=save.infantryPackages[f]||{};save.infantryPackages[f][k]=i;persist();renderArmory()};
-   row.append(b);
-  });
-  section.append(row);
+function protectionSelector(f,k){
+ if(!ARMOUR_CLASSES.includes(k))return null;
+ const section=document.createElement("section");section.className="arProtection";
+ const title=document.createElement("h3");title.textContent=uiText("INFANTRY PROTECTION","步兵防護");section.append(title);
+ const note=document.createElement("p");note.textContent=uiText("Choose protection for this unit class. Heavier kits cost more supplies and slightly reduce mobility.","為此兵種選擇防護。較重裝備需要更多補給並稍微降低機動性。");section.append(note);
+ const choices=document.createElement("div");choices.className="arProtectionChoices";
+ for(const [id,opt] of Object.entries(ARMOUR_PACKAGES)){
+  const b=document.createElement("button");b.type="button";b.textContent=opt.label+(opt.cost?" · +"+opt.cost+" SUP":"");
+  b.setAttribute("aria-pressed",String(selectedArmour(f,k)===id));
+  b.onclick=()=>{save.infantryArmourPackages=save.infantryArmourPackages||{};save.infantryArmourPackages[f]=save.infantryArmourPackages[f]||{};save.infantryArmourPackages[f][k]=id;window.IRON_LINE_INFANTRY_SELECTED_ARMOUR=save.infantryArmourPackages;persist();renderArmory()};
+  choices.append(b);
  }
- const armourTitle=document.createElement("h2");armourTitle.textContent="INFANTRY PROTECTION KITS";
- section.append(armourTitle);
- const armourSub=document.createElement("p");armourSub.textContent="Choose protection per infantry class. Better protection adds a small supply surcharge and slightly reduces mobility.";section.append(armourSub);
- const armourStyle=document.createElement("style");armourStyle.textContent=".infantryArmourChoice{margin:4px;padding:8px 10px;border:1px solid #59634c;background:#20271f;color:#e5e8dc;border-radius:4px;cursor:pointer}.infantryArmourChoice.active{border-color:#c4ad69;background:#3a3a29}.infantryArmourRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0}.infantryArmourRow b{min-width:76px}";section.append(armourStyle);
- for(const k of ARMOUR_CLASSES){if(!SIDES[f][k])continue;const row=document.createElement("div");row.className="infantryArmourRow";const label=document.createElement("b");label.textContent=k.toUpperCase();row.append(label);
-  for(const id of Object.keys(ARMOUR_PACKAGES)){const opt=ARMOUR_PACKAGES[id],b=document.createElement("button");b.type="button";b.className="infantryArmourChoice"+(selectedArmour(f,k)===id?" active":"");b.textContent=opt.label+(opt.cost?" · +"+opt.cost+" SUP":"");b.onclick=()=>{save.infantryArmourPackages=save.infantryArmourPackages||{};save.infantryArmourPackages[f]=save.infantryArmourPackages[f]||{};save.infantryArmourPackages[f][k]=id;window.IRON_LINE_INFANTRY_SELECTED_ARMOUR=save.infantryArmourPackages;persist();renderArmory()};row.append(b)}
-  section.append(row);
- }
- const note=document.createElement("small");note.textContent="Unit hard caps apply to both player and AI. Rifle squads are capped at 4; assault 3; recon 3; special forces 2 per commander.";
- section.append(note);root.append(section);
+ section.append(choices);return section;
 }
-const oldRender=renderArmory;
-renderArmory=function(){const v=oldRender();renderPackageSelector();return v};
-window.IRON_LINE_INFANTRY_V020=Object.freeze({version:VERSION,caps,packages:basePackages,armourPackages:ARMOUR_PACKAGES,armour:{rifle:.035,assault:.18,recon:.06,sf:.22},weaponDamageSource:"individual WP profile"});
+window.IRON_LINE_PROTECTION_UI=protectionSelector;
+window.IRON_LINE_INFANTRY_V020=Object.freeze({version:VERSION,caps,armourPackages:ARMOUR_PACKAGES,armour:{rifle:.035,assault:.18,recon:.06,sf:.22},weaponDamageSource:"individual WP profile"});
 window.dispatchEvent(new CustomEvent("ironline:infantry-ready",{detail:{version:VERSION}}));
 })();

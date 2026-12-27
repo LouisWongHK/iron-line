@@ -208,3 +208,11 @@ Validation: JavaScript syntax checks passed for game, rendering, data-loader and
 - Reuse the existing bundled Proton particle engine rather than adding a second particle dependency.
 
 Validation: JavaScript syntax and campaign JSON parse passed; both campaigns contain five stages; all ten stage map IDs resolve to map presets. Browser playtest and deployment are still pending.
+
+
+## v0.24.0 — Pixelcore Chibi Tactical Sprite Runtime
+- Standardised the reference look as cute tactical pixel art: large helmeted heads, goggles, face coverings, compact bodies, readable weapons, camouflage clusters and dark one-pixel outlines.
+- Replaced unit sprite rendering with a deterministic, code-authored 64×64 frame pipeline; faction palettes and role-specific equipment are generated at runtime without image/video models or external sprite dependencies.
+- Added animated state frames for infantry and role-specific silhouettes, plus matching procedural vehicle and helicopter artwork.
+- Mapped the in-game vehicle catalogue to tracked armour, wheeled APCs/IFVs, self-propelled artillery and rocket-launcher silhouettes.
+- Preserved nearest-neighbour rendering and legacy fallbacks for other battlefield elements.

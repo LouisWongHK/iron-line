@@ -99,7 +99,7 @@
  }
  function drawInfantry(o){
   const f=facKey(o.faction),r=roleKey(o.role,o.weapon),pose=String(o.pose||"s");
-  let state=pose[0]==="w"?"walk":pose[0]==="r"?"run":pose[0]==="k"?"crouch":o.flash?"fire":"idle";
+  let state=o.flash?"fire":pose==="reload"?"reload":pose[0]==="w"?"walk":pose==="r"||pose[0]==="r"?"run":pose[0]==="k"?"crouch":"idle";
   if(o.hit)state="hit";const rate=state==="walk"?8:state==="run"?12:state==="idle"?2:10;
   const frame=Math.floor((o.time||0)*rate)%8,img=getInfantry(f,r,state,frame,o.kit||0),k=o.scale||1;
   return drawImage(o.ctx,img,(o.x??0)-60*k,(o.y??0)-112*k,150*k,124*k,o.alpha??1,o.dir||1);

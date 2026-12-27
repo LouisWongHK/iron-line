@@ -158,8 +158,8 @@ export function createBattlefield(THREE, scene) {
   props.name = "pixelcore-map-props";
   scene.add(props);
 
-  scene.background = new THREE.Color("#737e79");
-  scene.fog = new THREE.Fog("#737e79", 28, 66);
+  scene.background = new THREE.Color("#899488");
+  scene.fog = new THREE.Fog("#899488", 28, 66);
 
   // Three quiet depth planes establish distance before detail is introduced.
   props.add(shapeMesh(THREE, [

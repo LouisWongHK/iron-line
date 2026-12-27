@@ -50,12 +50,12 @@ export function clusterTexture(palette, seed = 1, options = {}) {
 }
 
 export function createMaterialSet() {
-  const dirt = clusterTexture(["#5c4c37", "#756044", "#8b704e", "#443b2e"], 91, { patches: 62 });
-  const earth = clusterTexture(["#766047", "#9b7d56", "#b0966a", "#5a4935"], 172, { patches: 44 });
-  const concrete = clusterTexture(["#62665d", "#7b7d70", "#4b514b", "#92917e"], 81, { patches: 38 });
-  const sandbag = clusterTexture(["#827657", "#a2946c", "#70664c", "#b2a17a"], 71, { patches: 34 });
-  const wood = clusterTexture(["#5c432a", "#795735", "#916b43", "#463522"], 117, { patches: 32 });
-  const foliage = clusterTexture(["#465543", "#5d6849", "#727650", "#333f35"], 191, { patches: 40 });
+  const dirt = clusterTexture(["#796044", "#987950", "#b09264", "#5c4730"], 91, { patches: 62 });
+  const earth = clusterTexture(["#927250", "#b08d61", "#c7a477", "#715536"], 172, { patches: 44 });
+  const concrete = clusterTexture(["#757a70", "#929587", "#5b6258", "#b0ad97"], 81, { patches: 38 });
+  const sandbag = clusterTexture(["#988866", "#b4a078", "#83734f", "#c9b48a"], 71, { patches: 34 });
+  const wood = clusterTexture(["#735236", "#946c43", "#b0834f", "#57402a"], 117, { patches: 32 });
+  const foliage = clusterTexture(["#566b4b", "#718154", "#8a8c5d", "#414f3c"], 191, { patches: 40 });
 
   const make = (map, extra = {}) => new THREE.MeshStandardMaterial({
     map, roughness: 1, metalness: 0, flatShading: true, ...extra

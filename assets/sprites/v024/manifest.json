@@ -4,27 +4,134 @@
   "production": "100% procedural code; no AI-generated image or video assets",
   "pixelcore_method": {
     "reference": "https://github.com/xikhar/pixelcore",
-    "principles": ["clear body plan and silhouette", "separate material value ramps", "depth-ordered parts", "whole-pixel movement", "restrained directional highlights", "animation checked at native size and enlarged"],
+    "principles": [
+      "clear body plan and silhouette",
+      "separate material value ramps",
+      "depth-ordered parts",
+      "whole-pixel movement",
+      "restrained directional highlights",
+      "animation checked at native size and enlarged"
+    ],
     "runtime_bridge": "Canvas 2D pixel-cluster renderer so generated frames work in the existing IRON LINE battlefield"
   },
   "infantry": {
-    "native_frame": [64, 64],
-    "factions": ["us", "cn", "ru", "ua", "tw", "il", "ir", "ps"],
-    "roles": ["rifle", "assault", "recon", "specialist", "machine-gunner", "engineer", "anti-tank", "sniper", "drone", "medic", "volunteer", "crew"],
-    "states": ["idle", "walk", "run", "crouch", "fire", "reload", "hit", "down"],
+    "native_frame": [
+      64,
+      64
+    ],
+    "factions": [
+      "us",
+      "cn",
+      "ru",
+      "ua",
+      "tw",
+      "il",
+      "ir",
+      "ps"
+    ],
+    "roles": [
+      "rifle",
+      "assault",
+      "recon",
+      "specialist",
+      "machine-gunner",
+      "engineer",
+      "anti-tank",
+      "sniper",
+      "drone",
+      "medic",
+      "volunteer",
+      "crew"
+    ],
+    "states": [
+      "idle",
+      "walk",
+      "run",
+      "crouch",
+      "fire",
+      "reload",
+      "hit",
+      "down"
+    ],
     "animation_frames_per_state": 8,
     "rendering": "generated lazily in memory from snapped integer pixel clusters"
   },
   "vehicles": {
-    "native_frame": [128, 40],
-    "types": ["apc", "ifv", "scout", "tank", "tank2", "spg", "tos"],
-    "states": ["idle", "move", "fire", "damaged", "wreck"],
-    "rendering": "faction-palette hull, turret, track or wheel layers, hatches and damage marks"
+    "native_frame": [
+      128,
+      40
+    ],
+    "types": [
+      "apc",
+      "ifv",
+      "scout",
+      "tank",
+      "tank2",
+      "spg",
+      "tos"
+    ],
+    "states": [
+      "idle",
+      "move",
+      "fire",
+      "damaged",
+      "wreck"
+    ],
+    "rendering": "faction-palette hull, turret, track or wheel layers, hatches and damage marks",
+    "catalogue": {
+      "tracked_apc_ifv": [
+        "bmp",
+        "bradley",
+        "cm34",
+        "namer",
+        "zbd08"
+      ],
+      "wheeled_apc_ifv": [
+        "btr4",
+        "btr82",
+        "btr60",
+        "cm32",
+        "zbl08",
+        "eitan",
+        "stryker"
+      ],
+      "main_battle_tank": [
+        "t64",
+        "t72",
+        "t90",
+        "t99",
+        "merk3",
+        "chief",
+        "leo"
+      ],
+      "self_propelled_artillery": [
+        "bohdana",
+        "msta",
+        "m109tw",
+        "plz05",
+        "m109il",
+        "paladin",
+        "raad"
+      ],
+      "light_wheeled": [
+        "technical"
+      ]
+    }
   },
   "aircraft": {
-    "native_frame": [180, 100],
-    "types": ["helicopter"],
-    "states": ["idle", "move", "damaged", "wreck"],
+    "native_frame": [
+      180,
+      100
+    ],
+    "types": [
+      "helicopter"
+    ],
+    "states": [
+      "idle",
+      "move",
+      "damaged",
+      "wreck"
+    ],
     "rendering": "pixel-snapped fuselage, cockpit, tail, rotor, skids and damage layers"
   },
   "constraints": {
@@ -33,5 +140,6 @@
     "palette": "muted faction camouflage, charcoal outlines, compact shadow and highlight ramps",
     "character_proportion": "oversized 35-42% head; compact torso; readable hands, weapon and boots",
     "fallback": "legacy renderer remains available if the sprite runtime is unavailable"
-  }
+  },
+  "generation": "Pure-code Canvas pixel clusters; no AI image/video model or external sprite files"
 }

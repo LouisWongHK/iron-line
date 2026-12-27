@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IRON LINE · Pixel Art Preview v0.24.0</title>
+<style>
+:root{color-scheme:dark;--bg:#171c17;--panel:#242b23;--line:#46513e;--brass:#d3bd7a;--ink:#e7e6d8;--muted:#a7b09e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#303b2c,#171c17 58%);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{padding:26px clamp(18px,4vw,58px) 18px;border-bottom:1px solid var(--line);background:#131812cc}
+.eyebrow{color:var(--brass);font-weight:800;letter-spacing:.18em;font-size:11px}h1{margin:5px 0 2px;font-size:clamp(25px,4vw,40px);letter-spacing:.06em}header p{max-width:850px;color:var(--muted);margin:8px 0 0}
+main{padding:20px clamp(14px,3vw,42px) 54px;max-width:1500px;margin:auto}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 20px;padding:12px;background:#20271f;border:1px solid var(--line);border-radius:10px}
+button,select{font:inherit;background:#313b2e;color:var(--ink);border:1px solid #64714f;padding:8px 12px;border-radius:6px;cursor:pointer}
+button.active{background:#72653c;border-color:var(--brass);color:#fff6d4}
+label{color:var(--muted)}.section-title{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 12px}
+h2{margin:0;color:var(--brass);font-size:17px;letter-spacing:.08em}.note{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.card{background:linear-gradient(150deg,#2b3329,#1e251f);border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0}
+.card canvas{display:block;width:100%;height:116px;image-rendering:pixelated;background:radial-gradient(ellipse at 50% 74%,#3a4537,#232b24 55%,#202620);border-radius:5px}
+.card strong{display:block;margin-top:7px;font-size:12px;letter-spacing:.06em}.card small{display:block;color:var(--muted);font-size:11px}
+.vehicle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.vehicle-grid .card canvas{height:116px}
+footer{color:var(--muted);font-size:12px;margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">IRON LINE · ART DIRECTION TEST</div><h1>CUTE TACTICAL PIXEL ART</h1><p>Code-generated 64×64 side-view infantry, faction palettes and animated vehicle frames. No AI-generated artwork or external image assets.</p></header>
+<main>
+<div class="toolbar"><label for="state">Infantry animation</label><button data-state="idle" class="active">Idle</button><button data-state="walk">Walk</button><button data-state="run">Run</button><button data-state="crouch">Crouch</button><button data-state="fire">Fire</button><button data-state="reload">Reload</button><label for="vehicleFaction" style="margin-left:auto">Vehicle palette</label><select id="vehicleFaction"></select></div>
+<div class="section-title"><h2>INFANTRY · 8 FACTIONS × ROLE SILHOUETTES</h2><span class="note">64 × 64 native frame · 8-frame animation cycle</span></div><div class="grid" id="infantry"></div>
+<div class="section-title"><h2>GROUND VEHICLES</h2><span class="note">128 × 40 native frame</span></div><div class="vehicle-grid" id="vehicles"></div>
+<div class="section-title"><h2>ROTARY-WING AIRCRAFT</h2><span class="note">180 × 100 native frame</span></div><div class="vehicle-grid" id="aircraft"></div>
+<footer>Pixelcore reference workflow: body plan, material value ramps, depth-ordered parts, whole-pixel motion and native-size inspection. The live game keeps its existing Canvas 2D renderer; these frames are composed procedurally at runtime.</footer>
+</main>
+<script src="src/sprite-art.js?v=0.24.0"></script>
+<script>
+const factionNames={us:"UNITED STATES",cn:"CHINA",ru:"RUSSIA",ua:"UKRAINE",tw:"TAIWAN",il:"ISRAEL",ir:"IRAN",ps:"PALESTINIAN FORCES"};
+const roles=["rifle","assault","recon","machine-gunner","anti-tank","sniper","engineer","medic","drone","volunteer","crew","specialist"];
+const roleNames={"rifle":"Rifleman","assault":"Assault","recon":"Recon","machine-gunner":"Machine gunner","anti-tank":"Anti-tank","sniper":"Sniper","engineer":"Engineer","medic":"Medic","drone":"Drone operator","volunteer":"Volunteer","crew":"Vehicle crew","specialist":"Specialist"};
+const factions=Object.keys(factionNames),vehicleTypes=["apc","ifv","scout","tank","tank2","spg","tos"];
+let state="idle",vehicleFaction="us",clock=0;
+const infantryRoot=document.getElementById("infantry");
+for(const faction of factions)for(const role of roles){
+ const card=document.createElement("div");card.className="card";
+ const canvas=document.createElement("canvas");canvas.width=144;canvas.height=116;
+ const title=document.createElement("strong");title.textContent=roleNames[role];
+ const sub=document.createElement("small");sub.textContent=factionNames[faction];
+ card.append(canvas,title,sub);infantryRoot.append(card);
+ card._draw=()=>{const ctx=canvas.getContext("2d");ctx.clearRect(0,0,144,116);window.IRON_LINE_SPRITES.drawInfantry({ctx,x:72,y:103,faction,role,pose:state==="walk"?"w":state==="run"?"r":state==="crouch"?"k":state==="reload"?"reload":"s",flash:state==="fire",scale:.55,dir:1,time:clock,kit:0})};
+}
+const vf=document.getElementById("vehicleFaction");for(const f of factions){const o=document.createElement("option");o.value=f;o.textContent=factionNames[f];vf.append(o)}vf.value=vehicleFaction;vf.addEventListener("change",()=>vehicleFaction=vf.value);
+const vehicleRoot=document.getElementById("vehicles");
+for(const type of vehicleTypes){
+ const card=document.createElement("div");card.className="card";const canvas=document.createElement("canvas");canvas.width=190;canvas.height=116;
+ const title=document.createElement("strong");title.textContent=type.toUpperCase();const sub=document.createElement("small");sub.textContent="Idle / movement / damaged / wreck";
+ card.append(canvas,title,sub);vehicleRoot.append(card);
+ card._draw=()=>{const ctx=canvas.getContext("2d");ctx.clearRect(0,0,190,116);window.IRON_LINE_SPRITES.drawVehicle({ctx,x:95,y:88,type,faction:vehicleFaction,scale:7,moving:state==="walk"||state==="run",flash:state==="fire",wreck:state==="crouch",time:clock,dir:1})};
+}
+const aircraftRoot=document.getElementById("aircraft");
+{const card=document.createElement("div");card.className="card";const canvas=document.createElement("canvas");canvas.width=190;canvas.height=116;const title=document.createElement("strong");title.textContent="UTILITY / ATTACK HELICOPTER";const sub=document.createElement("small");sub.textContent="Rotor loop · movement · damage";
+card.append(canvas,title,sub);aircraftRoot.append(card);card._draw=()=>{const ctx=canvas.getContext("2d");ctx.clearRect(0,0,190,116);window.IRON_LINE_SPRITES.drawHelicopter({ctx,x:95,y:70,scale:.58,faction:vehicleFaction,dir:1,moving:state==="walk"||state==="run",damaged:state==="fire",crashed:state==="crouch",time:clock})}}
+document.querySelectorAll("[data-state]").forEach(button=>button.addEventListener("click",()=>{state=button.dataset.state;document.querySelectorAll("[data-state]").forEach(b=>b.classList.toggle("active",b===button))}));
+function render(){clock+=1/60;document.querySelectorAll(".card").forEach(card=>card._draw&&card._draw());requestAnimationFrame(render)}render();
+</script>
+</body></html>

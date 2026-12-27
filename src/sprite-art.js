@@ -115,7 +115,7 @@
   const k=o.scale||1;return drawImage(o.ctx,c,(o.x??0)-70*k,(o.y??0)-58*k,150*k,70*k,o.alpha??1,o.dir||1);
  }
  function drawVehicleFrame(type,fac,state,frame){
-  const c=makeCanvas(VEH_W,VEH_H),g=c.getContext("2d"),p=PALETTES[fac],raw=String(type||"tank").toLowerCase(),wheeled=["scout","btr4","btr82","btr60","cm32","zbl08","eitan","stryker","technical"].includes(raw),rocket=["tos","mlrs","bm21","himars"].includes(raw),art=["spg","bohdana","msta","m109tw","plz05","m109il","paladin","raad"].includes(raw),heavy=["tank2","tank","t64","t72","t90","t99","merk3","chief","leo"].includes(raw),t=art?"spg":rocket?"tos":wheeled?(raw==="technical"?"scout":"apc"):heavy?"tank":"ifv";
+  const c=makeCanvas(VEH_W,VEH_H),g=c.getContext("2d"),p=PALETTES[fac],raw=String(type||"tank").toLowerCase(),wheeled=["apc","scout","btr4","btr82","btr60","cm32","zbl08","eitan","stryker","technical"].includes(raw),rocket=["tos","mlrs","bm21","himars"].includes(raw),art=["spg","bohdana","msta","m109tw","plz05","m109il","paladin","raad"].includes(raw),heavy=["tank2","tank","t64","t72","t90","t99","merk3","chief","leo"].includes(raw),t=art?"spg":rocket?"tos":wheeled?(raw==="technical"?"scout":"apc"):heavy?"tank":"ifv";
   const moving=state==="move",damaged=state==="damaged"||state==="wreck",wreck=state==="wreck",offset=moving?(frame%2):0;
   g.imageSmoothingEnabled=false;rect(g,8,35,112,3,"#20271f");
   if(wheeled){rect(g,15,28,98,8,INK);for(let i=0;i<4;i++){rect(g,23+i*24,29,11,9,INK);rect(g,25+i*24,30,7,6,METAL2)}}

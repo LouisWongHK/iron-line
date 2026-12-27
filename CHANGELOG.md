@@ -1,3 +1,14 @@
+## v0.24.0 — Pixelcore WebGL2 Engine Experiment
+- Closed the earlier 64×64 procedural sprite experiment without merging; the existing unit artwork remains the source style.
+- Started an opt-in Three.js WebGL2 renderer with a low-resolution nearest-filtered pass, stepped value palette, restrained ordered dither and edge definition.
+- Added layered battlefield planes, deterministic pixel-cluster materials, scene lighting, shadowing, day/night presets and resolution controls.
+- Reused the existing soldier, vehicle and helicopter render primitives as Three.js billboards.
+- Added a Rapier2D destructible-cover prototype with accumulating damage, dynamic debris, collision settling and field repair.
+- Added instanced smoke, dust, debris and spark effects with transient impact lights.
+- The original Canvas battle remains the default and fallback. The new renderer is a separate laboratory page pending live match-state integration.
+
+Validation: Pixelcore self-test passed with 0 failures (optional FFmpeg missing; software WebGL2 warning). New engine modules pass syntax checks. Browser prototype test broke 26/45 cover pieces using rifle and HE impacts, then restored 0/45 with the repair control. It is not yet a complete in-match engine migration.
+
 ## v0.23.0 — Cute Tactical Pixel Art Asset Pipeline
 - Added an asynchronous PNG sprite-sheet loader for faction/role infantry, vehicles and aircraft, with nearest-neighbour rendering and legacy-renderer fallback.
 - Added the 8-faction chibi military art standard, animation row contracts, role silhouette guidance and vehicle/aircraft sheet specifications.

@@ -41,6 +41,7 @@
       "drone",
       "medic",
       "volunteer",
+      "heavy-drone",
       "crew"
     ],
     "states": [

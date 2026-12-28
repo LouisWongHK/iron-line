@@ -1,0 +1,25 @@
+{
+  "viewport": [390, 844],
+  "touch": true,
+  "steps": [
+    {"tap": "#enterGame"},
+    {"visible": "#openQuick"},
+    {"tap": "#openQuick"},
+    {"visible": "#start"},
+    {"tap": "#start"},
+    {"expectText": ["#stat", "FREE BATTLE"]},
+    {"capture": "mobile-deployment"},
+    {"tap": "#cbar button"},
+    {"expectText": ["#pause", "Pause"]},
+    {"capture": "mobile-battle"},
+    {"tap": "#thermalViewBtn"},
+    {"capture": "mobile-thermal"},
+    {"tap": "#thermalViewBtn"},
+    {"tap": "#debugGridBtn"},
+    {"capture": "mobile-grid"},
+    {"tap": "#debugGridBtn"},
+    {"tap": "#pause"},
+    {"expectText": ["#pause", "Resume"]},
+    {"capture": "mobile-paused"}
+  ]
+}

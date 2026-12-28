@@ -1,3 +1,20 @@
+## 0.28.0 — Battlefield Realism & Rendering Pass
+
+- Added deterministic six-biome surface profiles with CC0 PBR-derived mud, gravel, forest-floor and desert-sand materials, baked to compact 512px tiles; original source maps and the repeatable bake script are included.
+- Added terrain-specific farm tracks / service roads, wheel ruts, sparse wet patches, field furrows, building silhouettes, tree varieties, utility poles and fence lines. Desert maps use a separate dry-sand tile and low shrub silhouettes.
+- Split battlefield rendering into a static cached terrain canvas and a separate change-driven cover / scar / blood detail canvas, so impacts no longer regenerate distant scenery.
+- Reused the surface material pipeline in Campaign maps; reduced noisy procedural grain and over-dense crater marks.
+- Added a shared PixiJS 8 GLSL post-filter for thermal palette and screen-space blast shockwaves. It is attached only while an effect is active; unsupported devices use the existing Canvas2D route.
+- Added a fixed 60Hz simulation accumulator with a five-step catch-up cap, short impact hit-stop and trauma-scaled camera shake.
+- Added explosion / artillery audio ducking and subtle per-shot pitch variation while retaining the existing Music, SFX and Ambience buses.
+- Added FPS, Thermal and Debug Grid tools; simplified touch entry to prevent duplicate mobile screen transitions.
+- Military unit artwork and sprite models remain unchanged.
+
+### Verification notes
+- Syntax and repository regression tests are described in the PR.
+- Chromium desktop and mobile interaction checks cover menu entry, deployment, battle start, thermal / grid toggles, pause / resume and zoom.
+- The Sandbox Chromium build exposes no WebGL2/WebGL context, so Pixi GPU filtering and GLSL compilation cannot be certified here. Canvas2D fallback is exercised instead; a GPU-backed preview is required for final shader sign-off.
+
 ## 0.27.0
 
 - Resolved committed stash conflict markers in index.html, game-render.js and CHANGELOG.md.

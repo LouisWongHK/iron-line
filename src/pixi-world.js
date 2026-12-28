@@ -1,51 +1,35 @@
-/* PixiJS world layer: ground, props, units and vehicles. #c stays on top for effects and HUD.
-   Falls back to plain canvas if PixiJS or WebGL is unavailable. */
+/* IRON LINE 0.28 — PixiJS 8 world renderer and shared WebGL terrain post-filter.
+ * Canvas remains the compatible game-overlay fallback; Pixi batches cached ground/props.
+ */
 "use strict";
 const PW=(()=>{
- let app=null,ready=false,used=0,size="",bgTex=null,bgSrc=null,bgMark="",propScale=0;
- const pool=[],crops=new Map(),props=new Map(),bgSprite=window.PIXI?new PIXI.Sprite():null,layer=window.PIXI?new PIXI.Container():null;
- if(window.PIXI){
-  const a=new PIXI.Application();
-  a.init({width:1,height:1,background:"#22201a",autoStart:false,autoDensity:true,antialias:false,preference:"webgl"}).then(()=>{
-   app=a;a.canvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none";
-   cv.before(a.canvas);a.stage.addChild(bgSprite,layer);ready=true;
-  }).catch(e=>console.warn("PixiJS unavailable, using canvas",e));
- }
- const texture=img=>{const t=PIXI.Texture.from(img);t.source.scaleMode="nearest";return t};
- function next(){let s=pool[used];if(!s){s=pool[used]=new PIXI.Sprite();layer.addChild(s)}used++;s.visible=true;return s}
- /* Same geometry as: translate(x,y); scale(dir,1); drawImage(img,-ax,-ay,w,h). crop keeps the top fraction. */
- function sprite(img,x,y,w,h,ax,ay,dir=1,alpha=1,crop=1){
-  let t=texture(img);const tw=t.width,th=t.height;
-  if(crop<1){const key=t.uid+":"+crop.toFixed(2);let c=crops.get(key);
-   if(!c){c=new PIXI.Texture({source:t.source,frame:new PIXI.Rectangle(0,0,tw,Math.round(th*crop))});crops.set(key,c)}t=c}
-  const s=next();s.texture=t;s.pivot.set(ax/w*tw,ay/h*th);s.position.set(x,y);s.scale.set(dir*w/tw,h/th);s.alpha=alpha;
- }
+ let app=null,ready=false,used=0,size="",bgTex=null,bgSrc=null,bgMark="",propScale=0,filter=null,uniforms=null,thermal=false,filterAttached=false,fallbackReason="";
+ const pool=[],crops=new Map(),props=new Map(),textureCache=new WeakMap(),waves=[];
+ const bgSprite=window.PIXI?new PIXI.Sprite():null,layer=window.PIXI?new PIXI.Container():null;
+ const vertex=`in vec2 aPosition;out vec2 vTextureCoord;uniform vec4 uInputSize;uniform vec4 uOutputFrame;uniform vec4 uOutputTexture;vec4 filterVertexPosition(){vec2 p=aPosition*uOutputFrame.zw+uOutputFrame.xy;p.x=p.x*(2.0/uOutputTexture.x)-1.0;p.y=p.y*(2.0*uOutputTexture.z/uOutputTexture.y)-uOutputTexture.z;return vec4(p,0.0,1.0);}vec2 filterTextureCoord(){return aPosition*(uOutputFrame.zw*uInputSize.zw);}void main(){gl_Position=filterVertexPosition();vTextureCoord=filterTextureCoord();}`;
+ const fragment=`in vec2 vTextureCoord;out vec4 finalColor;uniform sampler2D uTexture;uniform float uThermal;uniform float uTime;uniform vec2 uResolution;uniform vec4 uWave0;uniform vec4 uWave1;uniform vec4 uWave2;vec2 waveOffset(vec2 uv,vec4 w){vec2 d=uv-w.xy;d.x*=uResolution.x/max(1.0,uResolution.y);float len=max(.0001,length(d));float ring=exp(-pow((len-w.z)/max(.001,w.z*.075),2.0))*w.w;return(d/len)*ring*.006;}void main(){vec2 uv=vTextureCoord;uv+=waveOffset(uv,uWave0)+waveOffset(uv,uWave1)+waveOffset(uv,uWave2);vec4 c=texture(uTexture,uv);if(uThermal>.5){float l=clamp(dot(c.rgb,vec3(.2126,.7152,.0722)),0.0,1.0);vec3 t=mix(vec3(.015,.045,.075),vec3(.03,.48,.30),smoothstep(.06,.55,l));t=mix(t,vec3(.95,.69,.30),smoothstep(.52,.82,l));t=mix(t,vec3(1.0,.94,.73),smoothstep(.88,1.0,l));float n=fract(sin(dot(gl_FragCoord.xy+uTime,vec2(12.9898,78.233)))*43758.5453);c.rgb=t+(n-.5)*.018;}finalColor=c;}`;
+ function initFilter(){try{const U=PIXI.UniformGroup;uniforms=new U({uThermal:{value:0,type:"f32"},uTime:{value:0,type:"f32"},uResolution:{value:new Float32Array([W,H]),type:"vec2<f32>"},uWave0:{value:new Float32Array([0,0,0,0]),type:"vec4<f32>"},uWave1:{value:new Float32Array([0,0,0,0]),type:"vec4<f32>"},uWave2:{value:new Float32Array([0,0,0,0]),type:"vec4<f32>"}});filter=PIXI.Filter.from({gl:{vertex,fragment,name:"iron-line-battlefield-filter"},resources:{terrainFxUniforms:uniforms},resolution:Math.min(DPR,1),padding:5});app.stage.filters=null;filterAttached=false}catch(e){console.warn("IRON LINE shader filter unavailable; Pixi rendering continues without post-FX",e);filter=null}}
+ function canUseWebGL(){try{const probe=document.createElement("canvas"),gl=probe.getContext("webgl2",{antialias:false,alpha:true})||probe.getContext("webgl",{antialias:false,alpha:true});if(!gl)return false;gl.getExtension("WEBGL_lose_context")?.loseContext();return true}catch(e){return false}}
+ if(window.PIXI&&canUseWebGL()){const a=new PIXI.Application();a.init({width:1,height:1,background:"#22201a",backgroundAlpha:0,autoStart:false,autoDensity:true,antialias:false,resolution:1,preference:"webgl"}).then(()=>{app=a;a.canvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none";cv.before(a.canvas);layer.sortableChildren=true;app.stage.addChild(bgSprite,layer);initFilter();ready=true;app.render()}).catch(e=>{fallbackReason=String(e);console.warn("PixiJS WebGL unavailable; using the existing Canvas2D renderer",e)})}else fallbackReason="WebGL context unavailable; using the existing Canvas2D renderer";
+ function texture(img){let t=textureCache.get(img);if(!t){t=PIXI.Texture.from(img);t.source.scaleMode="nearest";textureCache.set(img,t)}return t}
+ function next(){let s=pool[used];if(!s){s=pool[used]=new PIXI.Sprite();layer.addChild(s)}used++;s.visible=true;s.zIndex=used;return s}
+ function sprite(img,x,y,w,h,ax,ay,dir=1,alpha=1,crop=1){let t=texture(img),tw=t.width,th=t.height;if(crop<1){const key=t.uid+":"+crop.toFixed(2);let c=crops.get(key);if(!c){c=new PIXI.Texture({source:t.source,frame:new PIXI.Rectangle(0,0,tw,Math.round(th*crop))});crops.set(key,c)}t=c}const s=next();s.texture=t;s.pivot.set(ax/w*tw,ay/h*th);s.position.set(x,y);s.scale.set(dir*w/tw,h/th);s.alpha=alpha}
  let soft=null;
- function shadow(x,y,w){
-  if(!soft){soft=mk(64,64);const g=soft.getContext("2d"),r=g.createRadialGradient(32,32,4,32,32,32);
-   r.addColorStop(0,"#0c0804aa");r.addColorStop(.6,"#0c080466");r.addColorStop(1,"#0c080400");g.fillStyle=r;g.fillRect(0,0,64,64)}
-  sprite(soft,x,y,w*2.5,w*.6,w*1.25,w*.3);
+ function shadow(x,y,w){if(!soft){soft=mk(64,64);const g=soft.getContext("2d"),r=g.createRadialGradient(32,32,4,32,32,32);r.addColorStop(0,"#0c0804aa");r.addColorStop(.6,"#0c080466");r.addColorStop(1,"#0c080400");g.fillStyle=r;g.fillRect(0,0,64,64)}sprite(soft,x,y,w*2.5,w*.6,w*1.25,w*.3)}
+ function prop(key,x,y,paint){if(propScale!==S){for(const p of props.values())p.tex.destroy(true);props.clear();propScale=S}let p=props.get(key);if(!p){const w=S*12,h=S*14,c=mk(Math.ceil(w*DPR),Math.ceil(h*DPR)),g=c.getContext("2d"),main=cx;g.setTransform(DPR,0,0,DPR,(w/2-x)*DPR,(S*10-y)*DPR);cx=g;try{paint()}finally{cx=main}p={tex:texture(c),w,h};props.set(key,p)}const s=next();s.texture=p.tex;s.pivot.set(0,0);s.position.set(x-p.w/2,y-S*10);s.scale.set(p.w/p.tex.width,p.h/p.tex.height);s.alpha=1}
+ function begin(ox,oy){if(!ready)return false;const key=W+"x"+H+"@"+DPR;if(key!==size){size=key;app.renderer.resize(W,H,DPR);if(uniforms)uniforms.uniforms.uResolution.set([W,H])}app.stage.position.set(ox,oy);used=0;return true}
+ function ground(img,x,y,scale){const mark=[G.covers.length,G.scars?.at(-1),G.blood?.at(-1)].map(v=>v?.x??v??"").join();if(img!==bgSrc){const old=bgTex;bgTex=texture(img);bgSprite.texture=bgTex;bgSrc=img;bgMark=mark;old?.destroy(true);props.forEach(p=>p.tex.destroy(true));props.clear()}else if(mark!==bgMark){bgTex.source.update();bgMark=mark}bgSprite.position.set(x,y);bgSprite.scale.set(1/scale)}
+ function updateFx(){const now=performance.now()/1000;for(const w of waves)if(now-w.start>=w.life)w.dead=true;while(waves.length>3||waves[0]?.dead)waves.shift();if(uniforms&&filter){const packed=[];for(let i=0;i<3;i++){const w=waves[i],age=w?Math.max(0,(now-w.start)/w.life):1;packed.push(new Float32Array(w?[w.x,w.y,.008+age*.22,w.power*(1-age)*(1-age)]:[0,0,0,0]))}const u=uniforms.uniforms;u.uTime=now;u.uThermal=thermal?1:0;u.uWave0.set(packed[0]);u.uWave1.set(packed[1]);u.uWave2.set(packed[2]);const active=thermal||waves.length>0;if(active!==filterAttached){app.stage.filters=active?[filter]:null;filterAttached=active}}if(cv)cv.style.filter=thermal?"grayscale(1) sepia(.9) hue-rotate(82deg) saturate(2.1) contrast(1.16)":"none"}
+ function end(){if(!ready)return;for(let i=used;i<pool.length;i++)pool[i].visible=false;layer.sortChildren();updateFx();app.render()}
+ function shockwave(x,y,power=1){if(!Number.isFinite(x)||!Number.isFinite(y))return;waves.push({x:Math.max(0,Math.min(1,x/Math.max(1,W))),y:Math.max(0,Math.min(1,y/Math.max(1,H))),power:Math.max(.2,Math.min(1.5,power)),start:performance.now()/1000,life:.62,dead:false})}
+ function setThermal(value){thermal=!!value;if(cv)cv.style.filter=thermal?"grayscale(1) sepia(.9) hue-rotate(82deg) saturate(2.1) contrast(1.16)":"none";if(filter&&uniforms){uniforms.uniforms.uThermal=thermal?1:0;if(ready){app.stage.filters=thermal||waves.length?[filter]:null;filterAttached=!!(thermal||waves.length)}}return thermal}
+ function addHudTools(){const host=document.getElementById("zOut")?.parentElement||document.getElementById("info");if(!host)return;let group=document.getElementById("terrainTools");if(!group){group=document.createElement("span");group.id="terrainTools";group.className="terrainTools";host.appendChild(group)}
+  if(!document.getElementById("fpsReadout")){const fps=document.createElement("span");fps.id="fpsReadout";fps.textContent="-- FPS";fps.setAttribute("aria-live","off");group.appendChild(fps)}
+  if(!document.getElementById("thermalViewBtn")){const b=document.createElement("button");b.id="thermalViewBtn";b.type="button";b.textContent="Thermal";b.setAttribute("aria-pressed","false");b.title="Toggle tactical thermal palette";b.addEventListener("click",()=>{const on=setThermal(!thermal);b.setAttribute("aria-pressed",String(on));b.classList.toggle("active",on)});group.appendChild(b)}
+  if(!document.getElementById("debugGridBtn")){const b=document.createElement("button");b.id="debugGridBtn";b.type="button";b.textContent="Grid";b.setAttribute("aria-pressed","false");b.title="Toggle screen-space debug grid";b.addEventListener("click",()=>{const layer=document.getElementById("debugGridLayer"),on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(on));layer?.classList.toggle("on",on)});group.appendChild(b)}
  }
- /* Static scenery is painted once per zoom level, then reused as a texture. */
- function prop(key,x,y,paint){
-  if(propScale!==S){for(const p of props.values())p.tex.destroy(true);props.clear();propScale=S}
-  let p=props.get(key);
-  if(!p){const w=S*12,h=S*14,c=mk(Math.ceil(w*DPR),Math.ceil(h*DPR)),g=c.getContext("2d"),main=cx;
-   g.setTransform(DPR,0,0,DPR,(w/2-x)*DPR,(S*10-y)*DPR);cx=g;try{paint()}finally{cx=main}
-   p={tex:texture(c),w,h};props.set(key,p)}
-  const s=next();s.texture=p.tex;s.pivot.set(0,0);s.position.set(x-p.w/2,y-S*10);s.scale.set(p.w/p.tex.width,p.h/p.tex.height);s.alpha=1;
- }
- function begin(ox,oy){
-  if(!ready)return false;
-  const key=W+"x"+H+"@"+DPR;if(key!==size){size=key;app.renderer.resize(W,H,DPR)}
-  app.stage.position.set(ox,oy);used=0;return true;
- }
- function ground(img,x,y,scale){
-  const mark=[G.covers.length,G.scars?.at(-1),G.blood?.at(-1)].map(v=>v?.x??v??"").join();
-  if(img!==bgSrc){const old=bgTex;bgTex=texture(img);bgSprite.texture=bgTex;bgSrc=img;bgMark=mark;old?.destroy(true);props.forEach(p=>p.tex.destroy(true));props.clear()}
-  else if(mark!==bgMark){bgTex.source.update();bgMark=mark}
-  bgSprite.position.set(x,y);bgSprite.scale.set(1/scale);
- }
- function end(){for(let i=used;i<pool.length;i++)pool[i].visible=false;app.render()}
- return {get ready(){return ready},begin,ground,sprite,shadow,prop,end};
+ function ensureDebugGrid(){if(document.getElementById("debugGridLayer"))return;const grid=document.createElement("div");grid.id="debugGridLayer";grid.setAttribute("aria-hidden","true");document.body.appendChild(grid)}
+ ensureDebugGrid();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addHudTools,{once:true});else addHudTools();
+ return {get ready(){return ready},get fallbackReason(){return fallbackReason},begin,ground,sprite,shadow,prop,end,shockwave,setThermal,get thermal(){return thermal}};
 })();
+window.IRON_LINE_PIXI_WORLD=PW;

@@ -1,54 +1,46 @@
-# Iron Line 0.25.0
+# Iron Line 0.28.0
 
-An independent update of Iron Line 0.24.0. The original project and earlier version remain unchanged.
+A browser-based combined-arms lane tactics game. This branch upgrades battlefield presentation, simulation timing and audio feedback on top of the existing 0.27.0 game. Military unit sprites and models are deliberately unchanged.
 
-## Start the game
+## Run locally
 
-Open `index.html` in your browser. The campaign catalogue is bundled for local use.
-
-If your browser restricts local files, open a terminal in this folder and run
+Open `index.html` in a modern browser. For a reliable local preview, serve the folder over HTTP:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Visit http://localhost:8000 and press Ctrl+C in the terminal when finished.
+Then visit `http://localhost:8000`.
 
-## Changes in 0.25.0
+## 0.28.0 battlefield update
 
-- Fixed the tutorial highlight covering the entire battle interface after Start.
-- Kept local-file audio from requesting blocked media samples. Generated audio remains available.
-- Added guidance when starting the tutorial before deploying a squad. Resetting deployment also resets the tutorial step.
-- Adjusted tutorial panel placement and control highlighting.
-- Prevented tutorial stalls when cover is already nearby or reconnaissance was used early.
+- Deterministic biome surfaces for rural, coastal, industrial, urban, desert and airfield maps.
+- Baked PBR-derived wet mud, road gravel, forest-floor and dry desert-sand ground materials from CC0 sources, with reproducible source downloads and a baking script under `assets/terrain/` and `tools/`.
+- Improved roads, wheel ruts, puddles, field furrows, trees, industrial / airfield silhouettes and rural infrastructure.
+- Separate static battlefield and mutable impact-detail caches.
+- PixiJS 8 WebGL filter for thermal colour and explosion shockwaves when WebGL is available; existing Canvas2D fallback remains in place.
+- 60Hz fixed-step simulation, bounded catch-up, short hit-stop and trauma-based screen shake.
+- Context-sensitive audio ducking and subtle pitch variation.
+- HUD FPS readout and optional Thermal / Debug Grid tools.
 
-## Changes in 0.24.0
-
-- Fixed campaign catalogue loading when the game is opened directly from disk or a data request fails.
-- Reflowed the custom battle launch panel and improved responsive spacing.
-- Removed the yellow battlefield arrow that covered squad labels. Go, Hold and Retreat are now available in the squad panel.
-- Removed unit upgrade purchases, infantry protection kits and per-unit caps.
-- Removed the ten-card loadout limit. Supply costs and normal in-battle cooldowns still apply.
-- Existing force-wide field upgrades remain available. Old unit upgrade records are ignored.
-
-## Verification
-
-Run the automated checks from this folder
+## Tests
 
 ```sh
+for f in src/*.js; do node --check "$f"; done
 node tests/smoke.mjs
 node tests/display-regressions.mjs
 node tests/tutorial-regressions.mjs
+node tests/terrain-regressions.mjs
 ```
 
-The catalogue bundle is generated from the JSON files in `data`. After editing those files, regenerate it with
+An interaction playtest plan is in `tests/terrain-playtest-plan.json`. It can be run with the GameDev Skill Pack's `web-game-playtest` runner.
 
-```sh
-node tools/bundle-catalogue.mjs
-```
+## Known verification gap
 
-The tutorial was played through all nine steps in the browser preview over a local web server. Local-file audio and catalogue loading are covered by automated tests. Direct opening in a browser was unavailable for visual verification.
+The current isolated Sandbox Chromium instance does not expose WebGL2 or WebGL contexts. It therefore exercises the Canvas2D fallback, not the PixiJS GPU filter. A GPU-backed browser run is required to certify shader compilation, thermal/shockwave rendering, WebGL context recovery and actual GPU frame-time performance. No hardware-GPU performance target is claimed from the software-rendered sandbox.
 
-## Saves and limitations
+## Asset provenance
 
-Saves use browser local storage. Different browsers, addresses and ports may have separate saves. Keep the previous version if you need to access its saves. Some interface text remains in English. The automated checks cover mission startup and outcomes, but every mission has not been played through manually.
+See `assets/terrain/SOURCES.md` for PBR source URLs and licenses, and `assets/terrain/REFERENCE-NOTES.md` for the real-world visual reference notes.
+
+To rebuild the baked tiles, install `tools/requirements-terrain.txt` and run `python3 tools/bake-terrain-materials.py`.

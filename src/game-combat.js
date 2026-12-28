@@ -2,7 +2,7 @@
 "use strict";
 function puff(col){if(puffCache[col])return puffCache[col];const c=mk(64,64),g=c.getContext("2d");for(let i=0;i<9;i++){const x=32+(R()-.5)*26,y=32+(R()-.5)*26,gr=g.createRadialGradient(x,y,1,x,y,17);gr.addColorStop(0,col+"cc");gr.addColorStop(1,col+"00");g.fillStyle=gr;g.fillRect(0,0,64,64)}return puffCache[col]=c}
 function smoke(x,y,z,s,life,col,vz,fire){G.fx.push({type:"puff",x,y,z,s,t:life,max:life,col,vx:(R()-.3)*1.2,vz,fire,rot:R()*6})}
-function explode(x,y,r,big){cam.shake=Math.max(cam.shake,r*(big?2.4:.9));snd(big?280:600,big?1.3:.6,big?.9:.35);window.IRON_LINE_AUDIO?.play(big?"explosion":"grenade",x,big?1:.55);window.IRON_LINE_VFX?.burst("explosion",x,y,Math.min(4,r*.45));
+function explode(x,y,r,big){cam.trauma=Math.max(cam.trauma||0,clamp(r*(big?.16:.08),0,1));if(big)G.hitStop=Math.max(G.hitStop||0,.045);window.IRON_LINE_PIXI_WORLD?.shockwave?.(sx(x),sy(y),big?1:.62);snd(big?280:600,big?1.3:.6,big?.9:.35);window.IRON_LINE_AUDIO?.play(big?"explosion":"grenade",x,big?1:.55);window.IRON_LINE_VFX?.burst("explosion",x,y,Math.min(4,r*.45));
  for(let i=0;i<r*2;i++)smoke(x+(R()-.5)*r*.8,y,R()*r*.7,r*(.35+R()*.4),.3+R()*.4,i%2?"#ffb52c":"#ff641a",1+R()*3,1);
  for(let i=0;i<r*2.4;i++)smoke(x+(R()-.5)*r,y,.5+R()*r*.6,r*(.4+R()*.5),1.6+R()*2.4,i%3?"#33302a":"#6b604a",1+R()*2);
  for(let i=0;i<r*8;i++)G.fx.push({type:"dirt",x,y:y+(R()-.5),z:.2,vx:(R()-.5)*r*5,vz:4+R()*r*4,t:.6+R()*.8,s:.1+R()*.25});

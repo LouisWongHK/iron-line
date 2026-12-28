@@ -22,5 +22,9 @@ jobs:
           for file in src/*.js; do
             node --check "$file"
           done
-      - name: Run regression smoke tests
-        run: node tests/smoke.mjs
+      - name: Run regression tests
+        run: |
+          node tests/smoke.mjs
+          node tests/display-regressions.mjs
+          node tests/tutorial-regressions.mjs
+          node tests/terrain-regressions.mjs

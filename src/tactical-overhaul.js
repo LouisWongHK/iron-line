@@ -1,18 +1,62 @@
 /* IRON LINE v0.16.0 tactical warfare layer */
 (()=>{
 "use strict";
-const HP={wall:150,ruin:115,bags:70,logs:85,teeth:105};
+const HP={wall:150,ruin:115,bags:70,logs:85,teeth:165,concrete:165,barrier:165};
 const TYPES={"hostomel":"Airfield seizure","irpin":"Urban defence","hangars":"Industrial clearance","kyiv-outskirts":"Rearguard withdrawal","sievierodonetsk":"Industrial strongpoint","lysychansk-crossings":"River crossing","siverskyi-donets":"Riverbank rearguard","kharkiv":"Urban counterattack","izyum-forest-road":"Forest-road ambush","kherson-riverfront":"Riverfront assault","bakhmut":"Urban attrition","robotyne-belt":"Fortified belt breach","orikhiv-fields":"Mechanised defence","avdiivka-urban":"Fortified urban attack","kursk-borderland":"Borderland manoeuvre","pokrovsk-railhub":"Rail and logistics hub","taoyuan-airport":"Airfield denial","taipei-city":"Dense urban defence","danshui-beach":"Coastal defence","hong-kong":"Harbour urban corridor","tiananmen-square":"Open civic square","gaza-urban-edge":"Urban perimeter","gaza-displacement":"Evacuation corridor","gaza-ruined-district":"Ruined district","gaza-ceasefire":"Ceasefire security corridor","gaza-recovery":"Post-offensive stabilisation","iran-gulf-alert":"Coastal alert","iran-airbase":"Airbase defence","iran-strait":"Strait chokepoint","iran-spillover":"Regional defensive line","iran-last-channel":"Final urban corridor"};
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
 function mapFeatures(id){const h=hash(id),urban=/urban|city|gaza|taipei|hong-kong|tiananmen|avdiivka|kharkiv|bakhmut/.test(id),coast=/beach|river|strait|gulf|coast|crossing|donets|kherson/.test(id),industrial=/hangar|railhub|sievier|pokrovsk/.test(id),pool=urban?["wall","ruin","bags","wall"]:coast?["bags","trench","logs","teeth"]:industrial?["wall","ruin","logs","bags"]:["trench","bags","logs","teeth"];return Array.from({length:4},(_,i)=>[pool[(h+i*7)%pool.length],28+((h>>>((i*5)%24))+i*43)%205,(h+i*2)%3])}
 const oldEnlist=enlistCustom;enlistCustom=function(u){if(G?._aiDeploying)return null;return oldEnlist(u)};
 const oldSpawn=spawn;spawn=function(...a){const u=oldSpawn(...a);if(u&&G?.mode==="duo"&&(G._aiDeploying||u.p===1)){u.aiControlled=true;u.aiCommander=G._activeCommander||(u.p===1?"Aggressor":null)}if(u&&!u.K?.armor)u.composition={support:u.m.filter(m=>/lmg|pkm|m2|m249/i.test((m.w||[]).join(" "))).length,antiArmour:u.m.filter(m=>/rpg|atgm|javelin|at4/i.test((m.w||[]).join(" "))).length,medic:u.m.filter(m=>m.medic||/medic|corpsman/i.test(m.label||"")).length,recon:u.m.filter(m=>/sniper|scout|recon|dmr/i.test(m.label||"")).length};return u};
 const oldShoot=shoot;shoot=function(u,m,wi,w,dt){if(m?.suppressionState==="pinned")dt*=.68;else if(m?.suppressionState==="shaken")dt*=.88;if(u?.composition?.support&&/lmg|pkm|m2|m249|machinegun/i.test(w))dt*=1.08;return oldShoot(u,m,wi,w,dt)};
-const oldCampMap=campMap;campMap=function(){oldCampMap();if(!G)return;const id=G.mapId||"hostomel";G.missionProfile={type:TYPES[id]||"Combined-arms engagement"};G.destroyedCovers=G.destroyedCovers||[];for(const [type,x,lane] of mapFeatures(id)){if(G.covers.some(c=>c.lane===lane&&Math.abs(c.x-x)<5))continue;G.covers.push({type,x,lane,id:G.covers.length,hp:HP[type]||100,missionFeature:true})}G.nextCover=G.covers.length};
+const oldCampMap=campMap;campMap=function(){oldCampMap();if(!G)return;const id=G.mapId||"hostomel";G.missionProfile={type:TYPES[id]||"Combined-arms engagement"};G.destroyedCovers=G.destroyedCovers||[];for(const [type,x,lane] of mapFeatures(id)){if(G.covers.some(c=>c.lane===lane&&Math.abs(c.x-x)<5))continue;G.covers.push({type,x,lane,id:G.covers.length,hp:HP[type]||100,maxHp:HP[type]||100,damageStage:0,missionFeature:true})}G.nextCover=G.covers.length};
 const oldCampStart=campStart;campStart=function(i){const r=oldCampStart(i);if(G?.camp&&G.missionProfile){G.M.missionType=G.missionProfile.type;G.M.briefEn=(G.M.briefEn||"")+" Mission type: "+G.missionProfile.type+".";G.M.brief=(G.M.brief||"")+" 作戰類型："+G.missionProfile.type+"。";toast("MISSION TYPE · "+G.missionProfile.type,2400)}return r};
-function drawStructures(){if(!G||!bgx?.canvas||!S||!LANES)return;const stamp=JSON.stringify([(G.covers||[]).map(o=>[o.id,o.type,o.x,o.lane,o.hp]),(G.destroyedCovers||[]).map(o=>[o.id,o.type,o.x,o.lane])]);if(G._coverCanvas===bgx.canvas&&G._coverStamp===stamp)return;const c=bgx;c.save();const draw=(o,broken)=>{c.save();c.translate(o.x*S,(LANES[o.lane]??LANES[1])*S);c.scale(S,S);if(broken){c.fillStyle="#51483a";c.beginPath();c.moveTo(-4,0);c.lineTo(-2,-1.5);c.lineTo(0,-.8);c.lineTo(2,-2);c.lineTo(4,0);c.closePath();c.fill()}else if(o.type==="wall"||o.type==="ruin"){c.fillStyle=o.type==="wall"?"#716b5a":"#625d50";c.strokeStyle="#28261f";c.fillRect(-3.4,-2.1,6.8,2.1);c.strokeRect(-3.4,-2.1,6.8,2.1)}else if(o.type==="bags"){c.fillStyle="#9a8b62";for(let i=0;i<5;i++){c.beginPath();c.ellipse(-2.4+(i%3)*2.2,-.45-(i>2?.85:0),1.15,.58,0,0,Math.PI*2);c.fill()}}else if(o.type==="logs"){c.strokeStyle="#51402a";c.lineWidth=1.1;for(let i=0;i<3;i++){c.beginPath();c.moveTo(-3,-1.7+i*.65);c.lineTo(3,-1.7+i*.65);c.stroke()}}else if(o.type==="teeth"){c.fillStyle="#9b9887";for(let i=0;i<3;i++){c.beginPath();c.moveTo(-3+i*2.2,0);c.lineTo(-2.2+i*2.2,-2.5);c.lineTo(-1.3+i*2.2,0);c.closePath();c.fill()}}c.restore()};for(const o of G.covers||[])if(o.type!=="trench"&&o.type!=="crater")draw(o,false);for(const o of G.destroyedCovers||[])draw(o,true);c.restore();G._coverCanvas=bgx.canvas;G._coverStamp=stamp}
+function drawStructures(){if(!G||!bgx?.canvas||!S||!LANES)return;const stamp=JSON.stringify([(G.covers||[]).map(o=>[o.id,o.type,o.x,o.lane,o.hp]),(G.destroyedCovers||[]).map(o=>[o.id,o.type,o.x,o.lane])]);if(G._coverCanvas===bgx.canvas&&G._coverStamp===stamp)return;const c=bgx;c.save();const draw=(o,broken)=>{c.save();c.translate(o.x*S,(LANES[o.lane]??LANES[1])*S);c.scale(S,S);if(broken){const concrete=o.material==="concrete"||o.type==="teeth"||o.type==="concrete"||o.type==="barrier";c.fillStyle=concrete?"#77766a":"#51483a";c.beginPath();c.moveTo(-4,0);c.lineTo(-2,-1.5);c.lineTo(0,-.8);c.lineTo(2,-2);c.lineTo(4,0);c.closePath();c.fill();if(concrete){c.fillStyle="#625f55";c.fillRect(-3.2,-.35,1.7,.35);c.fillRect(-.9,-.6,2.4,.6);c.fillRect(2.1,-.22,1.25,.22)}}else if(o.type==="wall"||o.type==="ruin"){c.fillStyle=o.type==="wall"?"#716b5a":"#625d50";c.strokeStyle="#28261f";c.fillRect(-3.4,-2.1,6.8,2.1);c.strokeRect(-3.4,-2.1,6.8,2.1)}else if(o.type==="bags"){c.fillStyle="#9a8b62";for(let i=0;i<5;i++){c.beginPath();c.ellipse(-2.4+(i%3)*2.2,-.45-(i>2?.85:0),1.15,.58,0,0,Math.PI*2);c.fill()}}else if(o.type==="logs"){c.strokeStyle="#51402a";c.lineWidth=1.1;for(let i=0;i<3;i++){c.beginPath();c.moveTo(-3,-1.7+i*.65);c.lineTo(3,-1.7+i*.65);c.stroke()}}else if(o.type==="teeth"){c.fillStyle="#9b9887";for(let i=0;i<3;i++){c.beginPath();c.moveTo(-3+i*2.2,0);c.lineTo(-2.2+i*2.2,-2.5);c.lineTo(-1.3+i*2.2,0);c.closePath();c.fill()}}c.restore()};for(const o of G.covers||[])if(o.type!=="trench"&&o.type!=="crater")draw(o,false);for(const o of G.destroyedCovers||[])draw(o,true);c.restore();G._coverCanvas=bgx.canvas;G._coverStamp=stamp}
 const oldPaint=paint;paint=function(){oldPaint();drawStructures()};
-function damageFieldworks(x,y,r,big){if(!G||!Array.isArray(G.covers))return;G.destroyedCovers=G.destroyedCovers||[];let changed=false;const radius=Math.max(3,r*1.55);for(const o of [...G.covers]){if(!HP[o.type])continue;const cy=LANES[o.lane]??y,d=Math.hypot(o.x-x,(cy-y)*.62);if(d>radius)continue;const damage=(big?42:26)*(r/3.2)*(1-d/radius);o.hp=(Number.isFinite(o.hp)?o.hp:HP[o.type])-damage;if(o.type==="trench"){o.hp=Math.max(HP.trench*.35,o.hp);o.blastWorn=true;G.scars=G.scars||[];G.scars.push({x:o.x,y:cy,r:.65+Math.min(.55,r*.045)});continue}if(o.hp>0)continue;G.covers=G.covers.filter(q=>q!==o);G.destroyedCovers.push({...o,destroyedAt:G.t||0});G.scars=G.scars||[];G.scars.push({x:o.x,y:cy,r:1.15+Math.min(1.1,r*.08)});for(const u of G.U||[])if(u.cover===o){u.cover=null;u.dig=null}window.IRON_LINE_VFX?.burst("smoke",o.x,cy,1.25);window.IRON_LINE_AUDIO?.play("collapse",o.x,.45);changed=true}if(changed){G._coverCanvas=null;paint()}}
+function damageFieldworks(x,y,r,big){
+ if(!G||!Array.isArray(G.covers))return;
+ G.destroyedCovers=G.destroyedCovers||[];
+ let changed=false;
+ const radius=Math.max(3,r*1.55);
+ for(const o of [...G.covers]){
+  if(!HP[o.type])continue;
+  const cy=LANES[o.lane]??y,d=Math.hypot(o.x-x,(cy-y)*.62);
+  if(d>radius)continue;
+  const concrete=o.type==="teeth"||o.type==="concrete"||o.type==="barrier";
+  const maxHp=Number.isFinite(o.maxHp)&&o.maxHp>0?o.maxHp:HP[o.type];
+  const currentHp=Number.isFinite(o.hp)?o.hp:maxHp;
+  o.maxHp=maxHp;
+  const sizeScale=Math.max(.45,Math.min(1.65,r/3.2));
+  const materialScale=concrete?(big?1.9:.48):1;
+  const damage=(big?42:26)*sizeScale*(1-d/radius)*materialScale;
+  const previousStage=o.damageStage||0;
+  o.hp=Math.max(0,currentHp-damage);
+  if(concrete){
+   const integrity=o.hp/maxHp;
+   o.damageStage=o.hp<=0?3:integrity<=.38?2:integrity<=.76?1:0;
+   if(o.damageStage!==previousStage){
+    changed=true;
+    window.IRON_LINE_VFX?.burst("impact",o.x,cy,o.damageStage>=2?.9:.55);
+   }
+  }
+  if(o.type==="trench"){
+   o.hp=Math.max(HP.trench*.35,o.hp);
+   o.blastWorn=true;
+   G.scars=G.scars||[];
+   G.scars.push({x:o.x,y:cy,r:.65+Math.min(.55,r*.045)});
+   continue;
+  }
+  if(o.hp>0)continue;
+  G.covers=G.covers.filter(q=>q!==o);
+  G.destroyedCovers.push({...o,material:concrete?"concrete":o.type,destroyedAt:G.t||0});
+  G.scars=G.scars||[];
+  G.scars.push({x:o.x,y:cy,r:1.15+Math.min(1.1,r*.08)});
+  for(const u of G.U||[])if(u.cover===o){u.cover=null;u.dig=null}
+  window.IRON_LINE_VFX?.burst("smoke",o.x,cy,concrete?1.55:1.25);
+  window.IRON_LINE_AUDIO?.play("collapse",o.x,concrete?.6:.45);
+  changed=true;
+ }
+ if(changed){G._coverCanvas=null;paint()}
+}
 const oldExplode=explode;explode=function(x,y,r,big){const out=oldExplode(x,y,r,big);if(big)window.IRON_LINE_VFX?.burst("impact",x,y,Math.min(3,r*.3));damageFieldworks(x,y,r,big);return out};
 const oldHurt=hurt;hurt=function(u,m,d,by,k){const out=oldHurt(u,m,d,by,k);if(m?.veh&&m.hp>0){const q=m.hp/Math.max(1,m.max||1);if(q<.58)m.damageSmoke=true;if(q<.28)m.limp=true}return out};
 function brain(name,side,style,cooldown){return{name,side,style,cooldown,lastLane:1,lastOrder:"ASSESSING",orderClock:0}}
@@ -44,5 +88,5 @@ const oldStep=step;step=function(dt){const r=oldStep(dt);if(G&&!G.over){updateBr
 function buildPanel(){const h=document.getElementById("hud");if(!h||document.getElementById("commanderPanel"))return;const p=document.createElement("div");p.id="commanderPanel";p.setAttribute("aria-live","polite");p.innerHTML="<b>COMMAND NETWORK</b><div class='commanderRows'></div>";h.appendChild(p)}
 function renderPanel(){const p=document.getElementById("commanderPanel");if(!p)return;if(!G||G.mode!=="duo"||G.over||document.getElementById("hud")?.style.display==="none"){p.hidden=true;return}p.hidden=false;const rows=[["YOU","DIRECT COMMAND"],[G.aiAlly?.name||"Guardian",(G.aiAlly?.lastOrder||"ASSESSING")+" · SUP "+Math.floor(G.aiAllySupply||0)],[G.aiAggressor?.name||"Aggressor",G.aiAggressor?.lastOrder||"PRIMARY ENEMY AI"],[G.aiRival?.name||"Flanker",G.aiRival?.lastOrder||"ASSESSING"]];p.querySelector(".commanderRows").innerHTML=rows.map((r,i)=>"<div class='commanderRow c"+i+"'><b>"+r[0]+"</b><span>"+r[1]+"</span></div>").join("")}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",buildPanel);else buildPanel();setInterval(renderPanel,800);
-window.IRON_LINE_TACTICAL=Object.freeze({version:"0.16.2",damageFieldworks,updateBrains,updateSuppression,missionTypes:TYPES});
+window.IRON_LINE_TACTICAL=Object.freeze({version:"0.16.3",damageFieldworks,updateBrains,updateSuppression,missionTypes:TYPES});
 })();

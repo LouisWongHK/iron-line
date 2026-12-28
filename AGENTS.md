@@ -1,7 +1,7 @@
 # AGENTS.md — IRON LINE Realism & Verification Gate
 
 ## 0. Mandatory Skill Routing (`awesome-gamedev-agent-skills`)
-You **MUST** use `gamedev-skills/awesome-gamedev-agent-skills` for every non-trivial rendering, physics, audio, UI, or QA change in this repository.
+You **should** use `gamedev-skills/awesome-gamedev-agent-skills` for every non-trivial rendering, physics, audio, UI, or QA change in this repository if possible. If you can't 
 - Before writing or editing gameplay/rendering code, load the `awesome-gamedev-agent-skills` router first and follow the exact skills it dispatches.
 - Required domain skills when touching the corresponding systems:
   - **Terrain / 2.5D-3D rendering & lighting**: `three.js scene setup`, `three.js materials and lighting`, `three.js glTF loading` (or equivalent Canvas/WebGL optimization skills in the pack).

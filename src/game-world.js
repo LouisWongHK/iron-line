@@ -3,7 +3,7 @@
 /* ---------- world ---------- */
 const LEN=260,LANES=[9,21,33],DEPTH=40,X0=-32,X1=LEN+32,PPM=2.05,FRONT=72;
 let G=null,cam={x:30,shake:0},W=0,H=0,DPR=1,S=10,U=10,TOP=0,SKY=0,bg=null,bgx=null,grain=null;
-const cv=$("c"),cx=cv.getContext("2d"),sx=x=>(x-cam.x)*S+W/2,sy=y=>TOP+(y-cam.y)*S;
+const cv=$("c");let cx=cv.getContext("2d");const sx=x=>(x-cam.x)*S+W/2,sy=y=>TOP+(y-cam.y)*S;
 let zoom=1,BGS=1;cam.y=0;
 let dockSeen=0;const dockElement=document.querySelector(".dock");
 if(typeof ResizeObserver!=="undefined"&&dockElement){new ResizeObserver(entries=>{const h=entries[0]?.contentRect?.height||dockElement.offsetHeight;if(h&&h!==dockSeen){dockSeen=h;document.documentElement.style.setProperty("--dockH",h+"px");if(G)layout()}}).observe(dockElement)}

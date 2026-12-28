@@ -5,6 +5,11 @@
 (()=>{
  "use strict";
  const pixelArt=(source,scale=.34)=>{const w=source.width,h=source.height;if(!w||!h)return source;const low=mk(Math.max(1,Math.ceil(w*scale)),Math.max(1,Math.ceil(h*scale))),lg=low.getContext("2d");lg.imageSmoothingEnabled=false;lg.drawImage(source,0,0,low.width,low.height);const out=mk(w,h),og=out.getContext("2d");og.imageSmoothingEnabled=false;og.drawImage(low,0,0,low.width,low.height,0,0,w,h);return out;};
+ /* Dark outline plus top light and bottom shade, baked once per cached sprite. */
+ const finish=img=>{const w=img.width,h=img.height,d=Math.max(1,Math.round(w/240)),out=mk(w,h),g=out.getContext("2d"),sil=mk(w,h),s=sil.getContext("2d");
+  s.drawImage(img,0,0);s.globalCompositeOperation="source-in";s.fillStyle="#11140c";s.fillRect(0,0,w,h);
+  for(const [x,y] of [[d,0],[-d,0],[0,d],[0,-d]])g.drawImage(sil,x,y);g.drawImage(img,0,0);
+  g.globalCompositeOperation="source-atop";const l=g.createLinearGradient(0,h*.15,0,h);l.addColorStop(0,"#fff0c838");l.addColorStop(.45,"#fff0c800");l.addColorStop(1,"#0a101e55");g.fillStyle=l;g.fillRect(0,0,w,h);return out};
  const mk=(w,h)=>{
   const c=document.createElement("canvas");
   c.width=Math.max(1,w|0);
@@ -79,7 +84,7 @@ function proneSprite(fac,mode,weapon,flash,px){const key="pr"+fac+mode+weapon+(f
  else if(mode==="dead"){limb(g,[5,-14,17,-4,31,-3],8,U.a)}
  else{limb(g,[6,-15,-1,-25+k,-8,-13],8,U.a);limb(g,[8,-11,22,-3,33-k,-4],8,U.a)}
  if(hurtP){disc(g,-10,-10,5,"#6e120ccc");disc(g,-32,-6,3.5,"#6e120ccc");disc(g,-6,-13,2.5,"#8c1a10")}
- return spriteCache[key]=pixelArt(c,.30)}
+ return spriteCache[key]=finish(pixelArt(c,.5))}
 
 /* ---- faction identity and specialist-role kit ---- */
 function gearBar(g,points,width,colour){
@@ -171,7 +176,7 @@ disc(g,hx,hy+2,8.2,"#c49470");g.fillStyle="#2a2118";g.fillRect(hx+4,hy,3,2);
  g.globalCompositeOperation="source-atop";const r=rnd(weapon.length*977+fac.charCodeAt(0));for(let i=0;i<150;i++){g.fillStyle=[U.b,U.c,U.a][i%3]+"66";g.fillRect(-20+r()*44,-88+dy+r()*76,2+r()*4,1.5+r()*3)}
  const gr=g.createLinearGradient(0,-90,0,4);gr.addColorStop(0,"#fff4cc30");gr.addColorStop(.6,"#0000");gr.addColorStop(1,"#1a120866");g.fillStyle=gr;g.fillRect(-60,-112,150,124);
  g.globalCompositeOperation="source-over";paintShoulderFlag(g,fac,lean,shY);
- return spriteCache[key]=pixelArt(c,.30)}
+ return spriteCache[key]=finish(pixelArt(c,.5))}
 /* Original side-profile transport helicopter artwork.
    The rotor disc is projected edge-on into the side-view scene. */
 function helicopterSprite(frame=0,crashed=false,ppm=1){
@@ -375,7 +380,7 @@ function vehicleSprite(VEH,type,frame,flash,ppm,wreck,damage=0,kitTier=0){const 
   g.restore();
  }
  if(flash){g.globalCompositeOperation="lighter";const[fx,fy]=V.muzzle,big=V.muzzle[0]>4.8?1.2:.55,f=g.createRadialGradient(fx+.3,-fy,.05,fx+.3,-fy,big);f.addColorStop(0,"#fff6c8");f.addColorStop(.4,"#ff9d2ecc");f.addColorStop(1,"#ff550000");g.fillStyle=f;g.beginPath();g.arc(fx+.3,-fy,big,0,(Math.PI*2));g.fill()}
- return spriteCache[key]=pixelArt(c,.34)}
+ return spriteCache[key]=finish(pixelArt(c,.55))}
 function crater(g,x,y,rad,S){const X=x*S,Y=y*S,R0=rad*S;g.save();g.translate(X,Y);g.scale(1,.48);
  let gr=g.createRadialGradient(0,0,R0*.5,0,0,R0*1.5);gr.addColorStop(0,"#00000000");gr.addColorStop(.3,"#a1916a88");gr.addColorStop(1,"#a1916a00");g.fillStyle=gr;g.beginPath();g.arc(0,0,R0*1.5,0,(Math.PI*2));g.fill();
  gr=g.createRadialGradient(0,-R0*.3,R0*.1,0,0,R0);gr.addColorStop(0,"#120e08ee");gr.addColorStop(.75,"#2c2416cc");gr.addColorStop(1,"#4a3d2600");g.fillStyle=gr;g.beginPath();g.arc(0,0,R0,0,(Math.PI*2));g.fill();g.restore()}

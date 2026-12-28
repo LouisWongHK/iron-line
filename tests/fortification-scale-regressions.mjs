@@ -22,6 +22,6 @@ assert.equal(wireItem[0].w, api.specs.wire.w);
 assert.match(primitives, /const X=v=>v\*S,cy=\(y0\+y1\)\/2,half=10\.5/);
 assert.match(battlefield, /c\.type==="trench"\|\|c\.dug/);
 assert.match(units, /const linear=\["trench","bags","wall","logs","bunker","building","ruin","teeth","concrete","barrier"\]/);
-assert.match(pixi, /worldWidth=12,worldHeight=14,anchorY=10/);
+assert.match(pixi, /s\.position\.set\(x-p\.w\/2,y-p\.anchor\)/);
 assert.match(pixi, /p\.position\.set\(x-p\.w\/2,y-p\.anchor\)/);
 console.log("Fortification scale regressions passed.");

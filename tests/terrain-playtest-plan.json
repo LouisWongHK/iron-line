@@ -1,0 +1,30 @@
+{
+  "viewport": [1440, 900],
+  "steps": [
+    {"click": "#enterGame"},
+    {"visible": "#openQuick"},
+    {"click": "#openQuick"},
+    {"visible": "#start"},
+    {"click": "#start"},
+    {"expectText": ["#stat", "FREE BATTLE"]},
+    {"capture": "deployment"},
+    {"click": "#cbar button"},
+    {"expectText": ["#pause", "Pause"]},
+    {"capture": "battlefield"},
+    {"click": "#thermalViewBtn"},
+    {"expectText": ["#thermalViewBtn", "Thermal"]},
+    {"capture": "thermal"},
+    {"click": "#thermalViewBtn"},
+    {"click": "#debugGridBtn"},
+    {"capture": "debug-grid"},
+    {"click": "#debugGridBtn"},
+    {"click": "#pause"},
+    {"expectText": ["#pause", "Resume"]},
+    {"capture": "paused"},
+    {"click": "#pause"},
+    {"expectText": ["#pause", "Pause"]},
+    {"click": "#zIn"},
+    {"expectText": ["#pause", "Pause"]},
+    {"capture": "zoomed"}
+  ]
+}

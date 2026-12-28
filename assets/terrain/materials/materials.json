@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "size": 256,
+  "materials": {
+    "mud": {
+      "file": "mud-wet.jpg",
+      "size": [
+        256,
+        256
+      ],
+      "sourceMaps": [
+        "assets/terrain/pbr/ambientcg/Ground051_1K-JPG_Color.jpg",
+        "assets/terrain/pbr/ambientcg/Ground051_1K-JPG_NormalGL.jpg",
+        "assets/terrain/pbr/ambientcg/Ground051_1K-JPG_Roughness.jpg",
+        "assets/terrain/pbr/ambientcg/Ground051_1K-JPG_AmbientOcclusion.jpg"
+      ]
+    },
+    "gravel": {
+      "file": "gravel-road.jpg",
+      "size": [
+        256,
+        256
+      ],
+      "sourceMaps": [
+        "assets/terrain/pbr/ambientcg/Gravel023_1K-JPG_Color.jpg",
+        "assets/terrain/pbr/ambientcg/Gravel023_1K-JPG_NormalGL.jpg",
+        "assets/terrain/pbr/ambientcg/Gravel023_1K-JPG_Roughness.jpg"
+      ]
+    },
+    "forest": {
+      "file": "forest-floor.jpg",
+      "size": [
+        256,
+        256
+      ],
+      "sourceMaps": [
+        "assets/terrain/pbr/polyhaven/forrest_ground_01_diff_1k.jpg",
+        "assets/terrain/pbr/polyhaven/forrest_ground_01_nor_gl_1k.jpg",
+        "assets/terrain/pbr/polyhaven/forrest_ground_01_rough_1k.jpg",
+        "assets/terrain/pbr/polyhaven/forrest_ground_01_ao_1k.jpg"
+      ]
+    },
+    "desert": {
+      "file": "desert-sand.jpg",
+      "size": [
+        256,
+        256
+      ],
+      "sourceMaps": [
+        "assets/terrain/pbr/polyhaven/sand_01_diff_1k.jpg",
+        "assets/terrain/pbr/polyhaven/sand_01_nor_gl_1k.jpg",
+        "assets/terrain/pbr/polyhaven/sand_01_rough_1k.jpg",
+        "assets/terrain/pbr/polyhaven/sand_01_ao_1k.jpg"
+      ]
+    }
+  }
+}

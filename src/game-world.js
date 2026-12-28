@@ -38,6 +38,7 @@ function buildMap(t){const r=rnd(t==="donbas"?71:33);G.covers=[];G.props=[];G.wi
 }
 /* paint the whole battlefield once, then stamp scars onto it as the fight goes on */
 function paint(){if(G.camp)return paintCamp();const out=window.IRON_LINE_BATTLEFIELD_RENDERER.paintBattlefieldScene({G,X0,X1,S,SKY,DEPTH,viewH,cam,DPR,mk,rnd,crater,trench,stain,LANES,R,LEN,TAU});bg=out.bg;bgx=out.bgx;BGS=out.BGS;grain=out.grain;}
+window.addEventListener("iron-line-terrain-ready",()=>{if(G){if(G.camp)window.IRON_LINE_CAMP_RENDERER?.invalidate?.();paint();if(typeof render==="function")render()}});
 /* ---------- game ---------- */
 let decks=[null,null],toastT;
 function toast(t,ms=1800,kind=""){const e=$("toast");e.classList.toggle("assault",kind==="assault");e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>{e.style.opacity=0;e.classList.remove("assault")},ms)}

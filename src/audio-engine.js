@@ -3,7 +3,7 @@
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const volumes={music:.12,sfx:.78,ambience:.25};
   let ctx=null,buses={},muted=false,windStarted=false,musicStarted=false,sampleBedsStarted=false,sampleBedsReady=0,weaponSamplesStarted=false;
-  let view={x:130,width:110},ambientClock=4,activeVoices=0;
+  let view={x:130,width:110},ambientClock=4,activeVoices=0,duckRemaining=0,ducked=false;
   const sampleBuffers={};
   const weaponSampleFiles={
     rifle:"assets/audio/microsammy-ak-47-firing-8760.mp3",
@@ -15,7 +15,7 @@
   const last={};
   function applyVolumes(){
     if(!ctx)return;
-    for(const k of Object.keys(volumes))if(buses[k])buses[k].gain.setTargetAtTime(muted?0:volumes[k],ctx.currentTime,.12);
+    for(const k of Object.keys(volumes))if(buses[k]){const duck=k==="music"&&ducked?.28:k==="ambience"&&ducked?.84:1;buses[k].gain.setTargetAtTime(muted?0:volumes[k]*duck,ctx.currentTime,.12)}
   }
   function init(){
     if(ctx){if(ctx.state==="suspended")ctx.resume().catch(()=>{});return true;}
@@ -33,9 +33,9 @@
         .then(data=>ctx.decodeAudioData(data)).then(buffer=>{sampleBuffers[kind]=buffer}).catch(()=>{});
     }
   }
-  function playSample(type,panNode,output,intensity,attenuation){
+  function playSample(type,panNode,output,intensity,attenuation,pitch=1){
     const buffer=sampleBuffers[type];if(!buffer||!ctx)return;
-    const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;
+    const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;source.playbackRate.value=pitch;
     gain.gain.value=Math.min(.85,intensity*attenuation*.82);source.connect(gain);
     if(panNode)gain.connect(panNode);else gain.connect(output);
     source.start();
@@ -53,19 +53,21 @@
     last[type]=stamp;activeVoices++;
     const pan=clamp((x-view.x)/(Math.max(25,view.width*.52)),-1,1);
     const attenuation=clamp(1-Math.abs(x-view.x)/(Math.max(35,view.width*.95)),.12,1);
+    const pitch=.955+Math.random()*.09;
+    if(["explosion","cannon","artillery","collapse"].includes(type)){duckRemaining=Math.max(duckRemaining,type==="explosion"||type==="collapse"?1.05:.72);ducked=false}
     const gain=ctx.createGain(),panner=ctx.createStereoPanner?ctx.createStereoPanner():null;
     gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(Math.min(.9,intensity*attenuation),now+.008);
     const output=(type==="distant"||type==="vehicle"||type==="tracks")?buses.ambience:buses.sfx;
     if(panner){panner.pan.value=pan;gain.connect(panner);panner.connect(output)}else gain.connect(output);
-    if(type==="rifle"||type==="machinegun"||type==="cannon"||type==="artillery"||type==="wound")playSample(type,panner,output,intensity,attenuation);
+    if(type==="rifle"||type==="machinegun"||type==="cannon"||type==="artillery"||type==="wound")playSample(type,panner,output,intensity,attenuation,pitch);
     const makeNoise=(duration,filterType,frequency,q,level,delay=0)=>{
       const src=ctx.createBufferSource();noise=noise||noiseBuffer(1.5);src.buffer=noise;
-      const f=ctx.createBiquadFilter();f.type=filterType;f.frequency.value=frequency;f.Q.value=q||.7;
+      const f=ctx.createBiquadFilter();f.type=filterType;f.frequency.value=frequency*pitch;f.Q.value=q||.7;
       const g=ctx.createGain();g.gain.setValueAtTime(level,now+delay);g.gain.exponentialRampToValueAtTime(.001,now+delay+duration);
       src.connect(f);f.connect(g);g.connect(gain);src.start(now+delay);src.stop(now+delay+duration+.02);
     };
     const tone=(freq,endFreq,duration,wave,level,delay=0)=>{
-      const o=ctx.createOscillator(),g=ctx.createGain();o.type=wave;o.frequency.setValueAtTime(freq,now+delay);o.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq),now+delay+duration);
+      const o=ctx.createOscillator(),g=ctx.createGain();o.type=wave;o.frequency.setValueAtTime(freq*pitch,now+delay);o.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq*pitch),now+delay+duration);
       g.gain.setValueAtTime(level,now+delay);g.gain.exponentialRampToValueAtTime(.001,now+delay+duration);
       o.connect(g);g.connect(gain);o.start(now+delay);o.stop(now+delay+duration+.02);
     };
@@ -122,6 +124,7 @@
   }
   function tick(dt,state={}){
     if(!ctx||muted)return;
+    if(duckRemaining>0){duckRemaining=Math.max(0,duckRemaining-dt);if(!ducked){buses.music?.gain.setTargetAtTime(volumes.music*.28,ctx.currentTime,.045);buses.ambience?.gain.setTargetAtTime(volumes.ambience*.84,ctx.currentTime,.08);ducked=true}if(duckRemaining<=0){buses.music?.gain.setTargetAtTime(volumes.music,ctx.currentTime,.38);buses.ambience?.gain.setTargetAtTime(volumes.ambience,ctx.currentTime,.52);ducked=false}}
     ambientClock-=dt;if(ambientClock>0)return;
     const intensity=clamp(state.intensity||.25,.1,1);
     ambientClock=5+Math.random()*9;

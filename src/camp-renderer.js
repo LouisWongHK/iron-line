@@ -63,8 +63,9 @@
    if(i===5){for(let x=X0+10;x<X1;x+=42){const h=SKY*(.25+r()*.2);box(X(x),-h,X(10),h,"#454b48");box(X(x+3),-h-9,X(4),9,"#333a38");box(X(x+1),-h+8,X(8),Y(2),"#777b70")}}
    // ground
    const gc=[["#8d9069","#666845","#45442f"],["#8a6a45","#5f4a30","#33281c"],["#2a2e33","#1d2126","#121418"],["#8c9a83","#657b70","#3b4c48"],["#c5a46d","#8a6c42","#4b3a25"],["#77786f","#484a45","#282b29"]][i],gr=g.createLinearGradient(0,0,0,Y(DEPTH+8));gr.addColorStop(0,gc[0]);gr.addColorStop(.3,gc[1]);gr.addColorStop(1,gc[2]);box(X(X0),0,ww,Y(deep),gr);
-   for(let k=0;k<700;k++)blot(X0+r()*MW,r()*deep,.6+r()*3,.2+r(),r()<.5?"#0000002e":"#d8cf9a1c");
-   for(let k=0;k<9000;k++)box(X(X0+r()*MW),Y(r()*deep),1+r()*2,1+r(),r()<.55?"#10100a50":"#e0d8b025");
+   window.IRON_LINE_TERRAIN_MATERIALS?.paintGround(g,{theme:G.mapTheme,X0,X1,S,deep,seed:G.mapId||G.M.id});
+   for(let k=0;k<560;k++)blot(X0+r()*MW,r()*deep,.6+r()*3,.2+r(),r()<.5?"#0000002e":"#d8cf9a1c");
+   for(let k=0;k<4600;k++)box(X(X0+r()*MW),Y(r()*deep),1+r()*2,1+r(),r()<.55?"#10100a50":"#e0d8b025");
    const slab=(a,b,c)=>{
     g.save();g.beginPath();g.moveTo(X(a),Y(1));g.lineTo(X(b),Y(1));
     g.lineTo(X(b+2),Y(deep));g.lineTo(X(a-3),Y(deep));g.closePath();g.clip();
@@ -117,5 +118,5 @@
    for(const c of G.scars)crater(g,c.x,c.y,c.r,S);for(const b of G.blood)stain(g,b,S)
   cachedKey=cacheKey;cachedScene={bg,bgx,BGS,grain};return cachedScene;
  }
- window.IRON_LINE_CAMP_RENDERER=Object.freeze({paintCampScene});
+ window.IRON_LINE_CAMP_RENDERER=Object.freeze({paintCampScene,invalidate(){cachedKey=null;cachedScene=null}});
 })();

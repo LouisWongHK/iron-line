@@ -186,7 +186,7 @@ function updateBattleIntel(){
  set("intelWia",String(wia));
  set("intelPinned",String(pinned));
  const u=G.U.find(x=>x.id===G.sel&&x.p===G.me);
- const order=u?(u.teamAI?.mode==="rescue"?"CASUALTY RESCUE":u.order==="adv"?"ADVANCING":u.order==="retreat"?"RETREATING":u.charge?"CHARGING":u.dig?"DIGGING":u.lay?"MINELAYING":u.cover?"IN COVER":"HOLDING"):"NO SQUAD SELECTED";
+ const order=u?(u.teamAI?.mode==="rescue"?"CASUALTY RESCUE":u.order==="move"?"MOVING":u.order==="adv"?"ADVANCING":u.order==="retreat"?"RETREATING":u.charge?"CHARGING":u.dig?"DIGGING":u.lay?"MINELAYING":u.cover?"IN COVER":"HOLDING"):"NO SQUAD SELECTED";
  set("intelPosture",u?(unitDisplayName(G.P[u.p].D,u.k)+" · "+order+" · LANE "+(u.lane+1)):order);
 }
 function hud(){const P=G.P[G.me];$("m1").style.width=clamp(G.P[0].morale,0,100)+"%";$("m2").style.width=clamp(G.P[1].morale,0,100)+"%";

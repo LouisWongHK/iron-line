@@ -1,17 +1,8 @@
 /* IRON LINE — national squad sizes, fire-team bounding, cover seeking and casualty rescue. */
 (() => {
   "use strict";
-  const DOCTRINE={ua:{size:10,label:"10-person gameplay baseline"},ru:{size:7,label:"7-person gameplay baseline"},tw:{size:9,label:"9-person gameplay baseline"},cn:{size:9,label:"9-person gameplay baseline"},il:{size:8,label:"8-person gameplay baseline"},ps:{size:6,label:"6-person gameplay baseline"},ir:{size:8,label:"8-person gameplay baseline"},us:{size:9,label:"9-person gameplay baseline"}};
-  const EXTRA={ua:[["ak74m","ak","AK-74M rifleman"],["ak74m","ak","AK-74M rifleman"],["ak74m","ak","AK-74M rifleman"],["ak74m","ak","AK-74M rifleman"]],ru:[["rifle","ak","Rifleman"]],tw:[["rifle","t91","Rifleman"],["rifle","t91","Rifleman"],["rifle","t91","Rifleman"]],cn:[["rifle","qbz","Rifleman"],["rifle","qbz","Rifleman"]]};
-  function buildRoster(P,k,entry){
-    let source=(entry?.[1]||[]).map(m=>({...m}));
-    if(k!=="rifle")return source;
-    const size=DOCTRINE[P?.key]?.size||source.length;
-    if(P?.key==="tw"&&source.length>=6){const o=source;source=[o[0],o[1],o[3],o[5],{w:"rifle",s:"t91",n:"Squad leader"},o[2],o[4],{w:"rifle",s:"t91",n:"Rifleman"},{w:"rifle",s:"t91",n:"Rifleman"}];}
-    for(const [w,s,n] of (EXTRA[P?.key]||[]))if(source.length<size)source.push({w,s,n});
-    while(source.length<size&&source.length)source.push({...source[source.length-1]});
-    return source.slice(0,size).map(m=>({...m,role:m.n||"Rifleman"}));
-  }
+  // The faction roster already defines its personnel. No national size override is applied.
+  function buildRoster(P,k,entry){return (entry?.[1]||[]).map(m=>({...m,role:m.role||m.n||"Personnel"}));}
   function traitsFor(seed){const a=Math.abs(Math.sin((seed+1)*12.9898)),b=Math.abs(Math.sin((seed+7)*78.233)),c=Math.abs(Math.sin((seed+13)*37.719));return{reaction:.82+a*.36,discipline:.82+b*.36,morale:.82+c*.36,experience:0};}
   function persistentTraits(record){if(!record.traits)record.traits=traitsFor((record.id||0)*17+(record.slot||0)*31);record.traits.experience=record.xp||0;return{...record.traits};}
   function setMode(u,mode){if(!u||u.k!=="rifle"||mode!=="hold")return false;u.teamAI=null;u.rescueTask=null;u.boundingAI=null;u.m.forEach(m=>{m.aiGoal=null;m.aiCover=null;m.aiMoving=false;});return true;}
@@ -133,5 +124,5 @@
     }
     return baseStep(dt);
   };
-  window.IRON_LINE_SQUAD_AI={doctrine:DOCTRINE,buildRoster,traitsFor,persistentTraits,setMode,updateFireTeamBounding,updateCoverSeeking,getDoctrine:key=>DOCTRINE[key]||null};
+  window.IRON_LINE_SQUAD_AI={buildRoster,traitsFor,persistentTraits,setMode,updateFireTeamBounding,updateCoverSeeking};
 })();

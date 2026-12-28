@@ -1,0 +1,61 @@
+/* Keep setup actions in normal document flow at every viewport size. */
+#quickScreen .customBattlePage {width:min(1500px,100%);max-width:1500px!important}
+#quickScreen .lobbyMainGrid,#quickScreen .lobbyLaunchCopy {min-width:0}
+#quickScreen .lobbyLaunchPanel {
+ position:static!important;display:flex;flex-wrap:wrap;align-items:center;
+ justify-content:space-between;gap:16px;padding:16px;isolation:isolate;
+}
+#quickScreen .lobbyLaunchCopy {flex:1 1 360px}
+#quickScreen .lobbyLaunchPanel .go {
+ position:static;z-index:auto;flex:0 1 auto;width:auto;min-width:0;
+ max-width:100%;margin:0;letter-spacing:.06em;
+}
+#quickScreen .summaryForces,#quickScreen .summaryMeta {display:flex;flex-wrap:wrap;white-space:normal;gap:8px}
+#quickScreen .lobbyLaunchCopy #setupSummary {display:grid;gap:8px}
+@media(max-width:620px) {
+ #quickScreen .lobbyLaunchPanel .go {width:100%}
+ #quickScreen .lobbyLaunchPanel {padding:12px}
+}
+/* Selected-unit commands stay visible independently of the detail text. */
+#hud .dock #sel {display:flex;flex-direction:column;gap:4px;height:auto;min-height:100px;min-width:0;overflow:hidden}
+#hud .dock #sel .nm,#hud .dock #sel .wp {flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hud .dock #sel .primaryActs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:none}
+#hud .dock #sel .primaryActs button {
+ min-width:0;min-height:36px;padding:6px 8px;font:700 13px/1.2 system-ui,sans-serif;
+ border:1px solid #68785b;border-radius:4px;background:#29372a;color:#f0eee0;
+}
+#hud .dock #sel .primaryActs button.on {background:#444c32;border-color:#d8bd75;color:#ffe5a1;box-shadow:none}
+#hud .dock #sel .acts {display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;flex:none;scrollbar-width:thin}
+#hud .dock #sel .acts:empty {display:none}
+#hud .dock #sel .acts button {min-height:30px;flex:none}
+#hud .dock .strip {min-width:0}
+#hud .dock #cards {scrollbar-width:thin;overscroll-behavior:contain}
+#armoryStore .arSlots {flex-wrap:wrap;overflow:visible;gap:5px}
+#armoryStore .arSlot {flex:0 0 76px}
+#barracksContent {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+#barracksContent .barracksTop {grid-column:1/-1}
+@media(max-height:520px) {
+ #hud .dock #sel {min-height:0;max-height:92px;padding:3px;gap:3px}
+ #hud .dock #sel .wp,#hud .dock #sel .acts {display:none}
+ #hud .dock #sel .primaryActs button {min-height:30px;padding:4px;font-size:11px}
+}
+
+/* Separate card names from their category labels at all widths. */
+#quickScreen .loadoutChoice {align-items:stretch;min-width:0}
+#quickScreen .loadoutChoice span {display:flex;flex-direction:column;gap:3px;min-width:0}
+#quickScreen .loadoutChoice b {overflow-wrap:anywhere;line-height:1.25}
+#quickScreen .loadoutChoice small {display:block;color:#b0b9a6;letter-spacing:.06em}
+#quickScreen .lobbyLoadoutCount {white-space:nowrap}
+
+/* Status notices never intercept input or cover the command dock. */
+#hud #toast {
+ pointer-events:none;top:calc(var(--hudTop,110px) + 6px);left:50%;right:auto;
+ transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100vw - 20px));
+ padding:6px 12px;border-radius:5px;background:#17231ded;color:#f0eee0;
+ font:700 12px/1.35 system-ui,sans-serif;letter-spacing:.02em;text-shadow:none;
+}
+#hud #toast.assault {top:calc(var(--hudTop,110px) + 6px);left:50%;right:auto;font:700 14px/1.35 system-ui,sans-serif}
+#hud #side2 button {overflow-wrap:anywhere}
+
+/* Keep the battlefield underneath the HUD even if it receives a highlight. */
+#c.tutGlow {position:fixed!important;z-index:0!important;outline:none!important;box-shadow:none!important}

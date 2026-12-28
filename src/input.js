@@ -11,7 +11,7 @@ function install(opts){
  canvas.onpointercancel=e=>{points.delete(e.pointerId);pinch=null;drag=null};
  canvas.addEventListener("wheel",e=>{if(!getGame())return;e.preventDefault();setZoom(getZoom()*(e.deltaY<0?1.12:1/1.12))},{passive:false});
  minimap.onpointerdown=e=>{const r=minimap.getBoundingClientRect();getCamera().x=clampCam((e.clientX-r.left)/r.width*mapLength())};
- window.addEventListener("keydown",e=>{const game=getGame();if(!game)return;if(e.key==="Escape"&&game.armed?.[game.me]){cancelDeployment();e.preventDefault();return}const cam=getCamera();if(e.key==="ArrowLeft")cam.x=clampCam(cam.x-4);if(e.key==="ArrowRight")cam.x=clampCam(cam.x+4);if(e.key==="+"||e.key==="=")setZoom(getZoom()*1.15);if(e.key==="-")setZoom(getZoom()/1.15)});
+ window.addEventListener("keydown",e=>{const game=getGame();if(!game||document.querySelector("dialog[open]")||/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target?.tagName||""))return;if(e.key==="Escape"&&game.armed?.[game.me]){cancelDeployment();e.preventDefault();return}const cam=getCamera();if(e.key==="ArrowLeft")cam.x=clampCam(cam.x-4);if(e.key==="ArrowRight")cam.x=clampCam(cam.x+4);if(e.key==="+"||e.key==="=")setZoom(getZoom()*1.15);if(e.key==="-")setZoom(getZoom()/1.15)});
  canvas.addEventListener("contextmenu",e=>{const game=getGame();if(game?.armed?.[game.me]){e.preventDefault();cancelDeployment()}});
 }
 window.IRON_LINE_INPUT={install};

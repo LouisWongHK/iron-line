@@ -65,8 +65,16 @@ function casualties(dt){scanT-=dt;const scan=scanT<=0;if(scan)scanT=.5;
 /* ---------- digging and mines ---------- */
 function startDig(u){if(u.K.armor||u.cover||u.dig)return false;u.repairTarget=null;const x=u.m.reduce((a,m)=>a+m.x,0)/u.m.length;
  if(x<2||x>LEN-2){toast("MOVE ONTO THE FIELD FIRST",900);return false}
- if(G.covers.some(c=>c.lane===u.lane&&Math.abs(c.x-x)<4)){toast("TOO CLOSE TO OTHER COVER",900);return false}
- u.order="hold";u.x=x;u.lay=null;u.dig={t:0,need:u.k==="eng"?(G.P[u.p].key==="tw"?4.5:7):22};if(G.camp&&G.M.id===0&&u.p===0)fieldGuideEvent("cover");return true}
+ const nearby=G.covers.filter(c=>c.lane===u.lane&&Math.abs(c.x-x)<4).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
+ if(nearby.length){
+  // The field lesson also accepts occupying an existing position.
+  if(G.tutorial?.active&&FIELD_GUIDE[G.tutorial.step]?.event==="cover"&&u.p===G.me){
+   const available=nearby.find(c=>G.U.filter(o=>o!==u&&o.p===u.p&&o.cover===c).length<2);
+   if(available&&dig(u,available)){u.order="hold";fieldGuideEvent("cover");toast(uiText("EXISTING COVER OCCUPIED","已進入現有掩體"),1200);return true}
+  }
+  toast("TOO CLOSE TO OTHER COVER",900);return false
+ }
+ u.order="hold";u.x=x;u.lay=null;u.dig={t:0,need:u.k==="eng"?7:22};if(G.camp&&G.M.id===0&&u.p===0)fieldGuideEvent("cover");return true}
 function cancelWork(u){u.dig=null;u.lay=null}
 function startMines(u){if(u.k!=="eng"||!u.mines||u.lay||u.dig)return false;u.repairTarget=null;if(u.cover){u.skip.add(u.cover.id);u.cover=null}u.order="hold";u.x=u.m.reduce((a,m)=>a+m.x,0)/u.m.length;u.lay={t:0,need:5};return true}
 function work(u,dt){if(u.repairTarget){const target=G.U.find(o=>o.id===u.repairTarget&&o.p===u.p&&o.K.armor),vehicle=target?.m.find(m=>m.veh&&m.hp>0);if(!vehicle){u.repairTarget=null;if(u.order==="repair")u.order="hold";if(G.sel===u.id)panel();return}const workers=u.m.filter(m=>m.hp>0&&!m.res&&(m.pin||0)<42&&!m.limp&&!m.moving).length,threat=G.U.some(o=>o.p!==u.p&&(o.lane===target.lane&&Math.abs(o.x-vehicle.x)<18||o.lane===u.lane&&Math.abs(o.x-u.x)<16)&&o.m.some(m=>m.hp>0));if(Math.abs(u.x-vehicle.x)<=9&&!threat&&workers){const repairRate=vehicle.max/30;vehicle.hp=Math.min(vehicle.max,vehicle.hp+repairRate*dt);u.repairHudT=(u.repairHudT||0)-dt;if(u.repairHudT<=0){u.repairHudT=.65;if(G.sel===u.id)panel()}if(vehicle.hp>=vehicle.max-0.01){vehicle.hp=vehicle.max;u.repairTarget=null;u.order="hold";toast(uiText("VEHICLE REPAIRS COMPLETE","裝甲載具維修完成"),1400);if(G.sel===u.id)panel()}}return}const job=u.dig||u.lay;if(!job)return;const busy=u.m.filter(m=>!m.res&&(m.pin||0)<60&&!m.moving).length/(u.m.length||1);job.t+=dt*busy*(1+(u.m[0]?.unitWork||0))*(u.k==="eng"&&G.P[u.p].key==="tw"?1.45:1);

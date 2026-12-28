@@ -27,7 +27,7 @@
     }catch(e){ctx=null;return false}
   }
   function loadWeaponSamples(){
-    if(weaponSamplesStarted||!ctx)return;weaponSamplesStarted=true;
+    if(weaponSamplesStarted||!ctx||location.protocol==="file:")return;weaponSamplesStarted=true;
     for(const [kind,url] of Object.entries(weaponSampleFiles)){
       fetch(url).then(response=>{if(!response.ok)throw new Error("optional sample not installed");return response.arrayBuffer()})
         .then(data=>ctx.decodeAudioData(data)).then(buffer=>{sampleBuffers[kind]=buffer}).catch(()=>{});
@@ -101,9 +101,11 @@
     const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.08;lg.gain.value=.006;lfo.connect(lg);lg.connect(g.gain);lfo.start();
   }
   function startSampledAmbience(){
-    if(sampleBedsStarted||!ctx)return;sampleBedsStarted=true;
+    // Browsers block media-element audio routed through Web Audio on file: URLs.
+    // The generated wind and distant sounds remain available in local-file mode.
+    if(sampleBedsStarted||!ctx||location.protocol==="file:")return;sampleBedsStarted=true;
     for(const item of sampleBeds){
-      const audio=new Audio();audio.src=item.url;audio.loop=true;audio.preload="auto";audio.crossOrigin="anonymous";
+      const audio=new Audio();audio.crossOrigin="anonymous";audio.loop=true;audio.preload="auto";audio.src=item.url;
       const gain=ctx.createGain();gain.gain.value=item.gain;gain.connect(buses.ambience);
       let connected=false;
       audio.addEventListener("canplay",()=>{

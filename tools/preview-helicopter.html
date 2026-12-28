@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron Line · Helicopter artwork preview</title>
+<style>
+body{margin:0;background:#19201b;color:#e9e4cf;font:15px system-ui}main{max-width:1050px;margin:auto;padding:24px}h1{font-size:26px}p{color:#bcbfaa}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}figure{margin:0;background:#29332a;border:1px solid #59634c;padding:12px}canvas{display:block;width:100%;height:auto;background:#737b59}figcaption{margin-top:8px;font-size:12px;color:#d2c693}button{padding:8px 16px;background:#4c583d;color:#fff;border:1px solid #879268}
+</style>
+<main><h1>Transport helicopter · artwork preview</h1><p>Side-view sprite, rotor phases and wreck appearance at several scales.</p><button id="toggle">Pause animation</button><div class="grid">
+<figure><canvas id="large" width="528" height="224"></canvas><figcaption>Full resolution · animated</figcaption></figure>
+<figure><canvas id="small" width="264" height="112"></canvas><figcaption>Gameplay scale · animated</figcaption></figure>
+<figure><canvas id="wreck" width="528" height="224"></canvas><figcaption>Grounded wreck</figcaption></figure>
+</div></main>
+<script src="../src/render-primitives.js"></script>
+<script>
+const frames=window.IRON_LINE_RENDER_PRIMITIVES.helicopterSprite;
+const panels=['large','small','wreck'].map(id=>document.getElementById(id));
+let playing=true,last=-1;
+document.getElementById('toggle').onclick=e=>{playing=!playing;e.target.textContent=playing?'Pause animation':'Play animation'};
+function draw(t){
+ const frame=Math.floor(t/100)%8;
+ if(playing&&frame!==last||last<0){last=frame;
+  for(const c of panels){const g=c.getContext('2d'),w=c.width,h=c.height;
+   const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#879073');bg.addColorStop(1,'#606749');g.fillStyle=bg;g.fillRect(0,0,w,h);
+   g.strokeStyle='#434e391f';for(let x=0;x<w;x+=18){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}
+   const img=frames(frame,c.id==='wreck',2);g.imageSmoothingEnabled=true;g.drawImage(img,0,0,w,h);
+  }
+ }
+ requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw)
+</script></html>

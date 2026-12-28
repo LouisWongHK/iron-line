@@ -8,11 +8,22 @@ let zoom=1,BGS=1;cam.y=0;
 let dockSeen=0;const dockElement=document.querySelector(".dock");
 if(typeof ResizeObserver!=="undefined"&&dockElement){new ResizeObserver(entries=>{const h=entries[0]?.contentRect?.height||dockElement.offsetHeight;if(h&&h!==dockSeen){dockSeen=h;document.documentElement.style.setProperty("--dockH",h+"px");if(G)layout()}}).observe(dockElement)}
 function layout(){DPR=window.IRON_LINE_PERF?.getDpr?.()||Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
- const short=H<520,hud=short?54:(G&&G.mode==="pvp"?160:76),dockEl=document.querySelector(".dock"),dock=dockEl?.offsetHeight||(short?84:168);document.documentElement.style.setProperty("--dockH",dock+"px");SKY=G&&G.camp?(short?46:112):(short?26:58);TOP=hud+SKY;
- const fit=(H-TOP-dock)/DEPTH;S=Math.min(fit,W/(W>H?84:46))*zoom;const extra=H-TOP-dock-DEPTH*S;if(extra>0){const d=Math.min(90,extra*.5);SKY+=d;TOP+=d}U=S*.82;cam.dock=dock;clampY();if(G){paint();cam.x=clampCam(cam.x)}}
+ const short=H<520,topEl=document.querySelector("#hud .top"),barEl=$("cbar"),
+ hud=G&&topEl?.offsetHeight?topEl.getBoundingClientRect().bottom+4:(short?54:76),
+ dockEl=document.querySelector(".dock"),dock=dockEl?.offsetHeight||(short?84:168),
+ command=G&&barEl?.offsetHeight?barEl.offsetHeight+8:0;document.documentElement.style.setProperty("--dockH",dock+"px");SKY=G&&G.camp?(short?18:35):(short?12:24);TOP=hud+SKY;
+ const fit=Math.max(1,H-TOP-dock-command)/DEPTH;S=Math.min(fit,W/(W>H?84:46))*zoom;const extra=H-TOP-dock-command-DEPTH*S;if(extra>0){const d=Math.min(90,extra*.5);SKY+=d;TOP+=d}U=S*.82;cam.dock=dock+command;document.documentElement.style.setProperty("--hudTop",hud+"px");clampY();if(G){paint();cam.x=clampCam(cam.x)}}
 const viewH=()=>(H-TOP-cam.dock)/S;
 function clampY(){cam.y=clamp(cam.y,0,Math.max(0,DEPTH-viewH()))}
 function setZoom(z){const old=zoom;zoom=clamp(z,.6,2.2);if(zoom===old)return;layout()}
+if(typeof ResizeObserver!=="undefined"){
+ let lastHudSize="";
+ const observer=new ResizeObserver(()=>{
+  const top=document.querySelector("#hud .top"),bar=$("cbar"),size=(top?.offsetHeight||0)+":"+(bar?.offsetHeight||0);
+  if(size!==lastHudSize){lastHudSize=size;if(G)layout()}
+ });
+ const top=document.querySelector("#hud .top"),bar=$("cbar");if(top)observer.observe(top);if(bar)observer.observe(bar);
+}
 addEventListener("resize",layout);
 const spanW=()=>W/S;
 const clampCam=x=>spanW()>=LEN+40?LEN/2:clamp(x,spanW()/2-20,LEN+20-spanW()/2);

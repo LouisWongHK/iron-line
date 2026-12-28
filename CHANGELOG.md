@@ -1,8 +1,33 @@
+<<<<<<< Updated upstream
 ## v0.23.0 — Cute Tactical Pixel Art Asset Pipeline
 - Added an asynchronous PNG sprite-sheet loader for faction/role infantry, vehicles and aircraft, with nearest-neighbour rendering and legacy-renderer fallback.
 - Added the 8-faction chibi military art standard, animation row contracts, role silhouette guidance and vehicle/aircraft sheet specifications.
 - Added renderer hooks so completed art sheets take priority automatically without removing the existing procedural fallback.
 - Generated faction artwork is not included in this milestone; the image-generation quota was unavailable during this update. The art pipeline is ready for the approved master sprite and subsequent faction variants.
+=======
+## v0.25.0 — Tutorial Display and Local Audio Fixes
+
+- Fixed the battlefield canvas covering the HUD when the tutorial selected a squad.
+- Skipped sampled audio requests on local-file launches and retained generated audio.
+- Added an early-start message and reset tutorial progress when deployment is reset.
+- Improved tutorial panel placement and added regression checks.
+- Kept the cover and reconnaissance lessons available when their resources were used earlier.
+
+## v0.24.0 — Display and Loadout Fixes
+
+- Bundled the campaign catalogue for local-file use and added a fallback for failed data requests.
+- Fixed the custom battle launch layout and removed the overlapping battlefield arrow.
+- Added visible Go, Hold and Retreat controls to the squad panel.
+- Removed unit upgrade purchases, infantry protection kits, per-unit caps and the ten-card loadout limit.
+- Added regression checks for local catalogue loading and expanded loadouts.
+
+## v0.23.0 — Campaign Atlas and Interface Review
+
+- Removed formation specialization, national doctrine and infantry weapon-package selection from the runtime.
+- Added the campaign atlas, independent campaign progress and a keyboard-accessible command list.
+- Unified generic mission objectives with briefing and results, and fixed catalogue loading, radio data and save feedback.
+- Refined terrain rendering, reduced animated grain and updated the automated smoke tests.
+>>>>>>> Stashed changes
 
 ## v0.19.4 — National Arsenal Authenticity & Overall Review
 - Replaced generic weapon placeholders in the live faction rosters with identifiable service weapons and systems: AK-74M, AK-12, T91, QBZ-191, Tavor X95, AKM, G3A3, M4A1, Mk 18 CQBR, UAR-15, RPK-74, PKM/PKP, Negev, M249, M240B, QJB-201, QJY-201, QBU-191/QBU-202, SVD, SR-25, M110, Stugna-P, Kornet, Javelin, SPIKE, Kestrel, MATADOR, GP-25, M203/M320 and nation-appropriate grenade launchers.

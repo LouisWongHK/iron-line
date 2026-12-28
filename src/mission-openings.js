@@ -38,7 +38,7 @@
  const originalStart=campStart;
  campStart=function(i){
   originalStart(i);
-  if(G?.campaignKey!=="ukraine"||!SCENES[i])return;
+  if(G?.campaignId!=="kyiv-2022"||!SCENES[i])return;
   const active=G;active.pause=true;opening(SCENES[i],()=>{if(G===active){active.pause=false;const b=$("pause");if(b)b.textContent="Pause"}});
  };
  const originalRadio=renderBriefingDialogue;

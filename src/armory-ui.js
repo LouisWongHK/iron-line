@@ -1,7 +1,6 @@
 /* Deck-builder Armory: nation tabs, category tabs, deck bar, unit grid, hangar preview, stat panel and upgrades.
    Loaded after game.js; replaces renderArmory() and reuses its save data. */
 (()=>{"use strict";
-const DECK_MAX=10;
 const CATS=[
  ["all","ALL","全部",null],
  ["inf","INF","步兵",["rifle","assault","sf","mg","eng"]],
@@ -25,8 +24,7 @@ const allKeys=f=>KEYS.filter(k=>hasUnit(SIDES[f],k)).concat(SIDES[f].fire.map((_
 const nameOf=(f,k)=>isFire(k)?SIDES[f].fire[+k.slice(4)]:unitDisplayName(SIDES[f],k);
 const isOwned=k=>isFire(k)||save.own.includes(k);
 const deckOf=f=>loadoutFor(f).filter(k=>allKeys(f).includes(k)&&isOwned(k));
-const assignmentOf=f=>{const list=ASSIGNMENTS[f]||[];return list.find(a=>a[0]===save.assignments[f])||list[0]};
-const supplyOf=(f,k)=>{if(isFire(k))return FIRE_SUPPORT_PROFILES[SIDES[f].fireProfiles[+k.slice(4)]]?.cost;const a=assignmentOf(f);return unitSupplyCost({key:f,D:SIDES[f],supplyScale:SIDES[f].supplyScale,assignment:a?a[3]:{}},k)};
+const supplyOf=(f,k)=>isFire(k)?fireSupportCost({key:f,D:SIDES[f],supplyScale:SIDES[f].supplyScale},+k.slice(4)):unitSupplyCost({key:f,D:SIDES[f],supplyScale:SIDES[f].supplyScale},k);
 const development=k=>window.IRON_LINE_UNIT_DEVELOPMENT?.[k];
 const recordOf=k=>development(k)?unitRecord(campSave(),k):null;
 
@@ -97,29 +95,12 @@ function statPanel(f,k){
 }
 
 /* ---------- upgrades ---------- */
-function upgradeBar(f,k){
- const box=el("section","arUpgrades"),d=isFire(k)?null:development(k);
- if(!d){box.append(el("p","arNone",t("No upgrades for this unit yet.","此部隊暫未有升級項目。")));return box}
- const C=campSave(),r=unitRecord(C,k),head=el("header");
- head.append(el("b","",t("UPGRADES","升級")),el("span","arVet","▲".repeat(r.level)+"△".repeat(Math.max(0,5-r.level))+"  LVL "+r.level),el("span","arRp",C.requisition+" RP"));
- const row=el("div","arUpgradeRow");
- for(const [id,name,desc,level,cost] of d.upgrades){
-  const owned=r.upgrades.includes(id),locked=r.level<level;
-  const b=btn("arUpgrade"+(owned?" owned":locked?" locked":""),undefined,()=>{if(owned||locked||C.requisition<cost)return;C.requisition-=cost;r.upgrades.push(id);persist();render()});
-  b.disabled=owned||locked||C.requisition<cost;
-  b.append(el("b","",name),el("small","",desc),el("em","",owned?t("INSTALLED","已裝備"):locked?t("NEEDS LVL ","需要等級 ")+level:cost+" RP"));
-  row.append(b);
- }
- box.append(head,row,el("p","arNone",t("Upgrades use campaign RP and apply in campaign battles.","升級使用戰役 RP，只在戰役中生效。")));
- return box;
-}
-
 /* ---------- actions ---------- */
 function toggleDeck(f,k){
  if(!isOwned(k))return;const deck=deckOf(f);
  if(deck.includes(k))setLoadoutFor(f,deck.filter(x=>x!==k));
- else if(deck.length<DECK_MAX)setLoadoutFor(f,deck.concat(k));
- else toast("LOADOUT LIMIT · 10 SLOTS",1400);
+ else if(deck.length<CARD_LIMIT)setLoadoutFor(f,deck.concat(k));
+ else {toast(t("LOADOUT FULL · REMOVE A CARD FIRST","配置已滿 · 請先移除卡片"),1500);return}
  render();
 }
 function buy(f,k){const price=unitUnlockPrice(f,k);if(save.own.includes(k)||save.coins<price)return;save.coins-=price;save.own.push(k);persist();render()}
@@ -144,9 +125,9 @@ function render(){
  }
 
  const bar=el("section","arDeck"),top=el("header");
- top.append(el("b","",SIDES[f].name.toUpperCase()+" "+t("DECK","部隊配置")),el("span","arCoins",save.coins+" COINS"),el("span","",t("SLOTS ","欄位 ")+deck.length+"/"+DECK_MAX));
+ top.append(el("b","",SIDES[f].name.toUpperCase()+" "+t("DECK","部隊配置")),el("span","arCoins",save.coins+" COINS"),el("span","",t("SELECTED ","已選擇 ")+deck.length+" / "+CARD_LIMIT));
  const slots=el("div","arSlots");
- for(let i=0;i<DECK_MAX;i++){
+ for(let i=0;i<deck.length;i++){
   const id=deck[i];
   if(!id){slots.append(el("div","arSlot empty",String(i+1)));continue}
   const wrap=el("div","arSlot"+(id===k?" sel":""));
@@ -167,24 +148,14 @@ function render(){
  const stage=el("div","arStage"),actions=el("div","arActions");
  stage.append(preview(f,k));
  if(!isOwned(k)){const price=unitUnlockPrice(f,k),b=btn("arMain",t("UNLOCK · ","解鎖 · ")+price+" COINS",()=>buy(f,k));b.disabled=save.coins<price;actions.append(b)}
- else actions.append(btn("arMain"+(deck.includes(k)?" remove":""),deck.includes(k)?t("REMOVE FROM DECK","從配置移除"):t("ADD TO DECK","加入配置"),()=>toggleDeck(f,k)));
+ else {const full=deck.length>=CARD_LIMIT&&!deck.includes(k),action=btn("arMain"+(deck.includes(k)?" remove":""),deck.includes(k)?t("REMOVE FROM DECK","從配置移除"):full?t("DECK FULL","配置已滿"):t("ADD TO DECK","加入配置"),()=>toggleDeck(f,k));action.disabled=full;actions.append(action)}
  const pinned=state.pin&&state.pin.f===f&&state.pin.k===k;
  actions.append(btn("arPin"+(pinned?" on":""),pinned?t("UNPIN","取消比較"):t("PIN TO COMPARE","釘選比較"),()=>{state.pin=pinned?null:{f,k};render()}));
- stage.append(actions,upgradeBar(f,k));
+ stage.append(actions);
 
  const main=el("div","arMainRow");main.append(grid,stage,statPanel(f,k));
 
- const formations=el("section","arFormations");formations.append(el("h2","",t("FORMATION SPECIALISATION","編制專長")));
- const list=el("div","assignmentGrid"),active=assignmentOf(f);
- for(const a of ASSIGNMENTS[f]||[]){const b=btn("assignmentChoice"+(active&&active[0]===a[0]?" on":""),undefined,()=>{save.assignments[f]=a[0];persist();render()});b.append(el("b","",a[1]),el("small","",a[2]));list.append(b)}
- formations.append(list);
- const doc=window.IRON_LINE_DATA?.nationalDoctrine?.factions?.[f];
- if(doc){const det=el("details","arDoctrine");det.append(el("summary","",(doc.name||SIDES[f].name)+" · "+t("NATIONAL DOCTRINE","國家準則")));
-  for(const line of [doc.playstyle,doc.featureUnit&&"Feature unit: "+doc.featureUnit,doc.support&&"Support: "+doc.support,doc.structure&&"Structure: "+doc.structure.name+" · "+doc.structure.effect])if(line)det.append(el("p","",line));
-  formations.append(det)}
- formations.append(el("p","setupHint",t("Unit stats and formation bonuses are gameplay abstractions, not real-world performance claims.","兵種數值及編制加成屬遊戲平衡設定，並非真實性能。")));
-
- root.append(nations,cats,bar,main,formations);
+ root.append(nations,cats,bar,main);
  screen.scrollTop=scroll;grid.scrollTop=gridScroll;
 }
 renderArmory=render;

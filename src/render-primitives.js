@@ -172,36 +172,88 @@ disc(g,hx,hy+2,8.2,"#c49470");g.fillStyle="#2a2118";g.fillRect(hx+4,hy,3,2);
  const gr=g.createLinearGradient(0,-90,0,4);gr.addColorStop(0,"#fff4cc30");gr.addColorStop(.6,"#0000");gr.addColorStop(1,"#1a120866");g.fillStyle=gr;g.fillRect(-60,-112,150,124);
  g.globalCompositeOperation="source-over";paintShoulderFlag(g,fac,lean,shY);
  return spriteCache[key]=pixelArt(c,.30)}
-/* Russian Mi-8 transport helicopter. Original canvas sprite; not an armoured vehicle. */
+/* Original side-profile transport helicopter artwork.
+   The rotor disc is projected edge-on into the side-view scene. */
 function helicopterSprite(frame=0,crashed=false,ppm=1){
- const key="mi8:"+frame+":"+(crashed?1:0)+":"+ppm;if(spriteCache[key])return spriteCache[key];
- const c=mk(180*ppm,100*ppm),g=c.getContext("2d");g.scale(ppm,ppm);g.translate(90,53);
- g.save();g.rotate(crashed?-.22:0);
- const dark="#20251d",olive="#596347",light="#7b8662",glass="#9eb4ad",black="#141812";
- // long tail boom and tail rotor assembly
- poly(g,[-40,-4,-83,-13,-88,-9,-48,4],olive);
- poly(g,[-86,-14,-96,-24,-92,-7,-99,5,-92,4,-86,-4],dark);
- // main fuselage: rounded Mi-8 cabin with a broad passenger compartment
- g.fillStyle=olive;g.strokeStyle=black;g.lineWidth=2.2;g.beginPath();g.moveTo(-54,2);g.quadraticCurveTo(-60,-13,-45,-23);g.quadraticCurveTo(-29,-34,10,-31);g.quadraticCurveTo(42,-29,51,-12);g.quadraticCurveTo(58,2,42,13);g.lineTo(-35,15);g.quadraticCurveTo(-50,13,-54,2);g.fill();g.stroke();
- // cockpit glazing and cabin windows
- poly(g,[30,-22,46,-14,44,-3,30,-4],glass);poly(g,[14,-27,27,-24,27,-5,13,-5],"#809a94");poly(g,[-4,-27,9,-27,9,-5,-4,-5],"#8ba39a");
- for(const x of[-28,-12,4]){g.fillStyle="#839a8e";g.fillRect(x,-23,9,13);g.strokeStyle=dark;g.strokeRect(x,-23,9,13)}
- // sliding cabin door and landing gear
- g.strokeStyle="#343d2d";g.lineWidth=2;g.strokeRect(-34,-9,20,22);g.beginPath();g.moveTo(-34,2);g.lineTo(-14,2);g.stroke();
- g.lineWidth=3;g.beginPath();g.moveTo(-34,13);g.lineTo(-39,23);g.moveTo(30,12);g.lineTo(35,22);g.moveTo(-43,23);g.lineTo(-29,23);g.moveTo(28,22);g.lineTo(42,22);g.stroke();
- // rotor mast and spinning main rotor
- g.strokeStyle=dark;g.lineWidth=4;g.beginPath();g.moveTo(-2,-30);g.lineTo(-2,-40);g.stroke();g.fillStyle="#30382a";g.fillRect(-8,-42,13,4);
- g.save();g.translate(-2,-42);g.rotate(crashed?-.8:frame*.55);g.strokeStyle="#171c17";g.lineWidth=3;g.beginPath();g.moveTo(-82,0);g.lineTo(82,0);g.moveTo(0,-8);g.lineTo(0,8);g.stroke();g.restore();
- // tail rotor
- g.save();g.translate(-94,-5);g.rotate(frame*.9);g.strokeStyle="#171c17";g.lineWidth=2.5;g.beginPath();g.moveTo(-10,0);g.lineTo(10,0);g.moveTo(0,-10);g.lineTo(0,10);g.stroke();g.restore();
- if(crashed){
-  // collapsed rotor mast, scorched cabin and small persistent fire
-  g.strokeStyle="#151711";g.lineWidth=5;g.beginPath();g.moveTo(-5,-37);g.lineTo(20,-18);g.stroke();
-  g.fillStyle="#15110d99";g.beginPath();g.ellipse(0,-5,36,17,-.12,0,Math.PI*2);g.fill();
-  g.fillStyle="#e65d20";g.beginPath();g.moveTo(-8,-13);g.quadraticCurveTo(-20,-30,-10,-39);g.quadraticCurveTo(-3,-30,1,-37);g.quadraticCurveTo(13,-20,4,-11);g.fill();
-  g.fillStyle="#ffbd4a";g.beginPath();g.moveTo(-4,-12);g.quadraticCurveTo(-8,-24,0,-30);g.quadraticCurveTo(8,-21,2,-12);g.fill();
+ const phase=((Math.floor(frame)%8)+8)%8, key="transport-v2:"+phase+":"+Number(crashed)+":"+ppm;
+ if(spriteCache[key])return spriteCache[key];
+ const c=mk(264*ppm,112*ppm),g=c.getContext("2d");
+ g.scale(ppm,ppm);g.translate(132,64);g.lineJoin="round";g.lineCap="round";
+ const outline="#252c24", seam="#343d30", highlight="#a4a684";
+ const shape=(draw,fill,stroke=outline,width=1.25)=>{g.beginPath();draw(g);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}};
+ const line=(points,color=seam,width=1)=>{g.beginPath();g.moveTo(points[0],points[1]);for(let i=2;i<points.length;i+=2)g.lineTo(points[i],points[i+1]);g.strokeStyle=color;g.lineWidth=width;g.stroke()};
+ const oval=(x,y,rx,ry,fill,stroke=null,w=1)=>shape(q=>q.ellipse(x,y,rx,ry,0,0,Math.PI*2),fill,stroke,w);
+ const grad=(x,y,xx,yy,stops)=>{const v=g.createLinearGradient(x,y,xx,yy);for(const [n,col] of stops)v.addColorStop(n,col);return v};
+ const skin=grad(0,-30,0,28,[[0,"#929779"],[.2,"#747e5e"],[.55,"#616b50"],[.83,"#49533d"],[1,"#343d30"]]);
+ const tail=grad(0,-36,0,12,[[0,"#889072"],[.5,"#647052"],[1,"#3c4734"]]);
+ const glass=grad(0,-19,8,9,[[0,"#aac0bd"],[.24,"#708f90"],[.7,"#445b60"],[1,"#293b40"]]);
+ g.save();if(crashed){g.translate(0,5);g.rotate(-.13)}
+ // Tapered tail boom and swept vertical fin.
+ shape(q=>{q.moveTo(-45,-12);q.lineTo(-105,-24);q.lineTo(-111,-34);q.lineTo(-117,-34);q.lineTo(-116,-18);q.quadraticCurveTo(-115,-14,-106,-12);q.lineTo(-53,6);q.closePath()},tail);
+ shape(q=>{q.moveTo(-111,-19);q.lineTo(-119,-43);q.lineTo(-113,-44);q.lineTo(-101,-22);q.closePath()},skin);
+ line([-108,-23,-57,-11],"#a1a384",1.2);line([-94,-18,-93,-8],seam,.8);line([-77,-14,-76,-3],seam,.8);
+ shape(q=>{q.moveTo(-99,-15);q.lineTo(-86,-18);q.lineTo(-80,-15);q.lineTo(-94,-12);q.closePath()},"#697458");
+ // Fixed undercarriage, with the far wheels behind the hull.
+ line([58,12,61,30],"#384034",2.5);oval(62,31,3.5,4.3,"#242821","#151a16",1);oval(62,31,1.3,1.8,"#8a8976");
+ // Broad cabin with a rounded, glazed nose.
+ const hull=q=>{q.moveTo(-59,-9);q.bezierCurveTo(-54,-22,-40,-27,-21,-28);q.lineTo(31,-28);q.bezierCurveTo(49,-27,61,-23,70,-15);q.bezierCurveTo(80,-8,85,0,84,8);q.bezierCurveTo(82,19,70,23,53,24);q.lineTo(-34,24);q.bezierCurveTo(-49,23,-59,17,-62,5);q.quadraticCurveTo(-63,-3,-59,-9);q.closePath()};
+ shape(hull,skin);
+ // Muted, irregular camouflage follows the curved cabin surface.
+ g.save();g.beginPath();hull(g);g.clip();g.globalAlpha=.62;
+ shape(q=>{q.moveTo(-60,-22);q.bezierCurveTo(-46,-30,-39,-24,-34,-18);q.bezierCurveTo(-30,-11,-34,-4,-26,2);q.lineTo(-18,15);q.lineTo(-31,21);q.bezierCurveTo(-36,10,-48,7,-50,-1);q.closePath()},"#929779",null);
+ shape(q=>{q.moveTo(-6,-32);q.bezierCurveTo(5,-28,9,-21,15,-16);q.bezierCurveTo(19,-10,14,-5,22,0);q.lineTo(36,13);q.lineTo(22,22);q.bezierCurveTo(13,18,11,10,3,5);q.bezierCurveTo(-4,-2,1,-9,-8,-15);q.closePath()},"#858a69",null);
+ g.restore();
+ shape(q=>{q.moveTo(-58,7);q.bezierCurveTo(-37,14,26,16,76,10);q.quadraticCurveTo(69,20,49,22);q.lineTo(-33,22);q.quadraticCurveTo(-51,20,-58,7)},"#3e4938",null);
+ shape(q=>{q.moveTo(-51,-15);q.quadraticCurveTo(-36,-25,-18,-25);q.lineTo(31,-25);q.quadraticCurveTo(45,-24,55,-19)},null,"#a3a588",1.5);
+ // Raised engine fairing and rotor hub.
+ shape(q=>{q.moveTo(-29,-27);q.quadraticCurveTo(-25,-38,-15,-41);q.lineTo(23,-42);q.quadraticCurveTo(34,-40,38,-29);q.lineTo(21,-25);q.lineTo(-23,-25);q.closePath()},skin);
+ line([-17,-38,18,-39],"#a0a285",1.1);
+ oval(-17,-33,5.4,5.2,"#374437","#a0a086",1.1);
+ oval(-17,-33,3.3,3.2,"#202d28");
+ oval(29,-34,3.8,5,"#303b30","#777f64",1);
+ oval(35,-34,2.8,4,"#29372e","#777f64",.8);
+ line([-1,-41,-1,-53],"#343b30",3.3);oval(-1,-53,6,2.3,"#40483a",outline,.8);
+ // Cabin glazing and door frames follow the side of the cabin.
+ for(const x of [-43,-30,-17,-4,9]){
+  oval(x,-9,4.4,4.9,"#394638","#a0a185",.85);
+  oval(x,-9,3.2,3.7,glass);
+  line([x-1.8,-11,x+.8,-11.7],"#b5c4b3",.65);
  }
- g.restore();return spriteCache[key]=pixelArt(c,.34);
+ shape(q=>{q.roundRect(-35,-19,12,36,2)},null,"#3a4435",.95);
+ line([-29,1,-24,1],"#b3ae8f",1.2);
+ shape(q=>{q.moveTo(29,-20);q.quadraticCurveTo(36,-23,43,-20);q.lineTo(49,-6);q.lineTo(30,-5);q.closePath()},glass,outline,1.4);
+ shape(q=>{q.moveTo(45,-20);q.quadraticCurveTo(56,-18,63,-12);q.lineTo(65,-4);q.lineTo(51,-6);q.closePath()},glass,outline,1.4);
+ shape(q=>{q.moveTo(65,-11);q.quadraticCurveTo(75,-5,79,2);q.lineTo(67,2);q.closePath()},glass,outline,1.2);
+ line([33,-18,40,-18],"#b9c9ba",1);
+ line([29,-3,29,16,47,18,49,-4],seam,.9);
+ // Curved lower nose glazing and external side tank.
+ shape(q=>{q.moveTo(67,3);q.lineTo(81,2);q.quadraticCurveTo(85,11,73,16);q.lineTo(64,13);q.closePath()},glass,outline,1.15);
+ line([73,4,74,15],outline,.9);
+ const tank=grad(0,6,0,23,[[0,"#919678"],[.3,"#758061"],[.7,"#556248"],[1,"#3d4935"]]);
+ shape(q=>{q.moveTo(-48,11);q.quadraticCurveTo(-45,6,-36,6);q.lineTo(14,8);q.quadraticCurveTo(25,9,27,15);q.quadraticCurveTo(24,21,14,22);q.lineTo(-36,22);q.quadraticCurveTo(-46,20,-48,15);q.closePath()},tank,outline,1.1);
+ line([-38,9,10,11],"#a4a686",1);line([-31,8,-31,21],seam,.7);line([13,9,13,21],seam,.7);
+ line([-54,4,25,6,75,4],"#778066",.75);
+ for(let x=-50;x<70;x+=5)oval(x,9,0.65,.65,"#a0a188");
+ // Near landing wheel and small navigation light.
+ line([-33,19,-36,31],"#333b30",2.8);oval(-36,32,4.3,4.8,"#282d25","#171b17",1);oval(-36,32,1.7,2,"#999680");
+ oval(72,8,1.7,1.4,"#d0b878",outline,.6);
+ // Tail rotor turns in the image plane. The main rotor is foreshortened.
+ g.save();g.translate(-112,-24);g.rotate(crashed?0:phase*Math.PI/4);
+ for(let n=0;n<3;n++){g.rotate(Math.PI*2/3);shape(q=>{q.moveTo(-1,-1);q.lineTo(1,-2);q.lineTo(2,-12);q.lineTo(-1,-12);q.closePath()},"#333b32",null)}
+ oval(0,0,2,2,"#a1a18a",outline,.7);g.restore();
+ if(!crashed){
+  oval(-1,-54,119,3.2,"#29332b22");
+  for(let n=0;n<5;n++){
+   const a=phase*Math.PI/4+n*Math.PI*2/5,dx=Math.cos(a)*116,dy=Math.sin(a)*4;
+   shape(q=>{q.moveTo(-4,-54);q.quadraticCurveTo(dx*.55-1,-56+dy*.5,dx-1,-54+dy);q.lineTo(dx+1,-53+dy);q.quadraticCurveTo(dx*.55+2,-53+dy*.5,2,-53);q.closePath()},"#303a30ad",null);
+  }
+ }else{
+  line([-1,-53,25,-28],outline,3);line([-62,-32,39,-28],outline,2.6);
+  oval(5,2,24,10,"#292c24aa");
+  shape(q=>{q.moveTo(-3,5);q.quadraticCurveTo(-11,-4,-5,-16);q.quadraticCurveTo(1,-9,2,-20);q.quadraticCurveTo(13,-5,8,5);q.closePath()},"#c25a26",null);
+  oval(2,0,3,6,"#f5a843");
+ }
+ g.restore();return spriteCache[key]=c;
 }
 /* vehicles, drawn in metres at true proportions. origin: ground centre, facing right */
 const VEH={btr4:{col:"#5f6b45",hull:7.0,muzzle:[3.6,2.62],top:3.1},t64:{col:"#59643f",hull:6.86,muzzle:[6.15,1.85],top:2.95},bohdana:{col:"#66704a",hull:7.6,muzzle:[5.6,3.2],top:3.4},btr82:{col:"#57603f",hull:7.0,muzzle:[3.6,2.62],top:3.1},t72:{col:"#56603c",hull:6.86,muzzle:[6.15,1.85],top:2.95},msta:{col:"#58613f",hull:6.8,muzzle:[5.6,3.0],top:3.3},cm32:{col:"#576b42",hull:7.0,muzzle:[3.6,2.62],top:3.1},cm11:{col:"#566040",hull:7.9,muzzle:[5.85,2.05],top:2.95},m109tw:{col:"#596442",hull:6.8,muzzle:[5.6,3.0],top:3.3},zbl08:{col:"#5d7064",hull:7.0,muzzle:[3.6,2.62],top:3.1},t99:{col:"#5b6e62",hull:6.86,muzzle:[6.15,1.85],top:2.95},plz05:{col:"#5d7064",hull:6.8,muzzle:[5.6,3.0],top:3.3},eitan:{col:"#6d7651",hull:7.0,muzzle:[3.6,2.62],top:3.1},merk3:{col:"#66704a",hull:7.85,muzzle:[6,2.1],top:3.1},m109il:{col:"#77755a",hull:6.8,muzzle:[5.6,3.0],top:3.3},btr60:{col:"#6b6b48",hull:7.0,muzzle:[3.6,2.62],top:3.1},chief:{col:"#7a6f4c",hull:7.9,muzzle:[5.85,2.05],top:2.95},raad:{col:"#6d7350",hull:6.8,muzzle:[5.6,3.0],top:3.3},stryker:{col:"#6b7250",hull:7.0,muzzle:[3.6,2.62],top:3.1},paladin:{col:"#66704a",hull:6.8,muzzle:[5.6,3.0],top:3.3},technical:{col:"#b9b09a",hull:5.0,muzzle:[2.2,2.3],top:2.6},leo:{col:"#66704a",hull:7.7,muzzle:[7.1,2.15],top:3.0},t90:{col:"#56603c",hull:6.86,muzzle:[6.15,1.85],top:2.95},

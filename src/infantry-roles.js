@@ -1,5 +1,5 @@
-/* IRON LINE v0.13.0 — individual infantry combat doctrine.
-   Weapon performance belongs to each soldier's weapon profile; class doctrine
+/* IRON LINE v0.13.0 — individual infantry roles.
+   Weapon performance belongs to each soldier's weapon profile; class roles
    changes survivability, movement, nerve, medical skill and visual kit.
 */
 (() => {
@@ -239,5 +239,5 @@
   };
 
   // Give the combat medic a visible armband and special-operations troops a distinct kit.
-  window.IRON_LINE_INFANTRY_DOCTRINE = Object.freeze({version:"0.13.0",profiles,weaponDrivenDamage:true});
+  window.IRON_LINE_INFANTRY_ROLES = Object.freeze({version:"0.13.0",profiles,weaponDrivenDamage:true});
 })();

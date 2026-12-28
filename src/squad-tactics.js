@@ -79,11 +79,11 @@
 
   const card = document.createElement("section");
   card.id = "squadTactics";
-  card.setAttribute("aria-live","polite");
+  card.setAttribute("aria-label","Squad status");card.hidden=true;
   document.body.appendChild(card);
 
   let lastSignature = "";
-  let collapsed = false;
+  let collapsed = true;
   function makeButton(parent,label,active,action) {
     const b = document.createElement("button");
     b.type = "button";
@@ -115,10 +115,13 @@
         team:m.fireteam||"alpha", traits:m.traits||{}
       };
     });
-    const signature = JSON.stringify([u.id,u.stance,u.fire,roster,u.teamAI?.mode,u.boundingAI,u.rescueTask,members,collapsed]);
+    const summary=u.rescueTask?"rescue":u.boundingAI?u.boundingAI.coverTeam+u.boundingAI.moveTeam:"";
+    const compact=collapsed?[]:members.map(m=>[m.name,Math.round(m.hp),Math.round(m.pin),m.pose,m.loaded,m.reserve,Math.ceil(m.reload),m.weapon,m.armour,m.team]);
+    const signature=JSON.stringify([u.id,u.stance,u.fire,roster,summary,compact,collapsed]);
     if (signature === lastSignature) return;
     lastSignature = signature;
-    card.replaceChildren();
+    const scroll=card.scrollTop;const focus=card.contains(document.activeElement)?document.activeElement?.textContent:null;
+    card.classList.toggle("compact",collapsed);card.replaceChildren();
 
     const header = document.createElement("header");
     const title = document.createElement("strong");
@@ -166,6 +169,8 @@
       .forEach(([key,label])=>makeButton(fireRow,label,u.fire===key,()=>{u.fire=key}));
     controls.append(postureLabel,postureRow,fireLabel,fireRow); controls.hidden = collapsed;
     card.appendChild(controls);
+    card.scrollTop=scroll;
+    if(focus){const next=[...card.querySelectorAll("button")].find(b=>b.textContent===focus);next?.focus({preventScroll:true})}
   }
 
   // Update autonomous posture and the compact status card without rebuilding it every frame.

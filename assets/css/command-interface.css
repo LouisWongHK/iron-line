@@ -1,0 +1,160 @@
+:root {
+ --ci-bg:#101914; --ci-panel:#19251e; --ci-raised:#213027; --ci-line:#3e5043;
+ --ci-text:#f0eee0; --ci-muted:#b0b9a6; --ci-accent:#dec27c; --ci-focus:#f7dc92;
+}
+body {font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+button,select {font-family:inherit}
+button:focus-visible,select:focus-visible {outline:2px solid var(--ci-focus)!important;outline-offset:3px}
+#landing.heroScreen {
+ display:block; text-align:left; background-color:var(--ci-bg);
+ background-image:linear-gradient(90deg,#0c1510f5 0%,#101a14e8 28%,#101a1490 57%,#101a1420 100%),url("../terrain-atlas.svg");
+ background-size:cover; background-position:center; padding:0; overflow:hidden;
+}
+#landing .heroWrap {
+ position:absolute; top:50%; left:clamp(24px,8vw,150px); transform:translateY(-50%);
+ width:min(620px,calc(100% - 48px)); max-width:none!important; padding:0!important; text-align:left;
+}
+.heroKicker {display:flex;align-items:center;gap:12px;color:var(--ci-accent);font:700 11px/1.4 ui-monospace,monospace;letter-spacing:.12em}
+.heroMark {display:grid;place-items:center;width:38px;height:38px;border:1px solid #b9a46c;color:var(--ci-accent);font-size:16px;letter-spacing:-.08em;clip-path:polygon(0 0,100% 0,100% 75%,75% 100%,0 100%);background:#253026}
+#landing .heroTitle {font-size:clamp(64px,10vw,150px);line-height:.88;letter-spacing:-.035em;margin:24px 0 16px;color:var(--ci-text);white-space:nowrap;text-shadow:0 2px 24px #0006}
+#landing .heroTitle span {color:var(--ci-accent)}
+#landing .heroSub {font-family:inherit;font-size:clamp(20px,3vw,36px);font-weight:650;letter-spacing:-.035em;line-height:1.15;color:var(--ci-text);margin:0}
+#landing .heroFoot {font-size:clamp(14px,1.3vw,17px);line-height:1.55;color:var(--ci-muted);letter-spacing:0;max-width:39ch;margin:12px 0 0}
+#landing .heroGo {display:flex;justify-content:space-between;align-items:center;max-width:300px;width:100%;margin:28px 0 0;padding:14px 19px;min-height:50px;letter-spacing:.06em}
+.heroCoordinates,.buildVersion {font:600 10px/1.4 ui-monospace,monospace!important;letter-spacing:.13em!important;color:#bcc3ab!important}
+.heroCoordinates {position:absolute;right:clamp(18px,4vw,64px);bottom:28px;display:flex;align-items:center;gap:12px}
+.heroCoordinates i {width:36px;height:1px;background:#b9a46c}
+#landing .buildVersion {position:absolute;left:clamp(24px,8vw,150px);bottom:28px;margin:0}
+#languageToggle {z-index:30}
+#mainMenu {padding:clamp(18px,4vw,56px)!important;background:linear-gradient(110deg,#101a14f5,#18241df2),url("../terrain-atlas.svg") center/cover!important}
+#mainMenu .pageHead {padding:0;max-width:1120px;margin:0 auto 20px}
+#mainMenu .menuTiles {width:100%;max-width:1120px;margin:0 auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#mainMenu .menuTile {border:1px solid var(--ci-line);border-radius:8px;min-height:130px;padding:20px;background:linear-gradient(135deg,#25342b,#17221b);box-shadow:none}
+#mainMenu .menuTile b {font-size:19px;line-height:1.15;font-weight:750;letter-spacing:.01em;color:var(--ci-text)}
+#mainMenu .menuTile small {font-size:14px;color:var(--ci-muted);font-weight:500;letter-spacing:0}
+#mainMenu .primaryTile {background:linear-gradient(125deg,#374331,#1d2a20);border-color:#8b8055}
+#mainMenu .menuTile:before {width:3px;background:#74886c}
+#mainMenu .primaryTile:before {background:var(--ci-accent)}
+#mainMenu .commandStrip {display:none}
+#campaignHub.atlasHub {padding:clamp(16px,3vw,48px)!important;max-width:none;background:#111a15}
+.atlasHeader,.campaignCatalogue,.atlasFooter {width:min(1120px,100%);margin-inline:auto}
+.atlasHeader {display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:26px}
+.atlasHeader h1 {color:var(--ci-text);font-size:clamp(32px,5vw,64px);line-height:1;letter-spacing:-.035em;margin:7px 0}
+.atlasHeader h1 span {color:var(--ci-accent)}
+.atlasHeader p,.atlasBrief p {color:var(--ci-muted);line-height:1.5;margin:0;font-size:15px}
+.atlasLabel {font:700 11px/1.4 ui-monospace,monospace;letter-spacing:.13em;color:var(--ci-accent);margin:22px 0 10px}
+.atlasTheatres {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.atlasTheatre,.atlasStage,.atlasSides button,.atlasSelect {
+ border:1px solid var(--ci-line);background:var(--ci-panel);color:var(--ci-text);border-radius:7px;
+}
+.atlasTheatre {display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:14px;min-height:96px}
+.atlasTheatre small,.atlasTheatre span,.atlasStageBody small,.atlasStageBody em,.atlasPeriod {color:var(--ci-muted);font-size:12px;line-height:1.4}
+.atlasTheatre small {font:700 10px ui-monospace,monospace;letter-spacing:.1em;color:var(--ci-accent)}
+.atlasTheatre b {font-size:19px;line-height:1.2}
+.atlasTheatre.selected,.atlasSides .selected {border-color:var(--ci-accent);background:#303a29;box-shadow:inset 0 0 0 1px #bba36655}
+.atlasOperations,.atlasSides {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px}
+.atlasOperations label {font:700 11px ui-monospace,monospace;color:var(--ci-muted);letter-spacing:.1em}
+.atlasSelect,.atlasSides button {padding:10px 14px;min-height:40px;font-size:14px}
+.atlasBrief {display:grid;grid-template-columns:1.3fr .7fr;overflow:hidden;border:1px solid var(--ci-line);border-radius:10px;margin-top:22px;background:var(--ci-panel)}
+.atlasBriefCopy {padding:clamp(16px,2.5vw,28px)}
+.atlasBriefCopy .atlasLabel {margin:0 0 8px}
+.atlasBrief h2 {font-size:clamp(23px,3vw,38px);line-height:1.1;color:var(--ci-text);margin:0 0 6px;letter-spacing:-.03em}
+.atlasBrief .atlasPeriod {color:var(--ci-accent);margin-bottom:10px}
+.atlasProgress {margin-top:16px;color:var(--ci-accent);font:700 11px ui-monospace,monospace;letter-spacing:.08em}
+.atlasMap {position:relative;min-height:150px;background:linear-gradient(90deg,#1b281e55,#19251b00),url("../terrain-atlas.svg") center/cover}
+.atlasMap span {position:absolute;right:14px;bottom:12px;font:700 12px ui-monospace,monospace;color:var(--ci-accent);border:1px solid #ae9d68;padding:5px 8px;background:#172019}
+.atlasStages {display:grid;gap:8px}
+.atlasStage {display:flex;text-align:left;align-items:center;gap:15px;padding:12px 16px;min-height:76px;width:100%}
+.atlasStageNo {font:600 20px ui-monospace,monospace;color:var(--ci-accent);border-right:1px solid var(--ci-line);padding-right:14px}
+.atlasStageBody {display:flex;flex-direction:column;gap:4px;flex:1}
+.atlasStageBody b {font-size:16px;line-height:1.25}
+.atlasStageBody em {font:700 10px ui-monospace,monospace;color:var(--ci-accent);letter-spacing:.08em}
+.atlasArrow {color:var(--ci-accent);font-size:22px}
+.atlasStage:disabled {opacity:.62}
+.atlasFooter {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding:14px 0;border-top:1px solid var(--ci-line)}
+.atlasFooter .rosterSummary {color:var(--ci-muted);font:600 12px/1.4 ui-monospace,monospace}
+.atlasStage:not(:disabled):hover,.atlasTheatre:hover,.atlasSides button:hover {border-color:var(--ci-accent)}
+#armoryScreen .pageHead p,#quickScreen .lobbyHeader p {font-family:inherit}
+@media(max-width:760px) {
+ #mainMenu .menuTiles {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #mainMenu .menuTile {padding:13px;min-height:100px}
+ #mainMenu .menuTile b {font-size:15px}
+ #mainMenu .menuTile small {font-size:12px}
+ .atlasTheatres {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .atlasTheatre {min-height:74px;padding:10px}
+ .atlasTheatre b {font-size:16px}
+ .atlasBrief {grid-template-columns:1fr}
+ .atlasMap {display:none}
+ .atlasHeader {align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+ .atlasFooter {align-items:stretch;flex-direction:column}
+ .atlasStage {padding:10px;gap:9px}
+ .atlasStageNo {padding-right:8px;font-size:16px}
+ #landing.heroScreen {background-position:65% center}
+ #landing .heroWrap {left:24px;width:calc(100% - 48px)}
+ #landing .heroTitle {font-size:clamp(54px,15vw,90px)}
+ .heroCoordinates {display:none}
+ #landing .buildVersion {left:24px;bottom:16px}
+}
+@media(max-width:390px) {
+ #mainMenu .menuTiles {grid-template-columns:1fr}
+ .heroKicker {font-size:9px}
+}
+@media(prefers-reduced-motion:reduce) {
+ *,*::before,*::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+/* Battle controls occupy their own space above the deployment dock. */
+#cbar {
+ top:auto!important;bottom:calc(var(--dockH,190px) + 4px + env(safe-area-inset-bottom))!important;
+ left:6px!important;right:6px!important;justify-content:flex-start!important;
+ background:#152019ee;border:1px solid #465547;border-radius:6px;padding:4px;gap:6px!important;
+ max-height:22vh;overflow:auto;z-index:5;
+}
+#cbar button {min-height:36px!important;padding:6px 12px!important;flex:0 0 auto!important}
+#cbar .campaignWeather {margin-left:auto}
+#squadTactics.compact {
+ top:calc(var(--hudTop,110px) + 5px)!important;bottom:auto!important;
+ width:min(290px,calc(100vw - 14px));max-height:none;padding:5px 8px;
+}
+#squadTactics.compact header {padding:0;border:0;min-height:28px}
+#squadTactics:not(.compact) {
+ top:calc(var(--hudTop,110px) + 5px)!important;bottom:auto!important;
+ max-height:min(45vh,420px);width:min(420px,calc(100vw - 14px));
+}
+#squadTactics .squadMember {overflow-wrap:anywhere}
+#hud .top {background:#152019ee;border:1px solid #3e5043;border-radius:5px;padding:3px}
+#hud #info {gap:5px;align-items:center;flex-wrap:wrap}
+#hud #info>span:has(#zOut) {width:auto;display:flex;gap:3px;flex-wrap:wrap}
+#hud #info button {min-height:32px;min-width:32px}
+#battleIntel {border-color:#445345;background:#1b2820;box-shadow:none}
+#landing .buildVersion {right:auto;text-align:left}
+#landing .heroCoordinates {border:0;background:none}
+#landing .heroCoordinates i {display:block;position:static}
+@media(max-width:620px) {
+ #hud .top {left:3px;right:3px;top:3px}
+ #hud #info>span:has(#zOut) {justify-content:flex-start}
+ #hud #info {padding:3px;line-height:1.2}
+ #cbar {gap:4px!important;padding:3px}
+ #cbar button {min-height:34px!important;padding:5px 8px!important;font-size:11px}
+ #cbar .campaignWeather {font-size:9px;margin-left:0}
+ #squadTactics.compact {right:5px;width:auto}
+}
+body:has(#hud[style*="display: block"]) .languageToggle {display:none!important}
+#commandAccess {
+ position:fixed;inset:0;margin:auto;
+ width:min(430px,calc(100vw - 28px));max-height:85vh;overflow:auto;
+ color:var(--ci-text);background:var(--ci-panel);border:1px solid var(--ci-line);
+ border-radius:10px;padding:20px;font:15px/1.45 system-ui,sans-serif;
+}
+#commandAccess::backdrop {background:#07100bc9}
+#commandAccess h2,#commandAccess h3 {margin:0 0 8px;color:var(--ci-accent)}
+#commandAccess p {color:var(--ci-muted);margin:0 0 14px}
+#commandAccess label {display:grid;gap:4px;margin:10px 0}
+#commandAccess label span {font:700 11px ui-monospace,monospace;color:var(--ci-muted)}
+#commandAccess select,#commandAccess button {
+ min-height:40px;border:1px solid var(--ci-line);border-radius:5px;padding:8px 10px;
+ color:var(--ci-text);background:var(--ci-raised);
+}
+#commandAccess section {border-top:1px solid var(--ci-line);padding-top:14px;margin:14px 0}
+#commandAccess section output {display:block;color:var(--ci-muted);font:600 12px ui-monospace,monospace;margin:4px 0 10px}
+#commandAccess section button {display:block;width:100%}
+#commandAccess>button:last-child {display:block;margin-top:12px}

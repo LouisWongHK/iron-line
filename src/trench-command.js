@@ -53,7 +53,8 @@ function tick(){
 function show(c,p){cancelAnimationFrame(frame);active={c,p,game:G};buttons.forEach(b=>b.dataset.id="");menu.hidden=false;update();place();frame=requestAnimationFrame(tick)}
 function tap(hit,wx,wy,p){
  if(!G||G.over)return false;
- if(hit?.cover&&hit.p===p){show(hit.cover,hit.p);return true}
+ // Selecting a squad takes priority over the cover menu.
+ if(hit)return false;
  if(!hit){
   const c=G.covers.filter(c=>Math.abs(c.x-wx)<3.5&&Math.abs(LANES[c.lane]-wy)<7).sort((a,b)=>Math.abs(a.x-wx)-Math.abs(b.x-wx))[0];
   if(c){show(c,p);return true}

@@ -1,3 +1,11 @@
+## 0.29.0 — Destructible Concrete Barriers
+
+- Concrete anti-vehicle blocks now have a dedicated, higher durability pool and resist small grenade blasts while accumulating damage from heavier explosive impacts.
+- Added visible intact / cracked / heavily damaged states, with PixiJS cache keys tied to the damage stage so the rendered barrier updates when its integrity changes.
+- Destroyed concrete barriers leave persistent concrete rubble, clear any squad cover assignment tied to the removed object, and trigger the existing collapse / debris feedback.
+- Increased the protection provided by concrete-barrier cover and renamed the UI label from “Concrete blocks” to “Concrete barriers”.
+- Added automated regressions for cumulative damage, resistance, damage stages, rubble persistence and squad cover cleanup.
+
 ## 0.28.0 — Battlefield Realism & Rendering Pass
 
 - Added deterministic six-biome surface profiles with CC0 PBR-derived mud, gravel, forest-floor and desert-sand materials, baked to compact 512px tiles; original source maps and the repeatable bake script are included.

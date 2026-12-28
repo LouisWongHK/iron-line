@@ -98,7 +98,7 @@ const FIRE_SUPPORT_PROFILES={barrage:{cost:220,cooldown:30,count:7,spreadX:16,sp
 const fireProfileFor=(P,i)=>FIRE_SUPPORT_PROFILES[P?.D?.fireProfiles?.[i]]||FIRE_SUPPORT_PROFILES[i===0?"barrage":"precision"];
 const fireSupportCost=(P,i)=>scaledSupplyCost(P,fireProfileFor(P,i).cost);
 const unitSupplyCost=(P,k)=>{const K=KINDS[k];return K?scaledSupplyCost(P,K.cost):0};
-const COVER={trench:{n:"Trench",dmg:.3,acc:1.15},bunker:{n:"Reinforced bunker",dmg:.2,acc:1.2},building:{n:"Concrete building",dmg:.36,acc:1.12},bags:{n:"Sandbags",dmg:.45,acc:1.12},wall:{n:"Ruined wall",dmg:.5,acc:1.08},ruin:{n:"Collapsed building",dmg:.48,acc:1.1},logs:{n:"Log barricade",dmg:.55,acc:1.08},crater:{n:"Shell crater",dmg:.65,acc:1},teeth:{n:"Concrete blocks",dmg:.55,acc:1.05}};
+const COVER={trench:{n:"Trench",dmg:.3,acc:1.15},bunker:{n:"Reinforced bunker",dmg:.2,acc:1.2},building:{n:"Concrete building",dmg:.36,acc:1.12},bags:{n:"Sandbags",dmg:.45,acc:1.12},wall:{n:"Ruined wall",dmg:.5,acc:1.08},ruin:{n:"Collapsed building",dmg:.48,acc:1.1},logs:{n:"Log barricade",dmg:.55,acc:1.08},crater:{n:"Shell crater",dmg:.65,acc:1},teeth:{n:"Concrete barriers",dmg:.4,acc:1.05}};
 const normalizeUnitKey=k=>k==="at"?"atgm":k;
 const hasUnit=(S,k)=>{const K=KINDS[k];if(!S||!K)return false;if(K.armor){const v=S.veh?.[k];return Array.isArray(v)&&v.length>=3}const e=S[k];return Array.isArray(e)&&Array.isArray(e[1])&&e[1].length>0};
 const resolveUnitKey=(S,k)=>{k=normalizeUnitKey(k);if(hasUnit(S,k))return k;if(k==="atgm"&&hasUnit(S,"at"))return "at";if(k==="at"&&hasUnit(S,"atgm"))return "atgm";if(hasUnit(S,"rifle"))return "rifle";return KEYS.find(x=>hasUnit(S,x))||null};

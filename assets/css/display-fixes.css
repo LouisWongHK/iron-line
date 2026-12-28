@@ -59,3 +59,8 @@
 
 /* Keep the battlefield underneath the HUD even if it receives a highlight. */
 #c.tutGlow {position:fixed!important;z-index:0!important;outline:none!important;box-shadow:none!important}
+
+/* armoury: long names must not stretch deck cards; stats drop below on narrower windows */
+#armoryStore .arSlot{min-width:0;overflow:hidden}
+#armoryStore .arSlotPick{display:block;min-width:0}
+@media (min-width:1001px) and (max-width:1500px){#armoryStore .arMainRow{grid-template-columns:232px minmax(0,1fr)}#armoryStore .arStats{grid-column:1/-1}}

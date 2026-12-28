@@ -13,10 +13,10 @@ const team=(w,s,n,count,extra={})=>Array.from({length:count},(_,i)=>member(w,s,c
 const nationalRoster={
  us:{
   rifle:["US rifle squad · M4A1 / two fire teams",[...team("m4a1","m4","M4A1 rifleman",3),member("m249","lmg","M249 automatic rifleman · Alpha"),member("m249","lmg","M249 automatic rifleman · Bravo"),member("m320","gp","M320 grenadier · Alpha"),member("m320","gp","M320 grenadier · Bravo"),member("at4","at4","AT4 light anti-armour rifleman"),member("m4a1","m4","M4A1 rifleman · CLS trained",{cls:true})]],
-  assault:["US assault squad · M27 IAR",[...team("m27","m4","M27 IAR rifleman",3),member("m240b","m2","M240B support gunner"),member("m27","m4","M27 IAR machine-gun assistant"),member("m320","gp","M320 grenadier"),member("at4","at4","AT4 assault anti-armour rifleman"),member("m27","m4","M27 IAR assault rifleman")]],
+  assault:["US assault squad · M27 IAR",[...team("m27","m4","M27 IAR rifleman",3),member("m240b","pkm","M240B support gunner"),member("m27","m4","M27 IAR machine-gun assistant"),member("m320","gp","M320 grenadier"),member("at4","at4","AT4 assault anti-armour rifleman"),member("m27","m4","M27 IAR assault rifleman")]],
   recon:["US reconnaissance patrol",[...team("m4a1","m4","M4A1 scout",2),member("m110","dmr","M110 marksman"),member("m4a1","m4","M4A1 observer")]],
   sf:["US special operations team",[...team("mk18","m4","Mk 18 CQBR operator",2),member("m110","dmr","M110 precision marksman"),member("m249","lmg","Mk 46 support gunner"),member("m320","gp","M320 grenadier"),member("mk18","m4","Mk 18 CLS-trained operator",{cls:true}),member("mk18","m4","Mk 18 CQBR operator")]],
-  mg:["US M240B machine-gun team",[member("m240b","m2","M240B gunner"),member("m4a1","m4","M4A1 assistant gunner"),member("m4a1","m4","M4A1 security")]],
+  mg:["US M240B machine-gun team",[member("m240b","pkm","M240B gunner"),member("m4a1","m4","M4A1 assistant gunner"),member("m4a1","m4","M4A1 security")]],
   eng:["US combat engineer assault section",[...team("m4a1","m4","M4A1 assault engineer",3),member("m249","lmg","M249 engineer support gunner"),member("m4a1","m4","M4A1 breacher · CLS trained",{cls:true})]],
   rpg:["US light anti-armour team",[member("at4","at4","AT4 operator"),member("m4a1","m4","M4A1 assistant / security")]],
   atgm:["US Javelin anti-tank team",[member("javelin","javelin","Javelin gunner"),member("m4a1","m4","M4A1 assistant / CLU carrier"),member("m4a1","m4","M4A1 security")]],
@@ -187,3 +187,6 @@ step=function(dt){
 window.IRON_LINE_INFANTRY_V020=Object.freeze({version:VERSION,armour:{rifle:.035,assault:.18,recon:.06,sf:.22}});
 window.dispatchEvent(new CustomEvent("ironline:infantry-ready",{detail:{version:VERSION}}));
 })();
+/* draw each soldier with the model he actually carries */
+{const same={rpg7v:"rpg",gp25:"gp",m320:"gp",m203:"gp",gl:"gp",at4:"at4",javelin:"javelin",kornet:"kornet",dehlavieh:"kornet",spike:"spike",hj12:"hj",pkm:"pkm",thermo:"rshg2"};
+for(const S of Object.values(SIDES))for(const v of Object.values(S))if(Array.isArray(v)&&Array.isArray(v[1]))for(const m of v[1]){if(m.s==="remote")continue;const art=same[m.w]||(window.IRON_LINE_ART.RIFLES[m.w]||window.IRON_LINE_ART.TUBES[m.w]?m.w:null);if(art)m.s=art}}

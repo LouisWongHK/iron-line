@@ -49,8 +49,8 @@ function preview(f,k){
   const spr=SIDES[f].veh[k][0],V=VEH[spr],ppm=60,mid=(V.muzzle[0]-V.hull/2)/2,r=recordOf(k),kit=r?unitBonus(campSave(),k).kit:0;
   g.drawImage(vehicleSprite(VEH,spr,0,false,ppm,false,0,kit),W/2-(7+mid)*ppm,foot-4.8*ppm,16*ppm,5*ppm);
  }else{
-  const list=SIDES[f][k][1].slice(0,6),r=recordOf(k),kit=r?unitBonus(campSave(),k).kit:0,s=list.length>4?1.75:2.2,gap=Math.min(150,(W-130)/Math.max(1,list.length-1));
-  list.forEach((m,i)=>{const x=W/2+(i-(list.length-1)/2)*gap;g.drawImage(soldierSprite(f,m.s,i%2?"k":"s",false,3,kit,k),x-60*s,foot-112*s,150*s,124*s)});
+  const list=SIDES[f][k][1],per=Math.ceil(list.length/(list.length>6?2:1)),r=recordOf(k),kit=r?unitBonus(campSave(),k).kit:0,s=per>4?1.6:2.2,gap=Math.min(150,(W-130)/Math.max(1,per-1));
+  list.forEach((m,i)=>{const row=Math.floor(i/per),n=row?list.length-per:per,x=W/2+(i%per-(n-1)/2)*gap,y=foot-(list.length>per&&!row?92:0);g.drawImage(soldierSprite(f,m.s,i%2?"k":"s",false,3,kit,k),x-60*s,y-112*s,150*s,124*s)});
  }
  return c;
 }
@@ -62,7 +62,7 @@ function weaponsOf(f,k){
  const add=(w,label)=>{if(!WP[w]||!WP[w].n)return;const e=found.get(w);if(e)e.count++;else found.set(w,{id:w,label,count:1,...WP[w]})};
  if(KINDS[k].armor){add(side.veh[k][2],WEAPON_NAMES[side.veh[k][2]]);add("coax",WEAPON_NAMES.coax)}
  else side[k][1].forEach(m=>add(m.w,WEAPON_NAMES[m.w]||m.n));
- return [...found.values()].sort((a,b)=>(b.s+b.h+b.sup)-(a.s+a.h+a.sup)).slice(0,3);
+ return [...found.values()].sort((a,b)=>(b.s+b.h+b.sup)-(a.s+a.h+a.sup));
 }
 function summaryOf(f,k){
  if(isFire(k)){const p=FIRE_SUPPORT_PROFILES[SIDES[f].fireProfiles[+k.slice(4)]]||{};return [["SUPPLY","補給",p.cost],["COOLDOWN","冷卻",p.cooldown,"s",true],["ROUNDS","彈數",p.count],["DAMAGE","傷害",p.damage],["BLAST RADIUS","爆炸半徑",p.radius,"m"],["DELAY","到達時間",p.delay,"s",true]]}
@@ -76,7 +76,7 @@ function statPanel(f,k){
  const box=el("aside","arStats"),head=el("header");head.append(el("b","",nameOf(f,k)),el("span","arCost",String(supplyOf(f,k)??"—")));box.append(head);
  const weapons=weaponsOf(f,k).map(w=>({...w,rpm:60*w.n/w.cd}));
  if(weapons.length){
-  const table=el("div","arWeapons");table.style.gridTemplateColumns="repeat("+weapons.length+",minmax(0,1fr))";
+  const table=el("div","arWeapons");table.style.gridTemplateColumns="repeat(auto-fill,minmax(150px,1fr))";
   for(const w of weapons){const col=el("section");col.append(el("h4","",w.label+(w.count>1?" ×"+w.count:"")));
    if(w.sp)col.append(el("em","","AoE "+w.sp+" m"));
    for(const [en,zh,key,max,fmt] of WEAPON_ROWS){const row=el("div","arBar");row.append(el("small","",t(en,zh)));const track=el("i"),fill=el("b");fill.style.width=Math.min(100,(w[key]||0)/max*100)+"%";track.append(fill);row.append(track,el("span","",String(fmt(w))));col.append(row)}

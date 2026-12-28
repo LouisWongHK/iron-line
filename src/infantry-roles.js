@@ -167,12 +167,12 @@
         member("m320","gp","M320 grenade launcher operator"),member("at4","at4","AT4 anti-armour rocket operator")
       ]],
       assault:["Assault squad · M27",[
-        ...riflemen("m27","m4","M27 IAR rifleman",4),member("m240b","m2","M240B machine gunner"),
+        ...riflemen("m27","m4","M27 IAR rifleman",4),member("m240b","pkm","M240B machine gunner"),
         member("m320","gp","M320 grenade launcher operator"),member("at4","at4","AT4 anti-armour rocket operator")
       ]],
       sf:["Special Forces · HK416 team",[
         member("mk18","m4","Mk 18 CQBR operator"),member("mk18","m4","Mk 18 CQBR operator"),
-        member("m110","dmr","M110 semi-automatic sniper system marksman"),member("m240b","m2","M240B machine gunner"),
+        member("m110","dmr","M110 semi-automatic sniper system marksman"),member("m240b","pkm","M240B machine gunner"),
         member("m320","gp","M320 grenade launcher operator"),member("javelin","javelin","Javelin operator"),
         medic("mk18","m4","Combat medic")
       ]]

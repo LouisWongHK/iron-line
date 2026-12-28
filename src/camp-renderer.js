@@ -113,7 +113,7 @@
     }
    }
    for(let k=0;k<([45,110,70,58,90,120][i]||70);k++)crater(g,(i===1||i===3?80:0)+r()*(i===1||i===3?190:LEN),r()*deep,.4+r()*1.6,S);
-   for(const c of G.covers){if(c.type==="trench"&&!c.dug&&c.lane===0)trench(g,c.x,r,deep,S);if(c.dug)trench(g,c.x,rnd(c.id*31+5),deep,S,LANES[c.lane]-6,LANES[c.lane]+6);if(c.type==="crater")crater(g,c.x,LANES[c.lane],3,S)}
+   for(const c of G.covers){if(c.type==="trench"||c.dug){const lane=LANES[c.lane]??LANES[1];trench(g,c.x,rnd(c.id*31+5),deep,S,lane-2.1,lane+2.1)}if(c.type==="crater")crater(g,c.x,LANES[c.lane],3,S)}
    const grain=mk(128,128);const n=grain.getContext("2d");for(let k=0;k<2600;k++){n.fillStyle=r()<.5?"#0000001e":"#ffffff14";n.fillRect(r()*128,r()*128,1,1)}
    for(const c of G.scars)crater(g,c.x,c.y,c.r,S);for(const b of G.blood)stain(g,b,S)
   cachedKey=cacheKey;cachedScene={bg,bgx,BGS,grain};return cachedScene;

@@ -1,3 +1,13 @@
+## 0.30.0 — Fortification Scale, Trench Geometry & Destruction
+
+- Rebuilt trench artwork as front-parallel traversed earthworks with a recessed channel, spoil banks, timber revetments and irregular edges; campaign and skirmish maps share the same lane-centred geometry.
+- Reworked sandbag lines, masonry walls, pillboxes, in-lane buildings, ruins, timber barricades, concrete obstacles and barbed wire around a consistent world-scale reference.
+- Corrected trench squad positions so infantry spread along the front instead of stacking vertically through the trench.
+- Made PixiJS prop textures use per-object bounds and DPR-aware invalidation so larger bunkers, buildings and ruins are no longer clipped by the old fixed 12S × 14S cache.
+- Added staged structural damage and durability to bunkers and buildings. Explosions can destroy them and leave persistent rubble; barbed wire now has durability and a wider infantry movement penalty that disappears when cleared.
+- Removed duplicate miniature active-cover stamps from the terrain cache; intact cover is drawn in the foreground and persistent debris remains in the ground layer.
+- Existing infantry sprites remain unchanged.
+
 ## 0.29.0 — Destructible Concrete Barriers
 
 - Concrete anti-vehicle blocks now have a dedicated, higher durability pool and resist small grenade blasts while accumulating damage from heavier explosive impacts.

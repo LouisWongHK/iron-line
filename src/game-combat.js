@@ -56,7 +56,7 @@ const baseInfantryCostMoveFactor=infantryCostMoveFactor;infantryCostMoveFactor=f
 function moveSquad(u,dt){const P=G.P[u.p],armor=u.K.armor,retreating=u.order==="retreat",d=retreating?Math.sign((u.retreatX??u.x)-u.x):P.dir*(u.order==="back"?-1:1);if(u.repairTarget){const target=G.U.find(o=>o.id===u.repairTarget&&o.p===u.p&&o.K.armor),vehicle=target?.m.find(m=>m.veh&&m.hp>0);if(!vehicle){u.repairTarget=null;if(u.order==="repair")u.order="hold";if(G.sel===u.id)panel()}else{const desired=clamp(vehicle.x-P.dir*5,4,LEN-4),delta=desired-u.x;if(Math.abs(delta)>3)u.x+=Math.sign(delta)*Math.min(Math.abs(delta),3.7*dt);else u.x=desired;return}}if(u.cover||u.order==="hold")return;
  const costMove=armor?1:infantryCostMoveFactor(u);let speed=(armor?Math.max(7.0,(u.k==="tank"?6.5:u.k==="tank2"?6.1:u.k==="spg"?5.9:u.k==="scout"?8.0:u.k==="apc"?6.8:u.k==="ifv"?7.1:u.k==="tos"?6.0:6.3)*(u.vehicleProfile?.speed||1)):3.7*costMove)*(G.weather?.move||1);
  if(armor&&u.m[0].limp)speed*=.35;
- if(!armor&&G.wire.some(w=>w.lane===u.lane&&Math.abs(w.x-u.x)<1.4))speed*=.4;
+ if(!armor&&G.wire.some(w=>w.lane===u.lane&&Math.abs(w.x-u.x)<=(w.width||1.4)))speed*=.4;
  if(!armor&&u.order==="adv"){const pin=squadPin(u);speed*=pin>55?.16:1-.6*pin/100}
  if(u.order==="adv"){// halt to fight when the enemy is close
   const stop=armor?42:u.charge?7:u.k==="mg"?36:u.k==="sniper"||u.k==="at"||u.k==="atgm"||u.k==="rpg"||u.k==="drone"?48:22;for(const e of G.U){if(e.p===u.p||e.lane!==u.lane)continue;const g=(e.x-u.x)*P.dir;if(g>-2&&g<stop&&e.x>-2&&e.x<LEN+2)return}}

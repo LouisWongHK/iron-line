@@ -33,7 +33,7 @@ function drawStructures(){
  }
  c.restore();G._coverCanvas=bgx.canvas;G._coverStamp=stamp;
 }
-const oldPaint=paint;paint=function(){oldPaint();drawStructures()};
+const oldPaint=paint;paint=function(){oldPaint();G._coverCanvas=null;drawStructures()};
 function damageFieldworks(x,y,r,big){
  if(!G||!Array.isArray(G.covers))return;
  G.destroyedCovers=G.destroyedCovers||[];G.destroyedWire=G.destroyedWire||[];

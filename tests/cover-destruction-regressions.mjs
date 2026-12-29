@@ -72,3 +72,23 @@ api.damageFieldworks(110, 24, 3.2, false);
 assert.ok(bag.hp < 70, 'the existing non-concrete fieldwork damage path remains active');
 
 console.log('Cover destruction regressions passed: cumulative damage, staged cracks, concrete resistance, rubble persistence, and squad cover cleanup.');
+
+const bunker = { type: "bunker", id: 91, x: 50, lane: 1, hp: 620, maxHp: 620, damageStage: 0 };
+context.G.covers = [bunker];
+for (let i = 0; i < 5; i++) api.damageFieldworks(50, 24, 3.2, true);
+assert.ok(bunker.hp < 620 && bunker.hp > 0, "a reinforced bunker accumulates damage without collapsing immediately");
+assert.ok(bunker.damageStage >= 1, "bunker integrity advances a visible damage stage");
+
+const building = { type: "building", id: 92, x: 50, lane: 1, hp: 420, maxHp: 420, damageStage: 0 };
+context.G.covers = [building];
+for (let i = 0; i < 3; i++) api.damageFieldworks(50, 24, 3.2, true);
+assert.ok(building.hp < 420, "in-lane buildings receive blast damage");
+assert.equal(building.damageStage, 1, "building integrity advances a visible damage stage");
+
+context.G.covers = [];
+context.G.wire = [{ x: 50, lane: 1, hp: 78, maxHp: 78, width: 7.5, damageStage: 0 }];
+api.damageFieldworks(50, 24, 3.2, true);
+assert.ok(context.G.wire[0].hp < 78, "barbed wire loses durability under blast damage");
+api.damageFieldworks(50, 24, 3.2, true);
+assert.equal(context.G.wire.length, 0, "repeated heavy blasts can clear a wire obstacle");
+assert.equal(context.G.destroyedWire.length, 1, "destroyed wire remains as persistent collapsed debris");

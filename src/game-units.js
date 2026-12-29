@@ -70,7 +70,7 @@ function dig(u,c){
  }
 function advance(u){cancelWork(u);u.repairTarget=null;u.repairPause=null;u.repairNoSupply=false;u.retreatX=null;u.retreatCover=null;if(u.cover){u.skip.add(u.cover.id);u.cover=null;u.coverSlot=null}u.order="adv";panel();if(G?.camp&&u.p===0)fieldGuideEvent("advance")}
 function slot(u,m,i){const n=u.m.length,d=G.P[u.p].dir,ly=LANES[u.lane];if(m.veh)return{x:u.x,y:ly+1};
- if(u.cover){const t=u.cover.type==="trench",gap=Math.min(2.2,11/n);return{x:u.x+(t?(i%2?-.45:.45):-d*(i%2)*1.6),y:ly+(i-(n-1)/2)*gap+.8}}
+ if(u.cover){const linear=["trench","bags","wall","logs","bunker","building","ruin","teeth","concrete","barrier"].includes(u.cover.type);if(linear){const gap=Math.min(1.8,15/Math.max(1,n-1));return{x:u.x+(i-(n-1)/2)*gap,y:ly+(i%2?-.38:.38)+.8}}const gap=Math.min(2.2,11/n);return{x:u.x-d*(i%2)*1.6,y:ly+(i-(n-1)/2)*gap+.8}}
  return{x:u.x-d*((i*2)%3)*2.8,y:ly+(i-(n-1)/2)*Math.min(1.5,8.5/n)+.8}}
 function fireSupport(p,i,x,y){const P=G.P[p],profile=fireProfileFor(P,i),cost=fireSupportCost(P,i),k="fire"+i;if(P.sup<cost||P.cd[k]>0)return false;P.sup-=cost;P.cd[k]=profile.cooldown;if(G.stats?.[p])G.stats[p].artilleryCalls++;
   const fireLabel=String(P.D.fire[i]||"").toLowerCase(),supportSound=fireLabel.includes("mortar")?"mortar":"artillery";

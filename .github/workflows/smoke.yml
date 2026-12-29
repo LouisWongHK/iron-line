@@ -29,3 +29,4 @@ jobs:
           node tests/tutorial-regressions.mjs
           node tests/terrain-regressions.mjs
           node tests/cover-destruction-regressions.mjs
+          node tests/fortification-scale-regressions.mjs

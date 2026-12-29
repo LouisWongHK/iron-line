@@ -1,0 +1,35 @@
+{
+  "version": "0.23.0",
+  "style": "Cute Tactical Pixel Art / Chibi Military Sprite Art",
+  "format": "PNG sprite sheets with transparent backgrounds",
+  "infantry": {
+    "frame": [64, 64],
+    "columns": 8,
+    "rows": 8,
+    "row_order": ["idle", "walk", "run", "crouch", "fire", "reload", "hit", "down"],
+    "factions": ["us", "cn", "ru", "ua", "tw", "il", "ir", "ps"],
+    "roles": ["rifle", "assault", "recon", "specialist", "machine-gunner", "engineer", "anti-tank", "sniper", "drone", "medic", "volunteer", "crew"],
+    "path": "assets/sprites/v023/infantry/{faction}/{role}.png"
+  },
+  "vehicles": {
+    "frame": [128, 96],
+    "columns": 6,
+    "rows": 5,
+    "row_order": ["idle", "move", "fire", "damaged", "wreck"],
+    "path": "assets/sprites/v023/vehicles/{vehicle-id}.png"
+  },
+  "aircraft": {
+    "frame": [180, 100],
+    "columns": 6,
+    "rows": 5,
+    "row_order": ["idle", "move", "attack", "damaged", "wreck"],
+    "path": "assets/sprites/v023/aircraft/{aircraft-id}.png"
+  },
+  "rendering": {
+    "nearest_neighbor": true,
+    "transparent_background": true,
+    "palette": "muted military colours, charcoal outlines, restrained highlights",
+    "character_proportions": "head 35-45% of total height; compact body; readable boots and weapon silhouette",
+    "fallback": "existing procedural renderer until matching PNG sheet loads"
+  }
+}

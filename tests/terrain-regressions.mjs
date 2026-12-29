@@ -18,5 +18,5 @@ assert.ok(loop.includes("SIM_DT=1/60")&&loop.includes("MAX_SIM_STEPS=5"));
 assert.ok(combat.includes("cam.trauma")&&combat.includes("G.hitStop"));
 assert.ok(audio.includes("duckRemaining")&&audio.includes("source.playbackRate"));
 assert.ok(html.indexOf("src/terrain-materials.js")<html.indexOf("src/battlefield-renderer.js"));
-assert.match(html,/iron-line-version" content="0\.28\.0"/);
+assert.match(html,/iron-line-version" content="0\.30\.0"/);
 console.log(`Passed: ${Object.keys(meta.materials).length} baked 256px PBR tiles, recorded source maps, six biome profiles, split caches, fixed-step loop, VFX, audio and HUD hooks.`);

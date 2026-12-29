@@ -17,7 +17,7 @@ function hurt(u,m,d,by,kind){if(m.hp<=0)return;const armor=!!m.veh;if(armor&&G.c
   if(R()<.6){const n={id:++G.uid,p:u.p,k:"rifle",K:KINDS.rifle,lane:u.lane,x:m.x-P.dir*6,m:[],order:"hold",cover:null,skip:new Set(),charge:false,botT:0,mines:0};
    for(let i=0;i<2;i++)n.m.push({x:m.x-P.dir*(3+i*2),y:m.y+(i?1.5:-1.5),hp:24,max:42,w:["rifle"],s:P.key==="ru"?"ak":P.key==="cn"?"qbz":P.key==="tw"?"t91":"m4",label:"Bailed-out crew",limp:true,pin:80,cool:0,flash:0,walk:0,moving:false,hit:0,wcool:[1,1]});G.U.push(n);toast("CREW BAILING OUT",900)}}
  else{P.morale-=.6;const kill=(m.wounds||0)>=2||(kind==="blast"?R()<(raw>48?.8:.3):R()<(raw>30?.5:.25));
-  if(kill){m.lastOutcome="KIA";soldierLastWords(m,u.p);P.morale-=.55;fallBody(P.key,m.x,m.y,P.dir,150,m)}else down(u,m)}}
+  if(kill){m.lastOutcome="KIA";soldierLastWords(m,u.p);P.morale-=.55;fallBody(P.key,m.x,m.y,P.dir)}else down(u,m)}}
 function splash(x,y,r,soft,hard,by,friendly){for(const u of G.U.slice()){if(!friendly&&u.p===by)continue;for(const m of u.m){const d=Math.hypot(m.x-x,(m.y-y)*1.3),reach=r+(m.veh?5:0);if(d<reach)hurt(u,m,(m.veh?hard:soft)*(1-d/reach*.6),by,"blast")}}
  for(const c of G.cas)if(!c.gone&&(friendly||c.p!==by)&&Math.hypot(c.x-x,(c.y-y)*1.3)<r*.6)dies(c,true);
  pinArea(x,y,r*3,Math.min(75,18+r*7),friendly?-1:by)}
@@ -36,7 +36,7 @@ function shoot(u,m,wi,wname,dt){const w=WP[wname];if(!w||!m?.wcool||!G?.P[u?.p])
    return true}
  }
  const tg=findTarget(u,m,w);if(!tg){m.wcool[wi]=.3+R()*.3;return false}
- m.wcool[wi]=w.cd*(u.k==="mg"&&P.up.mgBarrel?.88:1)/(1+(m.unitRate||0))*(.8+R()*.45);m.flash=.16;m.face=tg.t.x>m.x?1:-1;m.aim=Math.atan2(tg.t.y-m.y,Math.abs(tg.t.x-m.x));
+ m.wcool[wi]=w.cd*(u.k==="mg"&&P.up.mgBarrel?.88:1)/(1+(m.unitRate||0))*(.8+R()*.45);m.flash=.16;m.face=tg.t.x>m.x?1:-1;
  const t=tg.t,dist=Math.abs(t.x-m.x),deployed=u.k==="mg"&&(m.still||0)>2;
  window.IRON_LINE_VFX?.burst(m.veh?(w.k==="shell"?"cannon":"mgMuzzle"):(m.w[0]==="m2"||w.n>4?"mgMuzzle":"muzzle"),m.x+m.face*2,m.y,m.veh?1.5:1);
  const moraleAccuracy=({calm:1,suppressed:.90,shaken:.76,panic:.56,routed:.34}[m.suppressionState]||1),acc=Math.min(.97,w.a*moraleAccuracy*(1+(m.unitAcc||0))*(1+(m.vetStars||0)*.065)*(u.cover?COVER[u.cover.type].acc:1)*(deployed?1.3:1)*(m.moving&&!m.veh?.5:1)*(P.morale<30?.75:1)*(P.up.combinedArmsDrill?1.08:1)*(u.k==="rifle"&&P.up.rifleAccuracy?1.12:1)*((smokeObscures(m.x,m.y,tg.t.x,tg.t.y)&&u.k!=="sf")?.55:1)*(G.weather?.accuracy||1)*(1-.7*pin)*(m.stance==="prone"?1.18:m.stance==="crouch"?1.08:1)*(m.traits?.discipline||1)*(1+Math.min(.1,(m.traits?.experience||0)*.015))*(1-(w.k==="missile"||w.k==="fpv"?0:.38)*Math.min(1,dist/(w.r*(m.unitRange||1))))),dm=(P.up.optics?1.18:1)*(1+(m.unitDamage||0))*(1+(m.vetStars||0)*.055);
@@ -56,7 +56,7 @@ const baseInfantryCostMoveFactor=infantryCostMoveFactor;infantryCostMoveFactor=f
 function moveSquad(u,dt){const P=G.P[u.p],armor=u.K.armor,retreating=u.order==="retreat",d=retreating?Math.sign((u.retreatX??u.x)-u.x):P.dir*(u.order==="back"?-1:1);if(u.repairTarget){const target=G.U.find(o=>o.id===u.repairTarget&&o.p===u.p&&o.K.armor),vehicle=target?.m.find(m=>m.veh&&m.hp>0);if(!vehicle){u.repairTarget=null;if(u.order==="repair")u.order="hold";if(G.sel===u.id)panel()}else{const desired=clamp(vehicle.x-P.dir*5,4,LEN-4),delta=desired-u.x;if(Math.abs(delta)>3)u.x+=Math.sign(delta)*Math.min(Math.abs(delta),3.7*dt);else u.x=desired;return}}if(u.cover||u.order==="hold")return;
  const costMove=armor?1:infantryCostMoveFactor(u);let speed=(armor?Math.max(7.0,(u.k==="tank"?6.5:u.k==="tank2"?6.1:u.k==="spg"?5.9:u.k==="scout"?8.0:u.k==="apc"?6.8:u.k==="ifv"?7.1:u.k==="tos"?6.0:6.3)*(u.vehicleProfile?.speed||1)):3.7*costMove)*(G.weather?.move||1);
  if(armor&&u.m[0].limp)speed*=.35;
- if(!armor&&G.wire.some(w=>w.lane===u.lane&&Math.abs(w.x-u.x)<1.4))speed*=.4;
+ if(!armor&&G.wire.some(w=>w.lane===u.lane&&Math.abs(w.x-u.x)<=(w.width||1.4)))speed*=.4;
  if(!armor&&u.order==="adv"){const pin=squadPin(u);speed*=pin>55?.16:1-.6*pin/100}
  if(u.order==="adv"){// halt to fight when the enemy is close
   const stop=armor?42:u.charge?7:u.k==="mg"?36:u.k==="sniper"||u.k==="at"||u.k==="atgm"||u.k==="rpg"||u.k==="drone"?48:22;for(const e of G.U){if(e.p===u.p||e.lane!==u.lane)continue;const g=(e.x-u.x)*P.dir;if(g>-2&&g<stop&&e.x>-2&&e.x<LEN+2)return}}

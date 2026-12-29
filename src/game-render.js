@@ -121,24 +121,24 @@ const sortByDepth=(a,b)=>a.y-b.y;
 function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5)*sh,oy=(R()-.5)*sh*.6,gl=PW.begin(ox,oy);if(gl)cx.clearRect(0,0,W,H);else{cx.fillStyle="#22201a";cx.fillRect(0,0,W,H)}cx.translate(ox,oy);
  if(!bg||!bg.height)paint();if(!bg||!bg.height)return;cx.imageSmoothingEnabled=false;const bx=(cam.x-W/2/S-X0)*S;if(gl)PW.ground(bg,-bx,TOP-SKY-cam.y*S,BGS);else cx.drawImage(bg,bx*BGS,0,W*BGS,bg.height,0,TOP-SKY-cam.y*S,W,bg.height/BGS);
  for(const p of[0,1]){const x=sx(p?LEN:0);cx.strokeStyle=G.P[p].D.tag+"88";cx.setLineDash([6,8]);cx.lineWidth=2;cx.beginPath();cx.moveTo(x,sy(2));cx.lineTo(x,sy(DEPTH));cx.stroke();cx.setLineDash([])}
- const L=renderQueue;L.length=0;const scenery=(items,key,wx)=>items.forEach((o,i)=>{o.key=key+":"+i;o.x=sx(wx);L.push(o)});for(const c of G.covers)scenery(prop(c),c.type+c.id+":d"+(c.damageStage||0),c.x);for(const w of G.wire)scenery(wire(w),"wire"+w.x+"_"+w.lane,w.x);
+ const L=renderQueue;L.length=0;const scenery=(items,key,wx)=>items.forEach((o,i)=>{o.key=key+":"+i;o.x=sx(wx);L.push(o)});for(const c of G.covers)scenery(prop(c),c.type+c.id+":d"+(c.damageStage||0),c.x);for(const w of G.wire)scenery(wire(w),"wire"+w.x+"_"+w.lane+":d"+(w.damageStage||0),w.x);
  for(const n of G.mines){if(n.p!==G.me&&G.mode!=="pvp")continue;const x=sx(n.x),y=sy(n.y);cx.fillStyle="#2b2e1c";cx.beginPath();cx.ellipse(x,y,U*.6,U*.28,0,0,TAU);cx.fill();cx.strokeStyle="#e3b94f99";cx.lineWidth=1;cx.stroke()}
- for(const c of G.cas){const x=sx(c.x);if(x<-60||x>W+60)continue;L.push({y:c.y,f:()=>{const y=sy(c.y);window.PB&&(PB.m=c),drawProne(c.fac,c.moving&&Math.floor(G.t*2.2+c.seed)%2?"crawl2":"down","",false,x,y+(c.moving?0:Math.sin(G.t*2+c.seed)*.6),c.dir)}})}
+ for(const c of G.cas){const x=sx(c.x);if(x<-60||x>W+60)continue;L.push({y:c.y,f:()=>{const y=sy(c.y);drawProne(c.fac,c.moving&&Math.floor(G.t*2.2+c.seed)%2?"crawl2":"down","",false,x,y+(c.moving?0:Math.sin(G.t*2+c.seed)*.6),c.dir)}})}
  for(const h of (Array.isArray(G.helis)?G.helis:[])){if(!h.down){const hx=sx(h.px),hy=sy(LANES[h.lane])-U*(h.done?17:h.px>h.x?15:11),margin=U*18;if(hx>-margin&&hx<W+margin)L.push({y:LANES[h.lane]-8,f:()=>drawHelicopter(hx,hy,h.done?1:-1,Math.floor(G.t*8)%8,false)})}}
- for(const f of G.fx){if(f.type==="body")L.push({y:f.y-.3,f:()=>(window.PB&&(PB.m=f),drawProne)(f.fac,"dead","",false,sx(f.x),sy(f.y),f.dir,Math.min(1,f.t/8))});
+ for(const f of G.fx){if(f.type==="body")L.push({y:f.y-.3,f:()=>drawProne(f.fac,"dead","",false,sx(f.x),sy(f.y),f.dir,Math.min(1,f.t/8))});
   else if(f.type==="heliwreck")L.push({y:f.y,f:()=>{shadow(sx(f.x),sy(f.y),U*5);drawHelicopter(sx(f.x),sy(f.y),f.dir,0,true)}});
   else if(f.type==="wreck")L.push({y:f.y,f:()=>{shadow(sx(f.x),sy(f.y),VEH[f.veh].hull*.55*PPM*S);drawVehicle(f.veh,sx(f.x),sy(f.y),f.dir,0,false,true)}})}
  for(const u of G.U){if(G.fowEnabled&&u.p!==G.me&&!isUnitSpotted(G.me,u))continue;const P=G.P[u.p],trenchy=u.cover&&u.cover.type==="trench";
   for(const m of u.m){const x=sx(m.x);if(x<-S*24||x>W+S*24)continue;
    L.push({y:m.y,f:()=>{const y=sy(m.y),dir=m.face||P.dir;
     if(m.veh){const integrity=clamp(m.hp/(m.max||1),0,1),damage=integrity<=.34?2:integrity<=.68?1:0;shadow(x,y,VEH[m.veh].hull*.55*PPM*S);drawVehicle(m.veh,x-(m.flash>.08?dir*2:0),y+(m.moving?Math.sin(m.walk*3)*.7:0),dir,m.moving?Math.floor(m.walk*2)%3:0,m.flash>0,false,damage,Math.max(m.kitTier||0,m.visualKit||0));return}
-    if(!trenchy&&!m.res&&((m.pin||0)>55||m.stance==="prone")){shadow(x,y,U*1.6);window.PB&&(PB.m=m),drawProne(P.key,"fire",m.s,m.flash>.07,x,y,dir);drawVeterancy(m,x,y-U*1.8);if(m.hit>0)disc(cx,x,y-U,U*.35,"#b8321ecc");return}
-    if(m.res&&m.res.stage==="treat"){shadow(x,y,U*.8);window.PB&&(PB.m=m),drawSoldier(P.key,m.s,"k",false,x,y,dir,1,Math.max(m.kitTier||0,m.visualKit||0),m.squadKind);drawVeterancy(m,x,y-U*1.8);return}
+    if(!trenchy&&!m.res&&((m.pin||0)>55||m.stance==="prone")){shadow(x,y,U*1.6);drawProne(P.key,"fire",m.s,m.flash>.07,x,y,dir);drawVeterancy(m,x,y-U*1.8);if(m.hit>0)disc(cx,x,y-U,U*.35,"#b8321ecc");return}
+    if(m.res&&m.res.stage==="treat"){shadow(x,y,U*.8);drawSoldier(P.key,m.s,"k",false,x,y,dir,1,Math.max(m.kitTier||0,m.visualKit||0),m.squadKind);drawVeterancy(m,x,y-U*1.8);return}
     const inT=trenchy&&!m.moving&&!m.res,pose=m.moving?"w"+(Math.floor(m.walk)%6):m.stance==="crouch"?"k":(u.cover&&!inT)||u.dig||u.lay||(m.pin||0)>55?"k":"s",fl=m.flash>.07&&m.s!=="remote";
-    if(inT){window.PB&&(PB.m=m),drawSoldier(P.key,m.s,pose,fl,x,y+U*.75,dir,1,Math.max(m.kitTier||0,m.visualKit||0),m.squadKind,.62);drawVeterancy(m,x,y-U*1.4);cx.fillStyle="#2a2013";cx.fillRect(x-U*.9,y-U*.9,U*1.9,U*.22)}
-    else{shadow(x,y,U*.8);window.PB&&(PB.m=m),drawSoldier(P.key,m.s,pose,fl,x-(m.flash>.1?dir:0),y,dir,1,Math.max(m.kitTier||0,m.visualKit||0),m.squadKind);drawVeterancy(m,x,y-U*1.8)}
+    if(inT){drawSoldier(P.key,m.s,pose,fl,x,y+U*.75,dir,1,Math.max(m.kitTier||0,m.visualKit||0),m.squadKind,.62);drawVeterancy(m,x,y-U*1.4);cx.fillStyle="#2a2013";cx.fillRect(x-U*.9,y-U*.9,U*1.9,U*.22)}
+    else{shadow(x,y,U*.8);drawSoldier(P.key,m.s,pose,fl,x-(m.flash>.1?dir:0),y,dir,1,Math.max(m.kitTier||0,m.visualKit||0),m.squadKind);drawVeterancy(m,x,y-U*1.8)}
     if(m.hit>0)disc(cx,x,y-U*2,U*.35,"#b8321ecc")}})}}
- L.sort(sortByDepth);for(const o of L){if(gl&&o.key)PW.prop(o.key,o.x,sy(o.y),o.f);else o.f()}if(gl)PW.end();
+ L.sort(sortByDepth);for(const o of L){if(gl&&o.key)PW.prop(o.key,o.x,sy(o.y),o.f,o.w,o.h,o.anchor);else o.f()}if(gl)PW.end();
  window.IRON_LINE_DYNAMIC_EFFECTS.draw({cx,G,sx,sy,U,W,H,TAU,LANES,arc,limb,puff});
  // squad markers
  for(const u of G.U){if(G.fowEnabled&&u.p!==G.me&&!isUnitSpotted(G.me,u))continue;const P=G.P[u.p],xs=u.m.map(m=>m.x),mid=xs.reduce((a,b)=>a+b)/xs.length,x=sx(mid),y=sy(Math.min(...u.m.map(m=>m.y)))-(u.K.armor?VEH[u.m[0].veh].top*PPM*S+8:U*5.2);if(x<-30||x>W+30)continue;
@@ -186,7 +186,7 @@ function updateBattleIntel(){
  set("intelWia",String(wia));
  set("intelPinned",String(pinned));
  const u=G.U.find(x=>x.id===G.sel&&x.p===G.me);
- const order=u?(u.teamAI?.mode==="rescue"?"CASUALTY RESCUE":u.order==="move"?"MOVING":u.order==="adv"?"ADVANCING":u.order==="retreat"?"RETREATING":u.charge?"CHARGING":u.dig?"DIGGING":u.lay?"MINELAYING":u.cover?"IN COVER":"HOLDING"):"NO SQUAD SELECTED";
+ const order=u?(u.teamAI?.mode==="rescue"?"CASUALTY RESCUE":u.order==="adv"?"ADVANCING":u.order==="retreat"?"RETREATING":u.charge?"CHARGING":u.dig?"DIGGING":u.lay?"MINELAYING":u.cover?"IN COVER":"HOLDING"):"NO SQUAD SELECTED";
  set("intelPosture",u?(unitDisplayName(G.P[u.p].D,u.k)+" · "+order+" · LANE "+(u.lane+1)):order);
 }
 function hud(){const P=G.P[G.me];$("m1").style.width=clamp(G.P[0].morale,0,100)+"%";$("m2").style.width=clamp(G.P[1].morale,0,100)+"%";

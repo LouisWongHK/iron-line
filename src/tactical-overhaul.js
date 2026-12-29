@@ -1,7 +1,7 @@
 /* IRON LINE v0.16.0 tactical warfare layer */
 (()=>{
 "use strict";
-const HP={wall:150,ruin:115,bags:70,logs:85,teeth:165,concrete:165,barrier:165};
+const HP={wall:190,ruin:220,bags:125,logs:120,teeth:165,concrete:165,barrier:165,bunker:620,building:420};
 const TYPES={"hostomel":"Airfield seizure","irpin":"Urban defence","hangars":"Industrial clearance","kyiv-outskirts":"Rearguard withdrawal","sievierodonetsk":"Industrial strongpoint","lysychansk-crossings":"River crossing","siverskyi-donets":"Riverbank rearguard","kharkiv":"Urban counterattack","izyum-forest-road":"Forest-road ambush","kherson-riverfront":"Riverfront assault","bakhmut":"Urban attrition","robotyne-belt":"Fortified belt breach","orikhiv-fields":"Mechanised defence","avdiivka-urban":"Fortified urban attack","kursk-borderland":"Borderland manoeuvre","pokrovsk-railhub":"Rail and logistics hub","taoyuan-airport":"Airfield denial","taipei-city":"Dense urban defence","danshui-beach":"Coastal defence","hong-kong":"Harbour urban corridor","tiananmen-square":"Open civic square","gaza-urban-edge":"Urban perimeter","gaza-displacement":"Evacuation corridor","gaza-ruined-district":"Ruined district","gaza-ceasefire":"Ceasefire security corridor","gaza-recovery":"Post-offensive stabilisation","iran-gulf-alert":"Coastal alert","iran-airbase":"Airbase defence","iran-strait":"Strait chokepoint","iran-spillover":"Regional defensive line","iran-last-channel":"Final urban corridor"};
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
 function mapFeatures(id){const h=hash(id),urban=/urban|city|gaza|taipei|hong-kong|tiananmen|avdiivka|kharkiv|bakhmut/.test(id),coast=/beach|river|strait|gulf|coast|crossing|donets|kherson/.test(id),industrial=/hangar|railhub|sievier|pokrovsk/.test(id),pool=urban?["wall","ruin","bags","wall"]:coast?["bags","trench","logs","teeth"]:industrial?["wall","ruin","logs","bags"]:["trench","bags","logs","teeth"];return Array.from({length:4},(_,i)=>[pool[(h+i*7)%pool.length],28+((h>>>((i*5)%24))+i*43)%205,(h+i*2)%3])}
@@ -10,53 +10,64 @@ const oldSpawn=spawn;spawn=function(...a){const u=oldSpawn(...a);if(u&&G?.mode==
 const oldShoot=shoot;shoot=function(u,m,wi,w,dt){if(m?.suppressionState==="pinned")dt*=.68;else if(m?.suppressionState==="shaken")dt*=.88;if(u?.composition?.support&&/lmg|pkm|m2|m249|machinegun/i.test(w))dt*=1.08;return oldShoot(u,m,wi,w,dt)};
 const oldCampMap=campMap;campMap=function(){oldCampMap();if(!G)return;const id=G.mapId||"hostomel";G.missionProfile={type:TYPES[id]||"Combined-arms engagement"};G.destroyedCovers=G.destroyedCovers||[];for(const [type,x,lane] of mapFeatures(id)){if(G.covers.some(c=>c.lane===lane&&Math.abs(c.x-x)<5))continue;G.covers.push({type,x,lane,id:G.covers.length,hp:HP[type]||100,maxHp:HP[type]||100,damageStage:0,missionFeature:true})}G.nextCover=G.covers.length};
 const oldCampStart=campStart;campStart=function(i){const r=oldCampStart(i);if(G?.camp&&G.missionProfile){G.M.missionType=G.missionProfile.type;G.M.briefEn=(G.M.briefEn||"")+" Mission type: "+G.missionProfile.type+".";G.M.brief=(G.M.brief||"")+" 作戰類型："+G.missionProfile.type+"。";toast("MISSION TYPE · "+G.missionProfile.type,2400)}return r};
-function drawStructures(){if(!G||!bgx?.canvas||!S||!LANES)return;const stamp=JSON.stringify([(G.covers||[]).map(o=>[o.id,o.type,o.x,o.lane,o.hp]),(G.destroyedCovers||[]).map(o=>[o.id,o.type,o.x,o.lane])]);if(G._coverCanvas===bgx.canvas&&G._coverStamp===stamp)return;const c=bgx;c.save();const draw=(o,broken)=>{c.save();c.translate(o.x*S,(LANES[o.lane]??LANES[1])*S);c.scale(S,S);if(broken){const concrete=o.material==="concrete"||o.type==="teeth"||o.type==="concrete"||o.type==="barrier";c.fillStyle=concrete?"#77766a":"#51483a";c.beginPath();c.moveTo(-4,0);c.lineTo(-2,-1.5);c.lineTo(0,-.8);c.lineTo(2,-2);c.lineTo(4,0);c.closePath();c.fill();if(concrete){c.fillStyle="#625f55";c.fillRect(-3.2,-.35,1.7,.35);c.fillRect(-.9,-.6,2.4,.6);c.fillRect(2.1,-.22,1.25,.22)}}else if(o.type==="wall"||o.type==="ruin"){c.fillStyle=o.type==="wall"?"#716b5a":"#625d50";c.strokeStyle="#28261f";c.fillRect(-3.4,-2.1,6.8,2.1);c.strokeRect(-3.4,-2.1,6.8,2.1)}else if(o.type==="bags"){c.fillStyle="#9a8b62";for(let i=0;i<5;i++){c.beginPath();c.ellipse(-2.4+(i%3)*2.2,-.45-(i>2?.85:0),1.15,.58,0,0,Math.PI*2);c.fill()}}else if(o.type==="logs"){c.strokeStyle="#51402a";c.lineWidth=1.1;for(let i=0;i<3;i++){c.beginPath();c.moveTo(-3,-1.7+i*.65);c.lineTo(3,-1.7+i*.65);c.stroke()}}else if(o.type==="teeth"){c.fillStyle="#9b9887";for(let i=0;i<3;i++){c.beginPath();c.moveTo(-3+i*2.2,0);c.lineTo(-2.2+i*2.2,-2.5);c.lineTo(-1.3+i*2.2,0);c.closePath();c.fill()}}c.restore()};for(const o of G.covers||[])if(o.type!=="trench"&&o.type!=="crater")draw(o,false);for(const o of G.destroyedCovers||[])draw(o,true);c.restore();G._coverCanvas=bgx.canvas;G._coverStamp=stamp}
-const oldPaint=paint;paint=function(){oldPaint();drawStructures()};
+function drawStructures(){
+ if(!G||!bgx?.canvas||!S||!LANES)return;
+ const stamp=JSON.stringify([(G.covers||[]).map(o=>[o.id,o.type,o.x,o.lane,o.hp,o.damageStage]),(G.destroyedCovers||[]).map(o=>[o.id,o.type,o.x,o.lane,o.material]),(G.destroyedWire||[]).map(w=>[w.x,w.lane,w.destroyed])]);
+ if(G._coverCanvas===bgx.canvas&&G._coverStamp===stamp)return;
+ const c=bgx;c.save();
+ // Active cover is drawn once in the foreground; terrain cache contains rubble only.
+ for(const o of G.destroyedCovers||[]){
+  c.save();c.translate(o.x*S,(LANES[o.lane]??LANES[1])*S);c.scale(S,S);
+  const heavy=o.type==="bunker"||o.type==="building"||o.type==="ruin"||o.material==="concrete"||o.type==="teeth"||o.type==="barrier";
+  const half=o.type==="building"?8.2:o.type==="bunker"?7.2:o.type==="ruin"?6.4:heavy?3.5:4.3;
+  c.fillStyle=heavy?"#5b574c":"#504635";c.strokeStyle="#28251e";c.lineWidth=.11;
+  c.beginPath();c.moveTo(-half,0);c.lineTo(-half*.78,-.7);c.lineTo(-half*.42,-.38);c.lineTo(-half*.12,-1.05);c.lineTo(half*.22,-.48);c.lineTo(half*.62,-.82);c.lineTo(half,0);c.closePath();c.fill();c.stroke();
+  for(let i=0;i<7;i++){const px=-half*.78+i*(half*1.56/6),py=-.18-(i%3)*.12;c.fillStyle=i%2?"#827763":"#706754";c.fillRect(px,py,.58,.28);c.fillStyle="#40382c";c.fillRect(px+.08,py+.23,.3,.09)}
+  if(heavy){c.strokeStyle="#302a20";c.lineWidth=.16;c.beginPath();c.moveTo(-half*.55,-.24);c.lineTo(-half*.2,-.66);c.lineTo(half*.05,-.2);c.lineTo(half*.34,-.52);c.stroke()}
+  c.restore();
+ }
+ for(const w of G.destroyedWire||[]){
+  c.save();c.translate(w.x*S,(LANES[w.lane]??LANES[1])*S);c.scale(S,S);c.strokeStyle="#28251f";c.lineWidth=.09;
+  for(let i=-5;i<=5;i++){c.beginPath();c.ellipse(i*1.25,.25+Math.sin(i)*.18,.76,.28,.25,0,Math.PI*2);c.stroke()}
+  c.restore();
+ }
+ c.restore();G._coverCanvas=bgx.canvas;G._coverStamp=stamp;
+}
+const oldPaint=paint;paint=function(){oldPaint();G._coverCanvas=null;drawStructures()};
 function damageFieldworks(x,y,r,big){
  if(!G||!Array.isArray(G.covers))return;
- G.destroyedCovers=G.destroyedCovers||[];
- let changed=false;
- const radius=Math.max(3,r*1.55);
+ G.destroyedCovers=G.destroyedCovers||[];G.destroyedWire=G.destroyedWire||[];
+ let changed=false;const radius=Math.max(3,r*1.55);
  for(const o of [...G.covers]){
   if(!HP[o.type])continue;
-  const cy=LANES[o.lane]??y,d=Math.hypot(o.x-x,(cy-y)*.62);
-  if(d>radius)continue;
-  const concrete=o.type==="teeth"||o.type==="concrete"||o.type==="barrier";
-  const maxHp=Number.isFinite(o.maxHp)&&o.maxHp>0?o.maxHp:HP[o.type];
-  const currentHp=Number.isFinite(o.hp)?o.hp:maxHp;
-  o.maxHp=maxHp;
+  const cy=LANES[o.lane]??y,d=Math.hypot(o.x-x,(cy-y)*.62);if(d>radius)continue;
+  const concrete=o.type==="teeth"||o.type==="concrete"||o.type==="barrier",bunker=o.type==="bunker";
+  const maxHp=Number.isFinite(o.maxHp)&&o.maxHp>0?o.maxHp:HP[o.type],currentHp=Number.isFinite(o.hp)?o.hp:maxHp;o.maxHp=maxHp;
   const sizeScale=Math.max(.45,Math.min(1.65,r/3.2));
-  const materialScale=concrete?(big?1.9:.48):1;
-  const damage=(big?42:26)*sizeScale*(1-d/radius)*materialScale;
-  const previousStage=o.damageStage||0;
+  const materialScale=bunker?(big?1.48:.24):concrete?(big?1.9:.48):o.type==="building"?(big?1.45:.38):o.type==="ruin"?(big?1.24:.68):1;
+  const damage=(big?42:26)*sizeScale*(1-d/radius)*materialScale,previousStage=o.damageStage||0;
   o.hp=Math.max(0,currentHp-damage);
-  if(concrete){
-   const integrity=o.hp/maxHp;
-   o.damageStage=o.hp<=0?3:integrity<=.38?2:integrity<=.76?1:0;
-   if(o.damageStage!==previousStage){
-    changed=true;
-    window.IRON_LINE_VFX?.burst("impact",o.x,cy,o.damageStage>=2?.9:.55);
-   }
-  }
-  if(o.type==="trench"){
-   o.hp=Math.max(HP.trench*.35,o.hp);
-   o.blastWorn=true;
-   G.scars=G.scars||[];
-   G.scars.push({x:o.x,y:cy,r:.65+Math.min(.55,r*.045)});
-   continue;
-  }
+  const integrity=o.hp/maxHp,thresholds=concrete||bunker?[.76,.38]:[.68,.34];
+  o.damageStage=o.hp<=0?3:integrity<=thresholds[1]?2:integrity<=thresholds[0]?1:0;
+  if(o.damageStage!==previousStage){changed=true;window.IRON_LINE_VFX?.burst("impact",o.x,cy,o.damageStage>=2?.9:.55)}
   if(o.hp>0)continue;
-  G.covers=G.covers.filter(q=>q!==o);
-  G.destroyedCovers.push({...o,material:concrete?"concrete":o.type,destroyedAt:G.t||0});
-  G.scars=G.scars||[];
-  G.scars.push({x:o.x,y:cy,r:1.15+Math.min(1.1,r*.08)});
-  for(const u of G.U||[])if(u.cover===o){u.cover=null;u.dig=null}
-  window.IRON_LINE_VFX?.burst("smoke",o.x,cy,concrete?1.55:1.25);
-  window.IRON_LINE_AUDIO?.play("collapse",o.x,concrete?.6:.45);
-  changed=true;
+  G.covers=G.covers.filter(q=>q!==o);G.destroyedCovers.push({...o,material:concrete?"concrete":bunker?"reinforced-concrete":o.type,destroyedAt:G.t||0});
+  G.scars=G.scars||[];G.scars.push({x:o.x,y:cy,r:(o.type==="building"||o.type==="bunker"?2.2:1.15)+Math.min(1.1,r*.08)});
+  for(const u of G.U||[])if(u.cover===o){u.cover=null;u.dig=null;u.coverSlot=null}
+  window.IRON_LINE_VFX?.burst("smoke",o.x,cy,concrete||bunker?1.75:1.35);
+  window.IRON_LINE_AUDIO?.play("collapse",o.x,concrete||bunker?.65:.45);changed=true;
+ }
+ for(const w of [...(G.wire||[])]){
+  const cy=LANES[w.lane]??y,d=Math.hypot(w.x-x,(cy-y)*.62),wireRadius=radius*.9;if(d>wireRadius)continue;
+  const maxHp=Number.isFinite(w.maxHp)&&w.maxHp>0?w.maxHp:78,previousStage=w.damageStage||0;w.maxHp=maxHp;
+  w.hp=Math.max(0,(Number.isFinite(w.hp)?w.hp:maxHp)-(big?42:26)*sizeScaleForWire(r)*(1-d/wireRadius)*(big?1.18:.22));
+  const integrity=w.hp/maxHp;w.damageStage=w.hp<=0?3:integrity<=.35?2:integrity<=.72?1:0;
+  if(w.damageStage!==previousStage)changed=true;
+  if(w.hp<=0){G.wire=G.wire.filter(q=>q!==w);G.destroyedWire.push({...w,destroyed:true});changed=true}
  }
  if(changed){G._coverCanvas=null;paint()}
 }
+function sizeScaleForWire(r){return Math.max(.45,Math.min(1.65,r/3.2))}
 const oldExplode=explode;explode=function(x,y,r,big){const out=oldExplode(x,y,r,big);if(big)window.IRON_LINE_VFX?.burst("impact",x,y,Math.min(3,r*.3));damageFieldworks(x,y,r,big);return out};
 const oldHurt=hurt;hurt=function(u,m,d,by,k){const out=oldHurt(u,m,d,by,k);if(m?.veh&&m.hp>0){const q=m.hp/Math.max(1,m.max||1);if(q<.58)m.damageSmoke=true;if(q<.28)m.limp=true}return out};
 function brain(name,side,style,cooldown){return{name,side,style,cooldown,lastLane:1,lastOrder:"ASSESSING",orderClock:0}}

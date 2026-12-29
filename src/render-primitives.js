@@ -88,7 +88,7 @@ const UNI={
 };
 const spriteCache={};
 // canvas is 150x124 design px; feet at (60,112). pose: w0..w5 walk, s stand, k kneel, p dead
-function proneSprite(fac,mode,weapon,flash,px){if(fac==="ua"&&window.PB)return PB.prone(mode,flash,weapon);const key="pr"+fac+mode+weapon+(flash?1:0)+"@"+px;if(spriteCache[key])return spriteCache[key];
+function proneSprite(fac,mode,weapon,flash,px){const key="pr"+fac+mode+weapon+(flash?1:0)+"@"+px;if(spriteCache[key])return spriteCache[key];
  const c=mk(150*px,70*px),g=c.getContext("2d"),U=UNI[fac]||UNI.ua;g.scale(px,px);g.translate(70,58);g.strokeStyle="#17170f";g.lineWidth=1.6;
  const hurtP=mode!=="fire",k=mode==="crawl2"?7:0;
  limb(g,[-18,-8,-36,-4-k,-52,-3],10,U.b);limb(g,[-18,-7,-32,-6+k*.3,-49,-2],10,U.pants);limb(g,[-53,-3,-58,-6],8,"#3b2f20");limb(g,[-50,-2,-56,-2],8,"#3b2f20");
@@ -150,7 +150,7 @@ function paintShoulderFlag(g,fac,lean,shY){
  g.strokeStyle="#17170f";g.lineWidth=1;g.strokeRect(fx,fy,13,9);
 }
 
-function soldierSprite(fac,weapon,pose,flash,px,kit=0,role=""){if(fac==="ua"&&window.PB)return PB.sprite(weapon,String(pose||"s"),flash,role);const key=fac+weapon+pose+(flash?1:0)+"#"+kit+role+"@"+px;if(spriteCache[key])return spriteCache[key];
+function soldierSprite(fac,weapon,pose,flash,px,kit=0,role=""){const key=fac+weapon+pose+(flash?1:0)+"#"+kit+role+"@"+px;if(spriteCache[key])return spriteCache[key];
  const c=mk(150*px,124*px),g=c.getContext("2d"),U=UNI[fac]||UNI.ua;g.scale(px,px);g.translate(60,112);g.strokeStyle="#17170f";g.lineWidth=1.6;
  const kneel=pose==="k",walk=pose[0]==="w"?+pose[1]/6*(Math.PI*2):null,dy=kneel?20:walk!==null?-Math.abs(Math.sin(walk))*3:0;
  const hipY=-40+dy,shY=-70+dy,lean=walk!==null?7:kneel?5:2,boot=(x,y)=>limb(g,[x,y,x+9,y],8,"#3b2f20");
@@ -428,10 +428,18 @@ else if(["btr4","btr82","cm32","zbl08","eitan","btr60","stryker"].includes(type)
 function crater(g,x,y,rad,S){const X=x*S,Y=y*S,R0=rad*S;g.save();g.translate(X,Y);g.scale(1,.48);
  let gr=g.createRadialGradient(0,0,R0*.5,0,0,R0*1.5);gr.addColorStop(0,"#00000000");gr.addColorStop(.3,"#a1916a88");gr.addColorStop(1,"#a1916a00");g.fillStyle=gr;g.beginPath();g.arc(0,0,R0*1.5,0,(Math.PI*2));g.fill();
  gr=g.createRadialGradient(0,-R0*.3,R0*.1,0,0,R0);gr.addColorStop(0,"#120e08ee");gr.addColorStop(.75,"#2c2416cc");gr.addColorStop(1,"#4a3d2600");g.fillStyle=gr;g.beginPath();g.arc(0,0,R0,0,(Math.PI*2));g.fill();g.restore()}
-function trench(g,x,r,deep,S,y0=.5,y1=deep){const X=v=>v*S,path=off=>{g.beginPath();for(let y=y0,i=0;y<=y1;y+=2.5,i++){const px=X(x+off+(i%4<2?-.35:.35));i?g.lineTo(px,X(y)):g.moveTo(px,X(y))}};
- g.lineJoin="round";g.lineCap="round";path(0);g.strokeStyle="#8d7c55";g.lineWidth=S*4.6;g.stroke();path(0);g.strokeStyle="#4a3b24";g.lineWidth=S*3.4;g.stroke();path(-.2);g.strokeStyle="#161009";g.lineWidth=S*2.4;g.stroke();
- for(let y=y0+.5;y<y1;y+=1.1){g.fillStyle=r()<.5?"#6c5230":"#55401f";g.fillRect(X(x+.75),X(y),X(.55),X(.9));g.fillStyle="#2b2113";g.fillRect(X(x+.75),X(y+.9),X(.55),X(.18))}
- for(let y=y0+.5;y<y1;y+=.95)for(const o of[-2.2,1.9]){if(r()<.25)continue;g.fillStyle=r()<.5?"#9c8a60":"#857450";g.strokeStyle="#2e2515";g.lineWidth=1;g.beginPath();g.ellipse(X(x+o+(r()-.5)*.3),X(y),X(.55),X(.4),(r()-.5)*.5,0,(Math.PI*2));g.fill();g.stroke()}}
+function trench(g,x,r,deep,S,y0=.5,y1=deep){
+  const X=v=>v*S,cy=(y0+y1)/2,half=10.5,steps=18,points=[];
+  for(let i=0;i<=steps;i++){const t=i/steps,wx=x-half+t*half*2,bend=Math.sin(i*1.36+x*.29)*.34+(r()-.5)*.18;points.push([X(wx),X(cy+bend)])}
+  const trace=off=>{g.beginPath();points.forEach(([px,py],i)=>{const yy=py+off*S;if(!i)g.moveTo(px,yy);else g.lineTo(px,yy)})};
+  g.save();g.lineJoin="round";g.lineCap="round";
+  for(const side of[-1,1]){trace(side*1.55);g.strokeStyle="#6e5838";g.lineWidth=S*2.45;g.stroke();trace(side*1.55-.12*side);g.strokeStyle="#a28b5d";g.lineWidth=S*.34;g.stroke();trace(side*2.25);g.strokeStyle="#49392388";g.lineWidth=S*.28;g.stroke()}
+  trace(0);g.strokeStyle="#2b2115";g.lineWidth=S*1.52;g.stroke();trace(-.08);g.strokeStyle="#17130e";g.lineWidth=S*.82;g.stroke();
+  for(let i=2;i<steps;i+=4){const[px,py]=points[i];g.strokeStyle="#443323";g.lineWidth=Math.max(1,S*.16);g.beginPath();g.moveTo(px,py-S*1.15);g.lineTo(px+S*.18,py+S*1.15);g.stroke();g.strokeStyle="#9b7950";g.lineWidth=Math.max(.7,S*.055);g.beginPath();g.moveTo(px-S*.12,py-S*.95);g.lineTo(px+S*.06,py+S*.92);g.stroke()}
+  for(let i=1;i<steps;i+=3){const[px,py]=points[i],side=i%2?-1:1;g.fillStyle=r()<.5?"#8b744d":"#76603e";g.strokeStyle="#433522";g.lineWidth=Math.max(.6,S*.055);g.beginPath();g.ellipse(px,py+side*S*1.55,S*.56,S*.25,(r()-.5)*.24,0,Math.PI*2);g.fill();g.stroke()}
+  for(const i of[0,steps]){const[px,py]=points[i];g.strokeStyle="#59452d";g.lineWidth=S*.55;g.beginPath();g.moveTo(px,py-S*1.2);g.lineTo(px+S*.25,py+S*1.2);g.stroke()}
+  g.restore();
+ }
 function stain(g,b,S){g.fillStyle="#4a0f0a99";g.beginPath();g.ellipse(b.x*S,b.y*S,b.s*S*.9,b.s*S*.3,0,0,(Math.PI*2));g.fill()}
 
  window.IRON_LINE_ART={RIFLES,TUBES};

@@ -32,7 +32,7 @@ function buildMap(t){const r=rnd(t==="donbas"?71:33);G.covers=[];G.props=[];G.wi
  const preset=MAP_PRESETS[pick.map]||MAP_PRESETS.hostomel;
  for(const [type,x,lanes] of preset.rows)for(const lane of lanes)cover(type,x,+lane);
  G.nextCover=G.covers.length;
- for(const x of preset.wires)for(let l=0;l<3;l++)if((l+x)%3!==1)G.wire.push({x,lane:l});
+ for(const x of preset.wires)for(let l=0;l<3;l++)if((l+x)%3!==1)G.wire.push({x,lane:l,width:7.5,hp:78,maxHp:78,damageStage:0});
  // Keep the selected theatre's visual atmosphere while using a hand-authored campaign-derived layout.
  if(!preset){const types=t==="donbas"?["bags","wall","crater","logs","ruin"]:["bags","teeth","crater","logs","ruin"];[0,1,2].forEach(l=>{for(const bx of[20,46,96,114,130,146,164,214,240])cover(types[r()*5|0],bx+(r()-.5)*7,l)})}
 }

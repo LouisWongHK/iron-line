@@ -88,7 +88,7 @@ const UNI={
 };
 const spriteCache={};
 // canvas is 150x124 design px; feet at (60,112). pose: w0..w5 walk, s stand, k kneel, p dead
-function proneSprite(fac,mode,weapon,flash,px){const key="pr"+fac+mode+weapon+(flash?1:0)+"@"+px;if(spriteCache[key])return spriteCache[key];
+function proneSprite(fac,mode,weapon,flash,px){if(fac==="ua"&&window.PB)return PB.prone(mode,flash,weapon);const key="pr"+fac+mode+weapon+(flash?1:0)+"@"+px;if(spriteCache[key])return spriteCache[key];
  const c=mk(150*px,70*px),g=c.getContext("2d"),U=UNI[fac]||UNI.ua;g.scale(px,px);g.translate(70,58);g.strokeStyle="#17170f";g.lineWidth=1.6;
  const hurtP=mode!=="fire",k=mode==="crawl2"?7:0;
  limb(g,[-18,-8,-36,-4-k,-52,-3],10,U.b);limb(g,[-18,-7,-32,-6+k*.3,-49,-2],10,U.pants);limb(g,[-53,-3,-58,-6],8,"#3b2f20");limb(g,[-50,-2,-56,-2],8,"#3b2f20");
@@ -150,7 +150,7 @@ function paintShoulderFlag(g,fac,lean,shY){
  g.strokeStyle="#17170f";g.lineWidth=1;g.strokeRect(fx,fy,13,9);
 }
 
-function soldierSprite(fac,weapon,pose,flash,px,kit=0,role=""){const key=fac+weapon+pose+(flash?1:0)+"#"+kit+role+"@"+px;if(spriteCache[key])return spriteCache[key];
+function soldierSprite(fac,weapon,pose,flash,px,kit=0,role=""){if(fac==="ua"&&window.PB)return PB.sprite(weapon,String(pose||"s"),flash,role);const key=fac+weapon+pose+(flash?1:0)+"#"+kit+role+"@"+px;if(spriteCache[key])return spriteCache[key];
  const c=mk(150*px,124*px),g=c.getContext("2d"),U=UNI[fac]||UNI.ua;g.scale(px,px);g.translate(60,112);g.strokeStyle="#17170f";g.lineWidth=1.6;
  const kneel=pose==="k",walk=pose[0]==="w"?+pose[1]/6*(Math.PI*2):null,dy=kneel?20:walk!==null?-Math.abs(Math.sin(walk))*3:0;
  const hipY=-40+dy,shY=-70+dy,lean=walk!==null?7:kneel?5:2,boot=(x,y)=>limb(g,[x,y,x+9,y],8,"#3b2f20");

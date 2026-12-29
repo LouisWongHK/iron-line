@@ -29,14 +29,14 @@ function cry(x,weak,fresh){if(mute||!ac||!G)return;const v=hearing(x);if(v<=.03|
 function talk(){/* Troop speech is disabled; battlefield effects remain active. */}
 /* ---------- casualties ---------- */
 const BLEED=[100,62,36];
-function fallBody(f,x,y,dir,t=150){G.fx.push({type:"body",fac:f,x,y,dir,t,fall:0});const b=G.fx.filter(q=>q.type==="body");if(b.length>90)b[0].t=0;blood(x,y,1)}
+function fallBody(f,x,y,dir,t=150,m){G.fx.push({type:"body",fac:f,x,y,dir,t,fall:0,s:m?.s,squadKind:m?.squadKind});const b=G.fx.filter(q=>q.type==="body");if(b.length>90)b[0].t=0;blood(x,y,1)}
 function blood(x,y,s){if(!bgx)return;const r={x,y,s};G.blood.push(r);if(G.blood.length>260)G.blood.shift();stain(bgx,r,S)}
 function down(u,m){const P=G.P[u.p],wounds=(m.wounds||0)+1;m.lastOutcome="WIA / DOWN";m.res=null;if(!m.woundedLogged){m.woundedLogged=true;if(G.stats?.[u.p])G.stats[u.p].wounded++}
  const c={m:Object.assign(m,{hp:0,wounds,pin:0,moving:false}),p:u.p,uid:u.id,k:u.k,lane:u.lane,fac:P.key,dir:P.dir,x:m.x,y:m.y,bleed:BLEED[wounds-1],r:null,stage:null,t:0,age:0,cryT:2+R()*2,state:"down",seed:R()*9,killer:m.killer||null};
  G.cas.push(c);blood(c.x,c.y,.9);const l=pickLine("hit");say(c,l,1.8);window.IRON_LINE_AUDIO?.play("wound",c.x,.42);cry(c.x,false,true)}
 function release(c){if(c.r){c.r.res=null;c.r=null}c.stage=null}
 function soldierLastWords(m,p){if(!m)return "";const record=m.rid?((G.recs||[]).find(r=>r.id===m.rid)||(G.camp?campSave().roster.find(r=>r.id===m.rid):null)):null,quote=record?assignLastWords(record):LAST_WORDS[Math.floor(R()*LAST_WORDS.length)],line=window.IRON_LINE_I18N?.getLanguage?.()==="zh"?(quote.zh||quote.en):quote.en;toast((m.label||m.name||"Soldier")+" — "+line,3600);return line}
-function dies(c,quiet){release(c);c.gone=true;if(c.m){c.m.lastOutcome="KIA";soldierLastWords(c.m,c.p)}G.P[c.p].morale-=.55;if(!c.kiaLogged){c.kiaLogged=true;if(G.stats?.[c.p])G.stats[c.p].kia++;if(c.killer?.combatStats)c.killer.combatStats.kills++}fallBody(c.fac,c.x,c.y,c.dir);if(!quiet)cry(c.x,true)}
+function dies(c,quiet){release(c);c.gone=true;if(c.m){c.m.lastOutcome="KIA";soldierLastWords(c.m,c.p)}G.P[c.p].morale-=.55;if(!c.kiaLogged){c.kiaLogged=true;if(G.stats?.[c.p])G.stats[c.p].kia++;if(c.killer?.combatStats)c.killer.combatStats.kills++}fallBody(c.fac,c.x,c.y,c.dir,150,c.m||c.member||c);if(!quiet)cry(c.x,true)}
 let findRescuer=c=>{const casualtyLane=c.lane??LANES.reduce((best,y,i)=>Math.abs(y-c.y)<Math.abs(LANES[best]-c.y)?i:best,0);let best=null,bd=46;for(const u of G.U){if(u.p!==c.p||u.K.armor||u.lane!==casualtyLane)continue;for(const m of u.m){if(m.hp<=0||m.res||(m.pin||0)>78||m.s==="remote")continue;const d=Math.hypot(m.x-c.x,m.y-c.y)+(u.id===c.uid?0:4)+(u.k==="eng"?2:0);if(d<bd){bd=d;best=m}}}return best};
 function safeSpot(c){const casualtyLane=c.lane??LANES.reduce((best,y,i)=>Math.abs(y-c.y)<Math.abs(LANES[best]-c.y)?i:best,0);let best=null,bd=22;for(const cv2 of G.covers){if(cv2.lane!==casualtyLane)continue;const back=(c.x-cv2.x)*c.dir;if(back<-2)continue;const d=Math.abs(cv2.x-c.x);if(d<bd){bd=d;best=cv2}}
  return best?{x:best.x-c.dir*(best.type==="trench"?.1:1.7),y:c.y,cover:best}:{x:c.x-c.dir*14,y:c.y,cover:null}}
